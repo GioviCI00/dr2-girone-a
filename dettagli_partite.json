@@ -7721,8 +7721,8 @@
     ],
     "away_players": [
       {
-        "Giocatore": "D'Imperio M.",
-        "NUM": 999,
+        "Giocatore": "Marco D'Imperio",
+        "NUM": 2,
         "PUN": 27,
         "MIN": "33:48",
         "SF": true,
@@ -7746,8 +7746,8 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Lavacca G.",
-        "NUM": 999,
+        "Giocatore": "Giovanni Lavacca",
+        "NUM": 9,
         "PUN": 12,
         "MIN": "29:31",
         "SF": true,
@@ -7771,8 +7771,8 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Lovero L.",
-        "NUM": 999,
+        "Giocatore": "Luca Lovero",
+        "NUM": 20,
         "PUN": 7,
         "MIN": "30:15",
         "SF": true,
@@ -7796,8 +7796,8 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Berardi C.",
-        "NUM": 999,
+        "Giocatore": "Carmine Berardi",
+        "NUM": 17,
         "PUN": 5,
         "MIN": "25:07",
         "SF": false,
@@ -7821,8 +7821,8 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Eremita A.",
-        "NUM": 999,
+        "Giocatore": "Alessandro Eremita",
+        "NUM": 13,
         "PUN": 5,
         "MIN": "30:31",
         "SF": true,
@@ -7846,8 +7846,8 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Ricci R.",
-        "NUM": 999,
+        "Giocatore": "Roberto Ricci",
+        "NUM": 18,
         "PUN": 2,
         "MIN": "14:10",
         "SF": false,
@@ -7871,8 +7871,8 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Iannone C.",
-        "NUM": 999,
+        "Giocatore": "Cataldo Iannone",
+        "NUM": 16,
         "PUN": 1,
         "MIN": "08:45",
         "SF": false,
@@ -7896,8 +7896,8 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Basile L.",
-        "NUM": 999,
+        "Giocatore": "Luca Basile",
+        "NUM": 19,
         "PUN": 0,
         "MIN": "03:23",
         "SF": false,
@@ -7921,8 +7921,8 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Maldera N.",
-        "NUM": 999,
+        "Giocatore": "Nicola Maldera",
+        "NUM": 1,
         "PUN": 0,
         "MIN": "24:30",
         "SF": true,
@@ -7946,8 +7946,8 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Turturo J.",
-        "NUM": 999,
+        "Giocatore": "Jacopo Francesco Turturo",
+        "NUM": 3,
         "PUN": 0,
         "MIN": "0",
         "SF": false,
@@ -7971,8 +7971,8 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Cannillo A.",
-        "NUM": 999,
+        "Giocatore": "Alessandro Cannillo",
+        "NUM": 34,
         "PUN": 0,
         "MIN": "0",
         "SF": false,
@@ -7996,8 +7996,8 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Di Terlizzi G.",
-        "NUM": 999,
+        "Giocatore": "Giuseppe Di Terlizzi",
+        "NUM": 24,
         "PUN": 0,
         "MIN": "0",
         "SF": false,
