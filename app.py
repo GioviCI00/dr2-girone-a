@@ -21,7 +21,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-11-28-v23-ui-polish-sorting"
+DATA_VERSION = "2026-11-28-v24-eff-plusminus"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -635,6 +635,13 @@ def _format_jersey_display(num_val: object, empty_placeholder: str = "—") -> s
     return placeholder
 
 
+def _format_plus_minus(pm_val: int) -> str:
+    val = int(pm_val)
+    if val > 0:
+        return f"+{val}"
+    return str(val)
+
+
 def _p_row(
     giocatore: str,
     numero: int | str | None = None,
@@ -657,8 +664,8 @@ def _p_row(
     pal_p: int = 0,
     pal_r: int = 0,
     ass: int = 0,
-    val_lega: int = 0,
-    oer: float = 0.0,
+    eff: int = 0,
+    plus_minus: int = 0,
 ) -> dict:
     resolved_num = _extract_jersey_number(str(giocatore), numero)
     return {
@@ -683,8 +690,8 @@ def _p_row(
         "PAL_P": int(pal_p),
         "PAL_R": int(pal_r),
         "ASS": int(ass),
-        "VAL": int(val_lega),
-        "OER": float(oer),
+        "EFF": int(eff),
+        "PM": int(plus_minus),
     }
 
 
@@ -2246,6 +2253,14 @@ table.lba-box td.pct-val {
 table.lba-box td.sf-check {
     color: #15803d;
     font-weight: 900;
+}
+table.lba-box td.pm-pos {
+    color: #15803d;
+    font-weight: 800;
+}
+table.lba-box td.pm-neg {
+    color: #dc2626;
+    font-weight: 800;
 }
 table.lba-box tr:nth-child(even) td {
     background: #fcfcfd;
@@ -3911,6 +3926,10 @@ def _normalize_player_rows(rows: list | None) -> list[dict]:
         sf_val = item.get("SF", item.get("QUINTETTO", False))
         num_val = _extract_jersey_number(name, item.get("NUM", None))
 
+        # Retrocompatibilità: legge EFF (o VAL se salvato in precedenza) e PM (o OER)
+        eff_raw = item.get("EFF", item.get("VAL", 0))
+        pm_raw = item.get("PM", item.get("OER", 0))
+
         out.append(
             {
                 "Giocatore": name,
@@ -3934,8 +3953,8 @@ def _normalize_player_rows(rows: list | None) -> list[dict]:
                 "PAL_P": int(pd.to_numeric(item.get("PAL_P", 0), errors="coerce") or 0),
                 "PAL_R": int(pd.to_numeric(item.get("PAL_R", 0), errors="coerce") or 0),
                 "ASS": int(pd.to_numeric(item.get("ASS", 0), errors="coerce") or 0),
-                "VAL": int(pd.to_numeric(item.get("VAL", 0), errors="coerce") or 0),
-                "OER": float(pd.to_numeric(item.get("OER", 0.0), errors="coerce") or 0.0),
+                "EFF": int(pd.to_numeric(eff_raw, errors="coerce") or 0),
+                "PM": int(round(float(pd.to_numeric(pm_raw, errors="coerce") or 0))),
             }
         )
     return out
@@ -4083,8 +4102,8 @@ def _editor_df_to_players(df: pd.DataFrame, existing_players: list[dict] | None 
                 pal_p=int(pd.to_numeric(_val("PAL_P", 0), errors="coerce") or 0),
                 pal_r=int(pd.to_numeric(_val("PAL_R", 0), errors="coerce") or 0),
                 ass=int(pd.to_numeric(_val("ASS", 0), errors="coerce") or 0),
-                val_lega=int(pd.to_numeric(_val("VAL", 0), errors="coerce") or 0),
-                oer=float(pd.to_numeric(_val("OER", 0.0), errors="coerce") or 0.0),
+                eff=int(pd.to_numeric(_val("EFF", 0), errors="coerce") or 0),
+                plus_minus=int(round(float(pd.to_numeric(_val("PM", 0), errors="coerce") or 0))),
             )
         )
     return out
@@ -4133,8 +4152,8 @@ def _sort_boxscore_players(players: list[dict], sort_stat: str = "Ordine origina
         "Stoppate subite (ST S)": lambda p: int(p.get("ST_S", 0)),
         "Palle perse (PAL P)": lambda p: int(p.get("PAL_P", 0)),
         "Palle recuperate (PAL R)": lambda p: int(p.get("PAL_R", 0)),
-        "Valutazione Lega (VAL)": lambda p: int(p.get("VAL", 0)),
-        "OER": lambda p: float(p.get("OER", 0.0)),
+        "Efficienza (EFF)": lambda p: int(p.get("EFF", 0)),
+        "Plus/Minus (+/-)": lambda p: int(p.get("PM", 0)),
     }
 
     key_fn = key_map.get(sort_stat)
@@ -4172,7 +4191,7 @@ def render_lba_boxscore(
             '<th class="grp-hdr" colspan="3">RIMBALZI</th>'
             '<th class="grp-hdr" colspan="2">STOPPATE</th>'
             '<th class="grp-hdr" colspan="2">PALLE</th>'
-            '<th class="grp-hdr" colspan="2">VALUTAZIONE</th>'
+            '<th class="grp-hdr" colspan="2">INDICI</th>'
             "</tr>"
             "<tr>"
             '<th class="sub-hdr left-col">GIOCATORE</th>'
@@ -4197,8 +4216,8 @@ def render_lba_boxscore(
             '<th class="sub-hdr">S</th>'
             '<th class="sub-hdr">P</th>'
             '<th class="sub-hdr">R</th>'
-            '<th class="sub-hdr">LEGA</th>'
-            '<th class="sub-hdr">OER</th>'
+            '<th class="sub-hdr">EFF</th>'
+            '<th class="sub-hdr">+/-</th>'
             "</tr>"
         )
     else:
@@ -4227,7 +4246,7 @@ def render_lba_boxscore(
     rows_html: list[str] = []
     tot_pun = tot_min = tot_fc = tot_fs = 0
     tot_2r = tot_2t = tot_3r = tot_3t = tot_tlr = tot_tlt = 0
-    tot_ro = tot_rd = tot_std = tot_sts = tot_pp = tot_pr = tot_val = 0
+    tot_ro = tot_rd = tot_std = tot_sts = tot_pp = tot_pr = tot_eff = 0
 
     for p in norm_players:
         pun = p["PUN"]
@@ -4241,9 +4260,10 @@ def render_lba_boxscore(
         rt = ro + rd
         std, sts = p["ST_D"], p["ST_S"]
         pp, pr = p["PAL_P"], p["PAL_R"]
-        val_l = p["VAL"]
-        oer_v = p["OER"]
-        oer_str = f"{oer_v:.2f}" if oer_v else "0"
+        eff_v = p["EFF"]
+        pm_v = p["PM"]
+        pm_str = _format_plus_minus(pm_v)
+        pm_cls = "pm-pos" if pm_v > 0 else ("pm-neg" if pm_v < 0 else "")
 
         tot_pun += pun
         tot_min += _parse_minutes_to_int(min_s)
@@ -4261,7 +4281,7 @@ def render_lba_boxscore(
         tot_sts += sts
         tot_pp += pp
         tot_pr += pr
-        tot_val += val_l
+        tot_eff += eff_v
 
         j_disp = _format_jersey_display(p.get("NUM"), empty_placeholder="")
         num_badge = f'<span class="num-badge">{j_disp}</span>' if j_disp else ""
@@ -4297,8 +4317,8 @@ def render_lba_boxscore(
                 f"<td>{sts}</td>"
                 f"<td>{pp}</td>"
                 f"<td>{pr}</td>"
-                f"<td>{val_l}</td>"
-                f"<td>{oer_str}</td>"
+                f"<td>{eff_v}</td>"
+                f'<td class="{pm_cls}">{pm_str}</td>'
                 "</tr>"
             )
         else:
@@ -4342,8 +4362,8 @@ def render_lba_boxscore(
             f"<td>{tot_sts}</td>"
             f"<td>{tot_pp}</td>"
             f"<td>{tot_pr}</td>"
-            f"<td>{tot_val}</td>"
-            "<td>0</td>"
+            f"<td>{tot_eff}</td>"
+            "<td>—</td>"
             "</tr>"
         )
     else:
@@ -4726,9 +4746,9 @@ def render_match_detail_page(
     has_full_cols = any(
         any(
             int(p.get(k, 0)) > 0
-            for k in ("F_S", "2PT_T", "3PT_T", "RIM_O", "RIM_D", "ST_D", "ST_S", "PAL_P", "PAL_R", "VAL")
+            for k in ("F_S", "2PT_T", "3PT_T", "RIM_O", "RIM_D", "ST_D", "ST_S", "PAL_P", "PAL_R", "EFF")
         )
-        or float(p.get("OER", 0.0)) > 0.0
+        or int(p.get("PM", 0)) != 0
         for p in (detail["home_players"] + detail["away_players"])
     )
 
@@ -4786,8 +4806,8 @@ def render_match_detail_page(
                 "Stoppate subite (ST S)",
                 "Palle perse (PAL P)",
                 "Palle recuperate (PAL R)",
-                "Valutazione Lega (VAL)",
-                "OER",
+                "Efficienza (EFF)",
+                "Plus/Minus (+/-)",
             ],
             index=0,
             key=f"box_sort_stat_{match_id}",
@@ -4919,7 +4939,7 @@ def render_match_detail_page(
                     st.caption("Nessun giocatore storico trovato per questa squadra: inseriscili nella tabella qui sotto.")
 
             editor_full = st.checkbox(
-                "Abilita modifica tutte le colonne avanzate (Rimbalzi, Stoppate, Palle, Falli subiti, VAL, OER)",
+                "Abilita modifica tutte le colonne avanzate (Rimbalzi, Stoppate, Palle, Falli subiti, EFF, +/-)",
                 value=has_full_cols,
                 key=f"ed_full_chk_{match_id}",
             )
@@ -4941,6 +4961,8 @@ def render_match_detail_page(
                 "3PT_T": st.column_config.NumberColumn("3PT T", min_value=0, max_value=40, step=1, width="small"),
                 "TL_R": st.column_config.NumberColumn("TL R", min_value=0, max_value=40, step=1, width="small"),
                 "TL_T": st.column_config.NumberColumn("TL T", min_value=0, max_value=40, step=1, width="small"),
+                "EFF": st.column_config.NumberColumn("EFF", min_value=-100, max_value=150, step=1, width="small"),
+                "PM": st.column_config.NumberColumn("+/-", min_value=-100, max_value=100, step=1, width="small"),
             }
 
             with st.form(key=f"form_match_detail_{match_id}"):
@@ -5458,6 +5480,8 @@ def show_player_profile_dialog(
             p_tlr = int(s.get("TL_R", 0))
             p_tlt = int(s.get("TL_T", 0))
             p_fc = int(s.get("F_C", 0))
+            p_eff = int(s.get("EFF", 0))
+            p_pm = int(s.get("PM", 0))
 
             chips = [
                 f'<span class="pm-stat-chip pts">{p_pun} PUN</span>',
@@ -5469,6 +5493,10 @@ def show_player_profile_dialog(
                 chips.append(f'<span class="pm-stat-chip">TL: {p_tlr}/{p_tlt}</span>')
             if p_fc > 0:
                 chips.append(f'<span class="pm-stat-chip">Falli: {p_fc}</span>')
+            if p_eff != 0:
+                chips.append(f'<span class="pm-stat-chip">EFF: {p_eff}</span>')
+            if p_pm != 0:
+                chips.append(f'<span class="pm-stat-chip">+/-: {_format_plus_minus(p_pm)}</span>')
 
             cards_html.append(
                 '<div class="pm-game-card">'
@@ -5783,7 +5811,7 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
     # 2) Metriche Comparative con card visive ad alto contrasto
     if tor_rec and opp_rec:
         pf_diff = tor_rec["pf_g"] - opp_rec["pf_g"]
-        ps_diff = opp_rec["ps_g"] - tor_rec["ps_g"]  # positivo se Toritto subisce meno punti
+        ps_diff = opp_rec["ps_g"] - tor_rec["ps_g"]
         tor_better_off = pf_diff > 0
         opp_better_off = pf_diff < 0
         tor_better_def = ps_diff > 0
@@ -5791,7 +5819,6 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
 
         comp_cards_html = (
             '<div class="sc-comp-grid">'
-            # Card 1: Attacco
             '<div class="sc-comp-card">'
             '<div class="sc-comp-title">🔥 Attacco (Punti Fatti / Gara)</div>'
             '<div class="sc-duel-row">'
@@ -5801,7 +5828,6 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
             '</div>'
             f'<div class="sc-duel-delta">Delta Toritto: <span style="color:{"#4ade80" if pf_diff >= 0 else "#f87171"};">{pf_diff:+.1f} PT/G</span></div>'
             '</div>'
-            # Card 2: Difesa
             '<div class="sc-comp-card">'
             '<div class="sc-comp-title">🛡️ Difesa (Punti Subiti / Gara)</div>'
             '<div class="sc-duel-row">'
@@ -5811,7 +5837,6 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
             '</div>'
             f'<div class="sc-duel-delta">Vantaggio Difesa Toritto: <span style="color:{"#4ade80" if ps_diff >= 0 else "#f87171"};">{ps_diff:+.1f} PT/G</span></div>'
             '</div>'
-            # Card 3: Casa / Trasferta
             '<div class="sc-comp-card">'
             '<div class="sc-comp-title">🏠 Rendimento Casa / Trasferta</div>'
             '<div class="sc-duel-row">'
@@ -5821,7 +5846,6 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
             '</div>'
             f'<div class="sc-duel-delta">Record Totale: {tor_rec["w"]}V-{tor_rec["l"]}P vs {opp_rec["w"]}V-{opp_rec["l"]}P</div>'
             '</div>'
-            # Card 4: vs >=50% e Diff
             '<div class="sc-comp-card">'
             '<div class="sc-comp-title">⚔️ Scontri vs ≥50% & Diff. Canestri</div>'
             '<div class="sc-duel-row">'
