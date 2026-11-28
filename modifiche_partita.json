@@ -40,5 +40,11 @@
     "Stato": "Giocata",
     "Punti_Casa": 85,
     "Punti_Trasferta": 96
+  },
+  "C04_2236": {
+    "Data": "Sab 28/11/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 81,
+    "Punti_Trasferta": 70
   }
 }
