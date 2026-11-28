@@ -5550,32 +5550,32 @@
     "home_players": [
       {
         "Giocatore": "Gianpiero Quaranta",
-        "NUM": 0,
+        "NUM": "0",
         "PUN": 0,
         "MIN": "09:47",
         "SF": false,
         "F_C": 0,
         "F_S": 0,
         "2PT_R": 0,
-        "2PT_T": 0,
+        "2PT_T": 1,
         "SC": 0,
         "3PT_R": 0,
         "3PT_T": 0,
         "TL_R": 0,
         "TL_T": 0,
         "RIM_O": 0,
-        "RIM_D": 0,
+        "RIM_D": 1,
         "ST_D": 0,
         "ST_S": 0,
-        "PAL_P": 0,
+        "PAL_P": 1,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "VAL": -1,
+        "OER": -6.0
       },
       {
         "Giocatore": "Alessio De Bellis",
-        "NUM": 3,
+        "NUM": "3",
         "PUN": 0,
         "MIN": "0",
         "SF": false,
@@ -5600,21 +5600,21 @@
       },
       {
         "Giocatore": "Riccardo Cannarella",
-        "NUM": 7,
+        "NUM": "7",
         "PUN": 10,
         "MIN": "32:03",
         "SF": true,
         "F_C": 1,
-        "F_S": 0,
+        "F_S": 3,
         "2PT_R": 4,
-        "2PT_T": 4,
+        "2PT_T": 8,
         "SC": 0,
         "3PT_R": 0,
-        "3PT_T": 0,
+        "3PT_T": 2,
         "TL_R": 2,
         "TL_T": 3,
         "RIM_O": 0,
-        "RIM_D": 0,
+        "RIM_D": 7,
         "ST_D": 0,
         "ST_S": 0,
         "PAL_P": 0,
@@ -5625,7 +5625,7 @@
       },
       {
         "Giocatore": "Sorriso Chieco",
-        "NUM": 8,
+        "NUM": "8",
         "PUN": 6,
         "MIN": "23:30",
         "SF": true,
@@ -5650,7 +5650,7 @@
       },
       {
         "Giocatore": "Giuseppe Bozzi",
-        "NUM": 9,
+        "NUM": "9",
         "PUN": 4,
         "MIN": "23:31",
         "SF": true,
@@ -5675,7 +5675,7 @@
       },
       {
         "Giocatore": "Mario Sicolo",
-        "NUM": 10,
+        "NUM": "10",
         "PUN": 11,
         "MIN": "22:43",
         "SF": false,
@@ -5700,7 +5700,7 @@
       },
       {
         "Giocatore": "Massimiliano Santeramo",
-        "NUM": 12,
+        "NUM": "12",
         "PUN": 6,
         "MIN": "18:50",
         "SF": true,
@@ -5725,7 +5725,7 @@
       },
       {
         "Giocatore": "Sebastiano Panebianco",
-        "NUM": 14,
+        "NUM": "14",
         "PUN": 6,
         "MIN": "14:28",
         "SF": false,
@@ -5750,7 +5750,7 @@
       },
       {
         "Giocatore": "Roberto Piccaluga",
-        "NUM": 16,
+        "NUM": "16",
         "PUN": 12,
         "MIN": "35:14",
         "SF": true,
@@ -5775,7 +5775,7 @@
       },
       {
         "Giocatore": "Daniele Colapinto",
-        "NUM": 23,
+        "NUM": "23",
         "PUN": 0,
         "MIN": "0",
         "SF": false,
@@ -5800,7 +5800,7 @@
       },
       {
         "Giocatore": "Luigi Loconte",
-        "NUM": 24,
+        "NUM": "24",
         "PUN": 0,
         "MIN": "0",
         "SF": false,
@@ -5825,7 +5825,7 @@
       },
       {
         "Giocatore": "Marco Urso",
-        "NUM": 32,
+        "NUM": "32",
         "PUN": 7,
         "MIN": "19:54",
         "SF": false,
@@ -5852,7 +5852,7 @@
     "away_players": [
       {
         "Giocatore": "Ferdinando Provaroni",
-        "NUM": 0,
+        "NUM": "0",
         "PUN": 8,
         "MIN": "26:00",
         "SF": true,
@@ -5877,7 +5877,7 @@
       },
       {
         "Giocatore": "Leonardo Derosa",
-        "NUM": 1,
+        "NUM": "1",
         "PUN": 11,
         "MIN": "38:58",
         "SF": true,
@@ -5902,7 +5902,7 @@
       },
       {
         "Giocatore": "Samuele Digno",
-        "NUM": 2,
+        "NUM": "2",
         "PUN": 2,
         "MIN": "02:20",
         "SF": false,
@@ -5927,7 +5927,7 @@
       },
       {
         "Giocatore": "Vincenzo Desiante",
-        "NUM": 4,
+        "NUM": "4",
         "PUN": 0,
         "MIN": "13:20",
         "SF": false,
@@ -5952,7 +5952,7 @@
       },
       {
         "Giocatore": "Daouda Tounkara",
-        "NUM": 5,
+        "NUM": "5",
         "PUN": 2,
         "MIN": "06:01",
         "SF": true,
@@ -5977,7 +5977,7 @@
       },
       {
         "Giocatore": "Antonello Fraccalvieri",
-        "NUM": 6,
+        "NUM": "6",
         "PUN": 2,
         "MIN": "07:02",
         "SF": false,
@@ -6002,7 +6002,7 @@
       },
       {
         "Giocatore": "Federico D'Erasmo",
-        "NUM": 13,
+        "NUM": "13",
         "PUN": 28,
         "MIN": "29:06",
         "SF": true,
@@ -6027,7 +6027,7 @@
       },
       {
         "Giocatore": "Valerio Coscia",
-        "NUM": 14,
+        "NUM": "14",
         "PUN": 0,
         "MIN": "04:39",
         "SF": false,
@@ -6052,7 +6052,7 @@
       },
       {
         "Giocatore": "Dario Silletti",
-        "NUM": 18,
+        "NUM": "18",
         "PUN": 8,
         "MIN": "26:50",
         "SF": false,
@@ -6077,7 +6077,7 @@
       },
       {
         "Giocatore": "Zakaria Housni",
-        "NUM": 15,
+        "NUM": "15",
         "PUN": 16,
         "MIN": "25:00",
         "SF": true,
@@ -6102,7 +6102,7 @@
       },
       {
         "Giocatore": "Matteo Micunco",
-        "NUM": 19,
+        "NUM": "19",
         "PUN": 0,
         "MIN": "00:00",
         "SF": false,
@@ -6127,7 +6127,7 @@
       },
       {
         "Giocatore": "Antonello Colangelo",
-        "NUM": 30,
+        "NUM": "30",
         "PUN": 4,
         "MIN": "20:44",
         "SF": false,
@@ -6150,8 +6150,7 @@
         "VAL": 0,
         "OER": 0.0
       }
-    ],
-    "notes": ""
+    ]
   },
   "A02_1872": {
     "coach_home": "Francesco Mirando",
