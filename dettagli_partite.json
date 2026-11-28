@@ -5570,8 +5570,8 @@
         "PAL_P": 1,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": -1,
+        "PM": -6
       },
       {
         "Giocatore": "Alessio De Bellis",
@@ -5595,8 +5595,8 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Riccardo Cannarella",
@@ -5620,8 +5620,8 @@
         "PAL_P": 5,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 9,
+        "PM": -11
       },
       {
         "Giocatore": "Sorriso Chieco",
@@ -5645,8 +5645,8 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 4,
+        "PM": -15
       },
       {
         "Giocatore": "Giuseppe Bozzi",
@@ -5670,8 +5670,8 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 5,
+        "PM": -10
       },
       {
         "Giocatore": "Mario Sicolo",
@@ -5695,8 +5695,8 @@
         "PAL_P": 4,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": -2,
+        "PM": -21
       },
       {
         "Giocatore": "Massimiliano Santeramo",
@@ -5720,8 +5720,8 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 5,
+        "PM": 1
       },
       {
         "Giocatore": "Sebastiano Panebianco",
@@ -5745,8 +5745,8 @@
         "PAL_P": 1,
         "PAL_R": 1,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 6,
+        "PM": -2
       },
       {
         "Giocatore": "Roberto Piccaluga",
@@ -5770,8 +5770,8 @@
         "PAL_P": 3,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 9,
+        "PM": -11
       },
       {
         "Giocatore": "Daniele Colapinto",
@@ -5795,8 +5795,8 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Luigi Loconte",
@@ -5820,8 +5820,8 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Marco Urso",
@@ -5845,8 +5845,8 @@
         "PAL_P": 2,
         "PAL_R": 1,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 7,
+        "PM": -20
       }
     ],
     "away_players": [
@@ -5872,8 +5872,8 @@
         "PAL_P": 1,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 2,
+        "PM": 24
       },
       {
         "Giocatore": "Leonardo Derosa",
@@ -5897,8 +5897,8 @@
         "PAL_P": 0,
         "PAL_R": 1,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 10,
+        "PM": 20
       },
       {
         "Giocatore": "Samuele Digno",
@@ -5922,8 +5922,8 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": -1
       },
       {
         "Giocatore": "Vincenzo Desiante",
@@ -5947,8 +5947,8 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 4,
+        "PM": 12
       },
       {
         "Giocatore": "Daouda Tounkara",
@@ -5972,8 +5972,8 @@
         "PAL_P": 2,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 5,
+        "PM": 7
       },
       {
         "Giocatore": "Antonello Fraccalvieri",
@@ -5997,8 +5997,8 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 2,
+        "PM": -4
       },
       {
         "Giocatore": "Federico D'Erasmo",
@@ -6022,8 +6022,8 @@
         "PAL_P": 0,
         "PAL_R": 2,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 31,
+        "PM": 27
       },
       {
         "Giocatore": "Valerio Coscia",
@@ -6047,8 +6047,8 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": -5
       },
       {
         "Giocatore": "Dario Silletti",
@@ -6072,8 +6072,8 @@
         "PAL_P": 2,
         "PAL_R": 1,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 15,
+        "PM": 7
       },
       {
         "Giocatore": "Zakaria Housni",
@@ -6097,8 +6097,8 @@
         "PAL_P": 3,
         "PAL_R": 2,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 23,
+        "PM": 16
       },
       {
         "Giocatore": "Matteo Micunco",
@@ -6122,8 +6122,8 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Antonello Colangelo",
@@ -6147,8 +6147,8 @@
         "PAL_P": 1,
         "PAL_R": 1,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 2,
+        "PM": -8
       }
     ]
   },
