@@ -1990,7 +1990,7 @@
     "away_players": [
       {
         "Giocatore": "Antonio Carlucci",
-        "NUM": 0,
+        "NUM": 3,
         "PUN": 9,
         "MIN": "17:06",
         "SF": true,
@@ -2015,7 +2015,7 @@
       },
       {
         "Giocatore": "Marco D'Errico",
-        "NUM": 0,
+        "NUM": 4,
         "PUN": 9,
         "MIN": "19:21",
         "SF": true,
@@ -2040,7 +2040,7 @@
       },
       {
         "Giocatore": "Dadahon Mohamed Montemurro",
-        "NUM": 0,
+        "NUM": 6,
         "PUN": 4,
         "MIN": "14:01",
         "SF": false,
@@ -2065,7 +2065,7 @@
       },
       {
         "Giocatore": "Davide Lorusso",
-        "NUM": 0,
+        "NUM": 8,
         "PUN": 6,
         "MIN": "22:16",
         "SF": false,
@@ -2090,7 +2090,7 @@
       },
       {
         "Giocatore": "Angelo Manigrasso",
-        "NUM": 0,
+        "NUM": 10,
         "PUN": 25,
         "MIN": "22:10",
         "SF": false,
@@ -2115,7 +2115,7 @@
       },
       {
         "Giocatore": "Nicola Merlo",
-        "NUM": 0,
+        "NUM": 11,
         "PUN": 12,
         "MIN": "23:02",
         "SF": true,
@@ -2140,7 +2140,7 @@
       },
       {
         "Giocatore": "Roberto Gaeta",
-        "NUM": 0,
+        "NUM": 18,
         "PUN": 2,
         "MIN": "14:45",
         "SF": false,
@@ -2190,7 +2190,7 @@
       },
       {
         "Giocatore": "Roberto Genchi",
-        "NUM": 0,
+        "NUM": 30,
         "PUN": 3,
         "MIN": "21:18",
         "SF": true,
@@ -2215,7 +2215,7 @@
       },
       {
         "Giocatore": "Stefano Stamerra",
-        "NUM": 0,
+        "NUM": 33,
         "PUN": 3,
         "MIN": "04:35",
         "SF": false,
@@ -2240,7 +2240,7 @@
       },
       {
         "Giocatore": "Mattia Emiliano",
-        "NUM": 0,
+        "NUM": 72,
         "PUN": 1,
         "MIN": "14:49",
         "SF": false,
@@ -2265,7 +2265,7 @@
       },
       {
         "Giocatore": "Vito Antonio Vaccaro",
-        "NUM": 0,
+        "NUM": 91,
         "PUN": 2,
         "MIN": "08:26",
         "SF": false,
