@@ -5615,13 +5615,13 @@
         "TL_T": 3,
         "RIM_O": 0,
         "RIM_D": 7,
-        "ST_D": 0,
+        "ST_D": 1,
         "ST_S": 0,
-        "PAL_P": 0,
+        "PAL_P": 5,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "VAL": 9,
+        "OER": -11.0
       },
       {
         "Giocatore": "Sorriso Chieco",
