@@ -18,7 +18,7 @@
     "ot_away": 0,
     "home_players": [
       {
-        "Giocatore": "Maldera N.",
+        "Giocatore": "Nicola Maldera",
         "NUM": 1,
         "PUN": 6,
         "MIN": "17:46",
@@ -43,7 +43,7 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "D'Imperio M.",
+        "Giocatore": "Marco D'Imperio",
         "NUM": 2,
         "PUN": 14,
         "MIN": "32:21",
@@ -68,7 +68,7 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Turturo J.",
+        "Giocatore": "Jacopo Francesco Turturo",
         "NUM": 3,
         "PUN": 6,
         "MIN": "10:34",
@@ -93,7 +93,7 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Lavacca G.",
+        "Giocatore": "Giovanni Lavacca",
         "NUM": 9,
         "PUN": 12,
         "MIN": "33:17",
@@ -118,7 +118,7 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Eremita A.",
+        "Giocatore": "Alessandro Eremita",
         "NUM": 13,
         "PUN": 10,
         "MIN": "35:35",
@@ -143,7 +143,7 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Ricci R.",
+        "Giocatore": "Roberto Ricci",
         "NUM": 18,
         "PUN": 6,
         "MIN": "20:06",
@@ -168,7 +168,7 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Lovero L.",
+        "Giocatore": "Luca Lovero",
         "NUM": 20,
         "PUN": 10,
         "MIN": "30:59",
@@ -193,7 +193,7 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Barile G.",
+        "Giocatore": "Giuseppe Barile",
         "NUM": 8,
         "PUN": 0,
         "MIN": "03:29",
@@ -218,7 +218,7 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Iannone C.",
+        "Giocatore": "Cataldo Iannone",
         "NUM": 16,
         "PUN": 0,
         "MIN": "15:53",
@@ -243,7 +243,7 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Tandoi G.",
+        "Giocatore": "Giuseppe Tandoi",
         "NUM": 17,
         "PUN": 0,
         "MIN": "00:00",
@@ -268,7 +268,7 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Di Terlizzi G.",
+        "Giocatore": "Giuseppe Di Terlizzi",
         "NUM": 24,
         "PUN": 0,
         "MIN": "00:00",
@@ -293,7 +293,7 @@
         "OER": 0.0
       },
       {
-        "Giocatore": "Menduni G.",
+        "Giocatore": "Giuseppe Menduni",
         "NUM": 28,
         "PUN": 0,
         "MIN": "00:00",
