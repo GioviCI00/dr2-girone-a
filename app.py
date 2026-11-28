@@ -21,7 +21,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-11-28-v24-eff-plusminus"
+DATA_VERSION = "2026-11-28-v25-scorers-leaderboard"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -718,7 +718,7 @@ DEFAULT_ROUND3_DETAILS: dict[str, dict] = {
             _p_row("Desiante V.", pts=5, minuti="15:24", sf=True, falli_c=3, t2_r=1, t2_t=1, t3_r=1, t3_t=1),
             _p_row("D'Erasmo F.", pts=15, minuti="30:18", sf=True, falli_c=4, t2_r=4, t2_t=4, tl_r=7, tl_t=10),
             _p_row("Housni Z.", pts=9, minuti="36:17", sf=True, falli_c=2, t2_r=4, t2_t=6, tl_r=1, tl_t=3),
-            _p_row("Silletti D.", pts=8, minuti="30:33", sf=True, falli_c=3, t3_r=2, t3_t=2, tl_r=2, tl_t=2),
+            _p_row("Silletti D.", pts=8, minuti="30:33", sf=True, t3_r=2, t3_t=2, tl_r=2, tl_t=2),
             _p_row("Micunco M.", pts=2, minuti="02:27", sf=True, falli_c=2, t2_r=1, t2_t=1),
             _p_row("Colangelo A.", pts=12, minuti="29:52", sf=True, falli_c=4, t2_r=3, t2_t=3, t3_r=1, t3_t=1, tl_r=3, tl_t=3),
             _p_row("Dario Iacobone", pts=0, minuti="03:53", falli_c=1),
@@ -1360,6 +1360,85 @@ a.streak-link {
     background: linear-gradient(90deg, rgba(29, 78, 216, 0.34) 0%, rgba(15, 28, 48, 0.94) 100%);
     border-color: rgba(96, 165, 250, 0.75);
     box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35);
+}
+
+/* Classifica Marcatori */
+.scorers-head {
+    display: grid;
+    grid-template-columns: 46px 42px minmax(160px, 1.25fr) minmax(175px, 1.35fr) 44px 44px 58px 54px 54px 66px 64px 64px;
+    gap: 8px;
+    padding: 0 10px 10px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    margin-bottom: 8px;
+    color: #fbbf24;
+    font-weight: 800;
+    font-size: 11.5px;
+    letter-spacing: 0.4px;
+    text-align: center;
+}
+.scorers-head .left { text-align: left; }
+.scorer-row {
+    display: grid;
+    grid-template-columns: 46px 42px minmax(160px, 1.25fr) minmax(175px, 1.35fr) 44px 44px 58px 54px 54px 66px 64px 64px;
+    gap: 8px;
+    align-items: center;
+    background: rgba(15, 28, 48, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    color: #ffffff;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+.scorer-row:hover {
+    background: rgba(23, 43, 74, 0.96);
+    border-color: rgba(251, 191, 36, 0.5);
+    transform: translateY(-1px);
+}
+.scorer-row.top-1 {
+    border-left: 5px solid #fbbf24;
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.16) 0%, rgba(15, 28, 48, 0.92) 100%);
+}
+.scorer-row.top-2 {
+    border-left: 5px solid #cbd5e1;
+}
+.scorer-row.top-3 {
+    border-left: 5px solid #d97706;
+}
+.scorer-row.toritto-player {
+    box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.45);
+}
+a.scorer-player-link {
+    color: #ffffff !important;
+    text-decoration: none !important;
+    font-weight: 900;
+    font-size: 13.5px;
+}
+a.scorer-player-link:hover {
+    color: #fbbf24 !important;
+    text-decoration: underline !important;
+}
+a.scorer-team-link {
+    color: #93c5fd !important;
+    text-decoration: none !important;
+    font-weight: 700;
+    font-size: 11.5px;
+    text-transform: uppercase;
+}
+a.scorer-team-link:hover {
+    color: #fbbf24 !important;
+    text-decoration: underline !important;
+}
+.sc-num-pill {
+    display: inline-block;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: #fbbf24;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 900;
+    margin-right: 6px;
 }
 
 /* Pannello Livello del Girone & Analisi Tecnica */
@@ -3926,7 +4005,6 @@ def _normalize_player_rows(rows: list | None) -> list[dict]:
         sf_val = item.get("SF", item.get("QUINTETTO", False))
         num_val = _extract_jersey_number(name, item.get("NUM", None))
 
-        # Retrocompatibilità: legge EFF (o VAL se salvato in precedenza) e PM (o OER)
         eff_raw = item.get("EFF", item.get("VAL", 0))
         pm_raw = item.get("PM", item.get("OER", 0))
 
@@ -5190,6 +5268,182 @@ def compute_team_player_season_stats(team_name: str, games_df: pd.DataFrame) -> 
     )
 
 
+def compute_girone_scorers(girone: str, games_df: pd.DataFrame) -> list[dict]:
+    """Calcola la classifica marcatori completa di un girone aggregando tutti i giocatori delle squadre del girone."""
+    teams = [item["squadra"] for item in GIRONI_TEAMS.get(girone, [])]
+    all_scorers: list[dict] = []
+    for sq in teams:
+        p_stats = compute_team_player_season_stats(sq, games_df)
+        for p in p_stats:
+            if p["G"] > 0 or p["PUN"] > 0:
+                all_scorers.append({**p, "Squadra": sq, "Girone": girone})
+    return sorted(
+        all_scorers,
+        key=lambda x: (-x["PUN"], -x["PPG"], -x["G"], x["Giocatore"].lower()),
+    )
+
+
+def render_girone_scorers_leaderboard(
+    girone: str,
+    games_df: pd.DataFrame,
+    logo_html_map: dict[str, str],
+) -> None:
+    st.markdown(STANDINGS_CSS, unsafe_allow_html=True)
+    st.subheader(f"🏅 Classifica Marcatori — {girone}")
+    st.caption("Clicca sul nome del giocatore per aprire la sua scheda stagionale oppure sulla squadra per aprire il roster.")
+
+    scorers = compute_girone_scorers(girone, games_df)
+    if not scorers:
+        st.info(f"Nessun tabellino individuale ancora inserito per le partite del {girone}.")
+        return
+
+    teams_with_data = sorted({s["Squadra"] for s in scorers})
+    f1, f2, f3 = st.columns([1.8, 1.5, 1.0])
+    with f1:
+        sort_choice = st.selectbox(
+            "Ordina classifica marcatori per",
+            [
+                "Punti Totali (PUN)",
+                "Media Punti (PPG)",
+                "Tiri da 3 Segnati (3PT R)",
+                "Tiri da 2 Segnati (2PT R)",
+                "Tiri Liberi Segnati (TL R)",
+                "Tiri Liberi % (TL %)",
+                "Partite Giocate (G)",
+                "Giocatore (A-Z)",
+            ],
+            index=0,
+            key=f"scorers_sort_{girone}",
+        )
+    with f2:
+        team_filter = st.selectbox(
+            "Filtra per squadra",
+            options=["Tutte le squadre"] + teams_with_data,
+            index=0,
+            key=f"scorers_team_filter_{girone}",
+        )
+    with f3:
+        min_pts_filter = st.number_input(
+            "Punti minimi",
+            min_value=0,
+            max_value=500,
+            value=1,
+            step=1,
+            key=f"scorers_min_pts_{girone}",
+        )
+
+    filtered = [
+        s for s in scorers
+        if s["PUN"] >= int(min_pts_filter)
+        and (team_filter == "Tutte le squadre" or s["Squadra"] == team_filter)
+    ]
+
+    if sort_choice == "Media Punti (PPG)":
+        filtered = sorted(filtered, key=lambda x: (-x["PPG"], -x["PUN"], x["Giocatore"].lower()))
+    elif sort_choice == "Tiri da 3 Segnati (3PT R)":
+        filtered = sorted(filtered, key=lambda x: (-x["3PT_R"], -x["PUN"], x["Giocatore"].lower()))
+    elif sort_choice == "Tiri da 2 Segnati (2PT R)":
+        filtered = sorted(filtered, key=lambda x: (-x["2PT_R"], -x["PUN"], x["Giocatore"].lower()))
+    elif sort_choice == "Tiri Liberi Segnati (TL R)":
+        filtered = sorted(filtered, key=lambda x: (-x["TL_R"], -x["PUN"], x["Giocatore"].lower()))
+    elif sort_choice == "Tiri Liberi % (TL %)":
+        filtered = sorted(filtered, key=lambda x: (-x.get("TL_PCT_NUM", -1.0), -x["TL_R"], -x["PUN"]))
+    elif sort_choice == "Partite Giocate (G)":
+        filtered = sorted(filtered, key=lambda x: (-x["G"], -x["PUN"], x["Giocatore"].lower()))
+    elif sort_choice == "Giocatore (A-Z)":
+        filtered = sorted(filtered, key=lambda x: (x["Giocatore"].lower(), -x["PUN"]))
+
+    if not filtered:
+        st.warning("Nessun giocatore corrisponde ai filtri selezionati.")
+        return
+
+    top_scorer = filtered[0]
+    best_avg = max(filtered, key=lambda x: (x["PPG"], x["PUN"]))
+    best_3pt = max(filtered, key=lambda x: (x["3PT_R"], x["PUN"]))
+
+    kpi_html = (
+        '<div class="lvl-kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">'
+        '<div class="lvl-kpi-card">'
+        '<div class="lvl-kpi-lbl">👑 Capocannoniere</div>'
+        f'<div class="lvl-kpi-val">{top_scorer["PUN"]} <span style="font-size:13px;color:#fbbf24;">PUN</span></div>'
+        f'<div class="lvl-kpi-sub">{html_lib.escape(top_scorer["Giocatore"])} ({html_lib.escape(top_scorer["Squadra"])})</div>'
+        '</div>'
+        '<div class="lvl-kpi-card green">'
+        '<div class="lvl-kpi-lbl">🔥 Miglior Media Punti</div>'
+        f'<div class="lvl-kpi-val" style="color:#4ade80;">{best_avg["PPG"]:.1f} <span style="font-size:13px;">PPG</span></div>'
+        f'<div class="lvl-kpi-sub">{html_lib.escape(best_avg["Giocatore"])} ({html_lib.escape(best_avg["Squadra"])})</div>'
+        '</div>'
+        '<div class="lvl-kpi-card blue">'
+        '<div class="lvl-kpi-lbl">🎯 Leader Tiri da 3</div>'
+        f'<div class="lvl-kpi-val" style="color:#38bdf8;">{best_3pt["3PT_R"]} <span style="font-size:13px;">3PT</span></div>'
+        f'<div class="lvl-kpi-sub">{html_lib.escape(best_3pt["Giocatore"])} ({html_lib.escape(best_3pt["Squadra"])})</div>'
+        '</div>'
+        '</div>'
+    )
+    st.markdown(kpi_html, unsafe_allow_html=True)
+
+    html = [
+        '<div class="board-box" style="overflow-x:auto;">',
+        '<div class="scorers-head" style="min-width:920px;">'
+        '<div>POS</div><div>LOGO</div><div class="left">GIOCATORE</div><div class="left">SQUADRA</div>'
+        '<div>G</div><div>SF</div><div>2PT R</div><div>3PT R</div><div>TL R/T</div><div>TL %</div>'
+        '<div>PPG</div><div>PUN</div>'
+        '</div>',
+    ]
+
+    for idx, s in enumerate(filtered, start=1):
+        row_cls = ""
+        if idx == 1:
+            row_cls = "top-1"
+            pos_disp = "🥇 1"
+        elif idx == 2:
+            row_cls = "top-2"
+            pos_disp = "🥈 2"
+        elif idx == 3:
+            row_cls = "top-3"
+            pos_disp = "🥉 3"
+        else:
+            pos_disp = str(idx)
+
+        sq = s["Squadra"]
+        if sq.strip().upper() == HIGHLIGHT_TEAM.upper():
+            row_cls = f"{row_cls} toritto-player".strip()
+
+        sq_enc = quote(sq, safe="")
+        pl_enc = quote(s["Giocatore"], safe="")
+        logo_tag = logo_html_map.get(f"board::{sq}", '<div class="b-pos">🏀</div>')
+        j_disp = _format_jersey_display(s.get("NUM"), empty_placeholder="")
+        num_pill = f'<span class="sc-num-pill">{j_disp}</span>' if j_disp else ""
+        safe_pl = html_lib.escape(s["Giocatore"])
+        safe_sq = html_lib.escape(sq)
+        tl_rt = f"{s['TL_R']}/{s['TL_T']}" if s["TL_T"] > 0 else "0/0"
+        tl_pct_disp = f"{s['TL_PCT']}%" if s["TL_T"] > 0 else "—"
+
+        html.append(
+            f'<div class="scorer-row {row_cls}" style="min-width:920px;">'
+            f'<div class="b-pos" style="font-size:14.5px;">{pos_disp}</div>'
+            f'<div><a href="?team={sq_enc}" target="_self">{logo_tag}</a></div>'
+            f'<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'
+            f'{num_pill}<a class="scorer-player-link" href="?team={sq_enc}&player={pl_enc}" target="_self">{safe_pl}</a>'
+            f'</div>'
+            f'<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'
+            f'<a class="scorer-team-link" href="?team={sq_enc}" target="_self">{safe_sq}</a>'
+            f'</div>'
+            f'<div class="b-val">{s["G"]}</div>'
+            f'<div class="b-val">{s["SF"]}</div>'
+            f'<div class="b-val">{s["2PT_R"]}</div>'
+            f'<div class="b-val" style="color:#38bdf8;">{s["3PT_R"]}</div>'
+            f'<div class="b-val">{tl_rt}</div>'
+            f'<div class="b-val" style="color:#cbd5e1;">{tl_pct_disp}</div>'
+            f'<div class="b-val" style="color:#4ade80;font-weight:900;">{s["PPG"]:.1f}</div>'
+            f'<div class="b-pts">{s["PUN"]}</div>'
+            f'</div>'
+        )
+
+    html.append("</div>")
+    st.markdown("".join(html), unsafe_allow_html=True)
+
+
 def _sort_season_player_stats(stats_list: list[dict], sort_col: str, descending: bool = True) -> list[dict]:
     if not stats_list:
         return stats_list
@@ -6235,12 +6489,14 @@ def main() -> None:
     )
     for tab, girone_name in ((tab_a, "Girone A"), (tab_b, "Girone B"), (tab_c, "Girone C")):
         with tab:
-            sub_standings, sub_teams, sub_calendar = st.tabs(
-                ["📊 Classifica", "🛡️ Squadre", "📅 Calendario Completo"]
+            sub_standings, sub_scorers, sub_teams, sub_calendar = st.tabs(
+                ["📊 Classifica", "🏅 Classifica Marcatori", "🛡️ Squadre", "📅 Calendario Completo"]
             )
             with sub_standings:
                 rows = compute_standings(girone_name, games_df)
                 render_standings(girone_name, rows, thirds_board, logo_html_map, games_df=games_df)
+            with sub_scorers:
+                render_girone_scorers_leaderboard(girone_name, games_df, logo_html_map)
             with sub_teams:
                 render_teams_grid(girone_name, games_df, logo_html_map)
             with sub_calendar:
