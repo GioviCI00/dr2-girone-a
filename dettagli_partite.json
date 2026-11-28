@@ -4482,7 +4482,7 @@
     "away_players": [
       {
         "Giocatore": "Angelo Manigrasso",
-        "NUM": 0,
+        "NUM": 10,
         "PUN": 13,
         "MIN": "0",
         "SF": false,
@@ -4507,7 +4507,7 @@
       },
       {
         "Giocatore": "Valerio L'Abbate",
-        "NUM": 0,
+        "NUM": 13,
         "PUN": 9,
         "MIN": "0",
         "SF": false,
@@ -4532,7 +4532,7 @@
       },
       {
         "Giocatore": "Roberto Gaeta",
-        "NUM": 0,
+        "NUM": 18,
         "PUN": 7,
         "MIN": "0",
         "SF": false,
@@ -4557,7 +4557,7 @@
       },
       {
         "Giocatore": "Marco D'Errico",
-        "NUM": 0,
+        "NUM": 4,
         "PUN": 6,
         "MIN": "0",
         "SF": false,
@@ -4582,7 +4582,7 @@
       },
       {
         "Giocatore": "Mattia Emiliano",
-        "NUM": 0,
+        "NUM": 72,
         "PUN": 3,
         "MIN": "0",
         "SF": false,
@@ -4607,7 +4607,7 @@
       },
       {
         "Giocatore": "Roberto Genchi",
-        "NUM": 0,
+        "NUM": 30,
         "PUN": 3,
         "MIN": "0",
         "SF": false,
@@ -4632,7 +4632,7 @@
       },
       {
         "Giocatore": "Stefano Stamerra",
-        "NUM": 0,
+        "NUM": 33,
         "PUN": 3,
         "MIN": "0",
         "SF": false,
@@ -4657,7 +4657,7 @@
       },
       {
         "Giocatore": "Davide Lorusso",
-        "NUM": 0,
+        "NUM": 8,
         "PUN": 2,
         "MIN": "0",
         "SF": false,
@@ -4707,7 +4707,7 @@
       },
       {
         "Giocatore": "Antonio Carlucci",
-        "NUM": 0,
+        "NUM": 3,
         "PUN": 1,
         "MIN": "0",
         "SF": false,
@@ -4732,7 +4732,7 @@
       },
       {
         "Giocatore": "Vito Antonio Vaccaro",
-        "NUM": 0,
+        "NUM": 91,
         "PUN": 1,
         "MIN": "0",
         "SF": false,
@@ -4757,7 +4757,7 @@
       },
       {
         "Giocatore": "Dadahon Mohamed Montemurro",
-        "NUM": 0,
+        "NUM": 6,
         "PUN": 0,
         "MIN": "0",
         "SF": false,
