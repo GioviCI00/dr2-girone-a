@@ -4305,7 +4305,7 @@
     "home_players": [
       {
         "Giocatore": "Leonardo Ruotolo",
-        "NUM": 17,
+        "NUM": "17",
         "PUN": 17,
         "MIN": "31:49",
         "SF": true,
@@ -4330,7 +4330,7 @@
       },
       {
         "Giocatore": "Gabriele Lamacchia",
-        "NUM": 34,
+        "NUM": "34",
         "PUN": 9,
         "MIN": "28:38",
         "SF": true,
@@ -4355,7 +4355,7 @@
       },
       {
         "Giocatore": "Giulio Mariani",
-        "NUM": 15,
+        "NUM": "15",
         "PUN": 8,
         "MIN": "28:37",
         "SF": true,
@@ -4380,7 +4380,7 @@
       },
       {
         "Giocatore": "Alessandro Ruotolo",
-        "NUM": 2,
+        "NUM": "2",
         "PUN": 7,
         "MIN": "12:32",
         "SF": true,
@@ -4405,7 +4405,7 @@
       },
       {
         "Giocatore": "Francesco Natali",
-        "NUM": 16,
+        "NUM": "16",
         "PUN": 7,
         "MIN": "12:59",
         "SF": false,
@@ -4430,7 +4430,7 @@
       },
       {
         "Giocatore": "Antonio Germanà",
-        "NUM": 0,
+        "NUM": "0",
         "PUN": 6,
         "MIN": "19:38",
         "SF": false,
@@ -4455,7 +4455,7 @@
       },
       {
         "Giocatore": "Pietro Mastromarco",
-        "NUM": 11,
+        "NUM": "11",
         "PUN": 6,
         "MIN": "13:33",
         "SF": false,
@@ -4480,7 +4480,7 @@
       },
       {
         "Giocatore": "Andrea Riganti",
-        "NUM": 18,
+        "NUM": "18",
         "PUN": 4,
         "MIN": "23:29",
         "SF": true,
@@ -4505,7 +4505,7 @@
       },
       {
         "Giocatore": "Alberto Favale",
-        "NUM": 6,
+        "NUM": "6",
         "PUN": 3,
         "MIN": "02:45",
         "SF": false,
@@ -4530,7 +4530,7 @@
       },
       {
         "Giocatore": "Luca Ancona",
-        "NUM": 5,
+        "NUM": "5",
         "PUN": 1,
         "MIN": "13:04",
         "SF": false,
@@ -4555,7 +4555,7 @@
       },
       {
         "Giocatore": "Domenico Bozzi",
-        "NUM": 21,
+        "NUM": "21",
         "PUN": 0,
         "MIN": "06:49",
         "SF": false,
@@ -4580,7 +4580,7 @@
       },
       {
         "Giocatore": "Livio Patruno",
-        "NUM": 22,
+        "NUM": "22",
         "PUN": 0,
         "MIN": "06:07",
         "SF": false,
@@ -4607,7 +4607,7 @@
     "away_players": [
       {
         "Giocatore": "Angelo Manigrasso",
-        "NUM": 10,
+        "NUM": "10",
         "PUN": 13,
         "MIN": "31:29",
         "SF": true,
@@ -4632,7 +4632,7 @@
       },
       {
         "Giocatore": "Valerio L'Abbate",
-        "NUM": 13,
+        "NUM": "13",
         "PUN": 9,
         "MIN": "26:10",
         "SF": true,
@@ -4657,7 +4657,7 @@
       },
       {
         "Giocatore": "Roberto Gaeta",
-        "NUM": 18,
+        "NUM": "18",
         "PUN": 7,
         "MIN": "20:41",
         "SF": false,
@@ -4682,7 +4682,7 @@
       },
       {
         "Giocatore": "Marco D'Errico",
-        "NUM": 4,
+        "NUM": "4",
         "PUN": 6,
         "MIN": "24:54",
         "SF": true,
@@ -4707,7 +4707,7 @@
       },
       {
         "Giocatore": "Mattia Emiliano",
-        "NUM": 72,
+        "NUM": "72",
         "PUN": 3,
         "MIN": "19:19",
         "SF": true,
@@ -4732,7 +4732,7 @@
       },
       {
         "Giocatore": "Roberto Genchi",
-        "NUM": 30,
+        "NUM": "30",
         "PUN": 3,
         "MIN": "05:09",
         "SF": false,
@@ -4757,7 +4757,7 @@
       },
       {
         "Giocatore": "Stefano Stamerra",
-        "NUM": 33,
+        "NUM": "33",
         "PUN": 3,
         "MIN": "15:06",
         "SF": false,
@@ -4782,7 +4782,7 @@
       },
       {
         "Giocatore": "Davide Lorusso",
-        "NUM": 8,
+        "NUM": "8",
         "PUN": 2,
         "MIN": "06:10",
         "SF": false,
@@ -4807,7 +4807,7 @@
       },
       {
         "Giocatore": "Giulio Grittani",
-        "NUM": 0,
+        "NUM": "0",
         "PUN": 2,
         "MIN": "04:34",
         "SF": false,
@@ -4832,7 +4832,7 @@
       },
       {
         "Giocatore": "Antonio Carlucci",
-        "NUM": 3,
+        "NUM": "3",
         "PUN": 1,
         "MIN": "26:29",
         "SF": true,
@@ -4857,7 +4857,7 @@
       },
       {
         "Giocatore": "Vito Antonio Vaccaro",
-        "NUM": 91,
+        "NUM": "91",
         "PUN": 1,
         "MIN": "11:54",
         "SF": false,
@@ -4882,7 +4882,7 @@
       },
       {
         "Giocatore": "Dadahon Mohamed Montemurro",
-        "NUM": 6,
+        "NUM": "6",
         "PUN": 0,
         "MIN": "08:05",
         "SF": false,
@@ -4905,8 +4905,7 @@
         "VAL": 0,
         "OER": 0.0
       }
-    ],
-    "notes": ""
+    ]
   },
   "A01_1870": {
     "coach_home": "Andrea Palmieri",
