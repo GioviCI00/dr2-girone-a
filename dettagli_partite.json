@@ -9961,5 +9961,51 @@
     "ot_away": 0,
     "home_players": [],
     "away_players": []
+  },
+  "C04_2234": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "quarters_away": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [
+      {
+        "Giocatore": "nan",
+        "NUM": "",
+        "PUN": 0,
+        "MIN": "0",
+        "SF": false,
+        "F_C": 0,
+        "F_S": 0,
+        "2PT_R": 0,
+        "2PT_T": 0,
+        "SC": 0,
+        "3PT_R": 0,
+        "3PT_T": 0,
+        "TL_R": 0,
+        "TL_T": 0,
+        "RIM_O": 0,
+        "RIM_D": 0,
+        "ST_D": 0,
+        "ST_S": 0,
+        "PAL_P": 0,
+        "PAL_R": 0,
+        "ASS": 0,
+        "EFF": 0,
+        "PM": 0
+      }
+    ]
   }
 }
