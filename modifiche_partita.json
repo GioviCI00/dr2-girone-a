@@ -100,5 +100,11 @@
     "Stato": "Giocata",
     "Punti_Casa": 76,
     "Punti_Trasferta": 83
+  },
+  "B04_2126": {
+    "Data": "Dom 29/11/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 49,
+    "Punti_Trasferta": 52
   }
 }
