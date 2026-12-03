@@ -3716,12 +3716,49 @@ def _render_dr2_power_rating(girone: str, rows: list[dict], games_df: pd.DataFra
         })
 
     if rating_rows:
+        rating_table = pd.DataFrame(rating_rows)
+
+        # Tabella più leggibile: evidenzia il Rating senza nascondere i valori,
+        # e distingue immediatamente gli incrementi dalle diminuzioni.
+        def _style_rating_delta(value: str) -> str:
+            value = str(value).strip()
+            if value.startswith("+"):
+                return "color: #16803c; font-weight: 700;"
+            if value.startswith("-"):
+                return "color: #c0392b; font-weight: 700;"
+            return "color: #8a929e;"
+
+        styled_rating_table = (
+            rating_table.style
+            .background_gradient(subset=["Rating"], cmap="Blues", vmin=1400, vmax=1600)
+            .map(_style_rating_delta, subset=["Δ ultima giornata"])
+            .set_properties(subset=["Pos."], **{"font-weight": "700", "text-align": "center"})
+            .set_properties(subset=["Squadra"], **{"font-weight": "600"})
+            .set_properties(subset=["Rating", "Gare"], **{"text-align": "center", "font-variant-numeric": "tabular-nums"})
+            .set_table_styles([
+                {"selector": "th", "props": [
+                    ("background-color", "#14243a"), ("color", "white"),
+                    ("font-weight", "700"), ("text-align", "center"),
+                    ("padding", "10px 8px"), ("border-bottom", "2px solid #eabd3e")
+                ]},
+                {"selector": "td", "props": [
+                    ("padding", "9px 8px"), ("border-bottom", "1px solid rgba(128,128,128,.18)")
+                ]},
+                {"selector": "tbody tr:hover", "props": [("background-color", "rgba(80,140,210,.10)")]},
+            ])
+            .format({"Rating": "{:.1f}", "Gare": "{:d}"})
+        )
         st.dataframe(
-            pd.DataFrame(rating_rows),
+            styled_rating_table,
             hide_index=True,
             use_container_width=True,
             column_config={
-                "Rating": st.column_config.NumberColumn(format="%.1f"),
+                "Pos.": st.column_config.NumberColumn("#", width="small"),
+                "Squadra": st.column_config.TextColumn("Squadra", width="large"),
+                "Rating": st.column_config.NumberColumn("Power Rating", format="%.1f", width="medium"),
+                "Stelle": st.column_config.TextColumn("Livello", width="small"),
+                "Δ ultima giornata": st.column_config.TextColumn("Ultima giornata", width="medium"),
+                "Gare": st.column_config.NumberColumn("Gare", width="small"),
             },
         )
 
@@ -3732,10 +3769,43 @@ def _render_dr2_power_rating(girone: str, rows: list[dict], games_df: pd.DataFra
     )
     selected_history = history.get(selected_team, [])
     if len(selected_history) > 1:
+        import altair as alt
+
         chart = pd.DataFrame(selected_history).rename(
             columns={"giornata": "Giornata", "rating": "Rating"}
-        ).set_index("Giornata")
-        st.line_chart(chart, use_container_width=True, height=220)
+        )
+        low = float(chart["Rating"].min())
+        high = float(chart["Rating"].max())
+        spread = high - low
+        # Zoom verticale automatico: evita l'asse 0–valore assoluto (circa 1.500)
+        # che appiattisce le oscillazioni, mantenendo sempre un po' di respiro.
+        padding = max(3.0, spread * 0.30)
+        if spread < 0.1:
+            padding = 5.0
+        y_domain = [low - padding, high + padding]
+
+        rating_line = (
+            alt.Chart(chart)
+            .mark_line(point=alt.OverlayMarkDef(filled=True, size=75), strokeWidth=3)
+            .encode(
+                x=alt.X("Giornata:Q", title="Giornata", axis=alt.Axis(tickMinStep=1, format=".0f")),
+                y=alt.Y(
+                    "Rating:Q", title="Power Rating", scale=alt.Scale(domain=y_domain, zero=False),
+                    axis=alt.Axis(format=".1f", tickCount=6),
+                ),
+                tooltip=[
+                    alt.Tooltip("Giornata:Q", title="Giornata", format=".0f"),
+                    alt.Tooltip("Rating:Q", title="Rating", format=".1f"),
+                ],
+            )
+            .properties(height=280)
+            .interactive()
+        )
+        st.altair_chart(rating_line, use_container_width=True)
+        st.caption(
+            f"Intervallo visualizzato: {y_domain[0]:.1f}–{y_domain[1]:.1f}. "
+            "La scala verticale si adatta ai valori della squadra selezionata per rendere leggibili anche variazioni contenute."
+        )
     else:
         st.caption("Lo storico apparirà dopo che la squadra avrà disputato almeno una partita valida.")
 
@@ -6959,6 +7029,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-
+    
