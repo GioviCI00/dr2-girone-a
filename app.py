@@ -3546,7 +3546,7 @@ def compute_standings(girone: str, games_df: pd.DataFrame) -> list[dict]:
     for pts_val in sorted(by_pts.keys(), reverse=True):
         ordered_rows.extend(_rank_tied_group(by_pts[pts_val], played_tuples))
 
-    return ordered_rows
+    return _apply_manual_standings_order(girone, ordered_rows)
 
 
 def compute_thirds_standings(games_df: pd.DataFrame) -> list[dict]:
@@ -3764,6 +3764,7 @@ def render_standings(
     best_third = thirds_board[0] if thirds_board else None
 
     st.subheader(f"Classifica — {girone}")
+    _render_standings_order_editor(girone, rows)
     st.caption("Clicca sul nome di una squadra per aprire la scheda squadra oppure passa sul quadratino W/L per i dettagli gara.")
 
     html = [
@@ -6580,6 +6581,9 @@ def render_staff_sidebar(games_df: pd.DataFrame) -> None:
 def main() -> None:
     st.markdown(GLOBAL_UI_CSS, unsafe_allow_html=True)
 
+    if "standings_orders" not in st.session_state:
+        st.session_state["standings_orders"] = load_standings_orders()
+
     if "match_details_store" not in st.session_state:
         st.session_state["match_details_store"] = load_match_details_store()
 
@@ -6641,3 +6645,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+
+
