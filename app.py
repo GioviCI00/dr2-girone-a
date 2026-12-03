@@ -2012,102 +2012,6 @@ def save_game_override_persistent(match_id: str, values: dict) -> tuple[bool, st
 
 
 
-def load_standings_order_store() -> dict[str, list[str]]:
-
-    cfg = _get_github_config()
-
-    if cfg["token"]:
-
-        try:
-
-            data, _ = _github_get_json_file(cfg, STANDINGS_ORDER_PATH)
-
-            if isinstance(data, dict):
-
-                LOCAL_STANDINGS_ORDER_FILE.write_text(
-
-                    json.dumps(data, indent=2, ensure_ascii=False) + "\n",
-
-                    encoding="utf-8",
-
-                )
-
-                return {str(k): [str(x) for x in v] for k, v in data.items() if isinstance(v, list)}
-
-        except Exception:
-
-            pass
-
-
-
-    if LOCAL_STANDINGS_ORDER_FILE.is_file():
-
-        try:
-
-            data = json.loads(LOCAL_STANDINGS_ORDER_FILE.read_text(encoding="utf-8"))
-
-            if isinstance(data, dict):
-
-                return {str(k): [str(x) for x in v] for k, v in data.items() if isinstance(v, list)}
-
-        except Exception:
-
-            return {}
-
-    return {}
-
-
-
-
-
-def save_standings_order_persistent(
-
-    girone: str, ordered_teams: list[str] | None
-
-) -> tuple[bool, str, dict[str, list[str]]]:
-
-    cfg = _get_github_config()
-
-    store = st.session_state.get("standings_order_store")
-
-    if not isinstance(store, dict):
-
-        store = load_standings_order_store()
-
-    store = dict(store)
-
-
-
-    if ordered_teams:
-
-        store[str(girone)] = [str(t) for t in ordered_teams]
-
-        commit_msg = f"Aggiorna ordine classifica manuale {girone}"
-
-    else:
-
-        store.pop(str(girone), None)
-
-        commit_msg = f"Ripristina ordine classifica automatico {girone}"
-
-
-
-    LOCAL_STANDINGS_ORDER_FILE.write_text(
-
-        json.dumps(store, indent=2, ensure_ascii=False) + "\n",
-
-        encoding="utf-8",
-
-    )
-
-    ok, msg = _github_put_json_file(cfg, STANDINGS_ORDER_PATH, store, commit_msg)
-
-    return ok, msg, store
-
-
-
-
-
 def load_match_details_store() -> dict[str, dict]:
 
     merged: dict[str, dict] = {k: json.loads(json.dumps(v)) for k, v in DEFAULT_ROUND3_DETAILS.items()}
@@ -2191,6 +2095,118 @@ def save_match_detail_persistent(match_id: str, detail_payload: dict) -> tuple[b
     ok, msg = _github_put_json_file(cfg, DETAILS_PATH, store, f"Aggiorna dettagli partita {match_id}")
 
     return ok, msg, store
+
+
+
+
+
+def load_standings_order_overrides() -> dict[str, list[str]]:
+
+    cfg = _get_github_config()
+
+    if cfg["token"]:
+
+        try:
+
+            data, _ = _github_get_json_file(cfg, STANDINGS_ORDER_PATH)
+
+            if isinstance(data, dict):
+
+                clean = {
+
+                    str(k): [str(x) for x in v]
+
+                    for k, v in data.items()
+
+                    if isinstance(v, list)
+
+                }
+
+                LOCAL_STANDINGS_ORDER_FILE.write_text(
+
+                    json.dumps(clean, indent=2, ensure_ascii=False) + "\n",
+
+                    encoding="utf-8",
+
+                )
+
+                return clean
+
+        except Exception:
+
+            pass
+
+
+
+    if LOCAL_STANDINGS_ORDER_FILE.is_file():
+
+        try:
+
+            data = json.loads(LOCAL_STANDINGS_ORDER_FILE.read_text(encoding="utf-8"))
+
+            if isinstance(data, dict):
+
+                return {
+
+                    str(k): [str(x) for x in v]
+
+                    for k, v in data.items()
+
+                    if isinstance(v, list)
+
+                }
+
+        except Exception:
+
+            return {}
+
+    return {}
+
+
+
+
+
+def save_standings_order_persistent(
+
+    girone: str, ordered_teams: list[str] | None
+
+) -> tuple[bool, str, dict[str, list[str]]]:
+
+    cfg = _get_github_config()
+
+    current = st.session_state.get("standings_order_overrides")
+
+    if not isinstance(current, dict):
+
+        current = load_standings_order_overrides()
+
+    updated = dict(current)
+
+    if ordered_teams:
+
+        updated[str(girone)] = [str(x) for x in ordered_teams]
+
+        commit_msg = f"Aggiorna ordine manuale classifica {girone}"
+
+    else:
+
+        updated.pop(str(girone), None)
+
+        commit_msg = f"Ripristina ordine automatico classifica {girone}"
+
+
+
+    LOCAL_STANDINGS_ORDER_FILE.write_text(
+
+        json.dumps(updated, indent=2, ensure_ascii=False) + "\n",
+
+        encoding="utf-8",
+
+    )
+
+    ok, msg = _github_put_json_file(cfg, STANDINGS_ORDER_PATH, updated, commit_msg)
+
+    return ok, msg, updated
 
 
 
@@ -3279,6 +3295,32 @@ a.scorer-team-link:hover {
     color: #cbd5e1;
 
     font-weight: 800;
+
+}
+
+.manual-order-badge {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    background: rgba(251, 191, 36, 0.16);
+
+    border: 1px solid rgba(251, 191, 36, 0.48);
+
+    color: #fbbf24;
+
+    border-radius: 999px;
+
+    padding: 3px 11px;
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    margin-bottom: 8px;
 
 }
 
@@ -6726,61 +6768,41 @@ def _compute_quarter_differentials_by_team(girone: str, games_df: pd.DataFrame) 
 
 
 
-def _apply_custom_standings_order(girone: str, auto_rows: list[dict]) -> list[dict]:
+def _apply_manual_standings_order(girone: str, rows: list[dict]) -> list[dict]:
 
-    """Applica l'eventuale ordinamento manuale salvato per il girone mantenendo intatte tutte le metriche."""
+    """Applica l'eventuale ordinamento manuale salvato per il girone senza alterare i dati statistici."""
 
-    store = st.session_state.get("standings_order_store")
+    order_map = st.session_state.get("standings_order_overrides")
 
-    if not isinstance(store, dict):
+    if not isinstance(order_map, dict):
 
-        store = load_standings_order_store()
+        order_map = load_standings_order_overrides()
 
-        st.session_state["standings_order_store"] = store
+        st.session_state["standings_order_overrides"] = order_map
 
+    custom_seq = order_map.get(girone)
 
+    if not isinstance(custom_seq, list) or not custom_seq:
 
-    custom_list = store.get(girone)
+        return rows
 
-    if not custom_list or not isinstance(custom_list, list):
+    rank_idx = {str(sq): idx for idx, sq in enumerate(custom_seq)}
 
-        return auto_rows
+    fallback_start = len(custom_seq)
 
+    return sorted(
 
+        rows,
 
-    by_team = {r["squadra"]: r for r in auto_rows}
+        key=lambda r: rank_idx.get(str(r["squadra"]), fallback_start),
 
-    ordered: list[dict] = []
-
-    seen: set[str] = set()
-
-    for sq in custom_list:
-
-        if sq in by_team and sq not in seen:
-
-            ordered.append(by_team[sq])
-
-            seen.add(sq)
-
-    for r in auto_rows:
-
-        if r["squadra"] not in seen:
-
-            ordered.append(r)
-
-            seen.add(r["squadra"])
-
-    return ordered
+    )
 
 
 
 
 
-def compute_standings(
-
-    girone: str, games_df: pd.DataFrame, ignore_manual_order: bool = False
-
-) -> list[dict]:
+def compute_standings(girone: str, games_df: pd.DataFrame, apply_manual: bool = True) -> list[dict]:
 
     teams = GIRONI_TEAMS.get(girone, [])
 
@@ -6984,11 +7006,11 @@ def compute_standings(
 
 
 
-    if ignore_manual_order:
+    if apply_manual:
 
-        return ordered_rows
+        return _apply_manual_standings_order(girone, ordered_rows)
 
-    return _apply_custom_standings_order(girone, ordered_rows)
+    return ordered_rows
 
 
 
@@ -7000,13 +7022,729 @@ def compute_thirds_standings(games_df: pd.DataFrame) -> list[dict]:
 
     for g_name in ("Girone A", "Girone B", "Girone C"):
 
-        board = compute_standings(g_name, games_df)
+        board = compute_standings(g_name, games_df, apply_manual=True)
 
         if len(board) >= 3:
 
             thirds.append(board[2])
 
     return sorted(thirds, key=lambda r: (-r["pts"], -r["diff"], r["squadra"]))
+
+
+
+
+
+def _render_drag_and_drop_standings_editor(
+
+    girone: str,
+
+    rows: list[dict],
+
+    logo_html_map: dict[str, str],
+
+) -> None:
+
+    """Mostra un pannello interattivo con trascinamento Drag & Drop per riordinare manualmente la classifica."""
+
+    state_key = f"dnd_working_order_{girone}"
+
+    current_teams = [str(r["squadra"]) for r in rows]
+
+    if state_key not in st.session_state or set(st.session_state[state_key]) != set(current_teams):
+
+        st.session_state[state_key] = list(current_teams)
+
+
+
+    working_order: list[str] = list(st.session_state[state_key])
+
+    stats_by_team = {str(r["squadra"]): r for r in rows}
+
+
+
+    # Sincronizza l'ordine dal componente HTML/JS quando l'utente trascina e rilascia una riga
+
+    dnd_bridge_key = f"dnd_bridge_input_{girone}"
+
+    raw_bridge = st.session_state.get(dnd_bridge_key, "")
+
+    if isinstance(raw_bridge, str) and raw_bridge.strip().startswith("["):
+
+        try:
+
+            parsed_seq = json.loads(raw_bridge)
+
+            if (
+
+                isinstance(parsed_seq, list)
+
+                and len(parsed_seq) == len(working_order)
+
+                and set(parsed_seq) == set(working_order)
+
+                and parsed_seq != working_order
+
+            ):
+
+                working_order = [str(x) for x in parsed_seq]
+
+                st.session_state[state_key] = working_order
+
+        except Exception:
+
+            pass
+
+
+
+    with st.container(border=True):
+
+        st.markdown(f"#### ✋ Riordino Manuale Classifica — {girone}")
+
+        st.caption(
+
+            "Trascina e rilascia le squadre per sistemare l'ordine ufficiale (oppure usa le frecce ⬆️/⬇️). "
+
+            "Al termine clicca su **Salva Ordine Classifica**."
+
+        )
+
+
+
+        # Costruzione widget Drag & Drop HTML5 interattivo
+
+        items_payload = []
+
+        for idx, sq in enumerate(working_order, start=1):
+
+            r = stats_by_team.get(sq, {})
+
+            items_payload.append(
+
+                {
+
+                    "pos": idx,
+
+                    "squadra": sq,
+
+                    "logo": logo_html_map.get(f"raw_src::{sq}", ""),
+
+                    "pts": int(r.get("pts", 0)),
+
+                    "w": int(r.get("w", 0)),
+
+                    "l": int(r.get("l", 0)),
+
+                    "diff": int(r.get("diff", 0)),
+
+                }
+
+            )
+
+
+
+        items_json = json.dumps(items_payload, ensure_ascii=False)
+
+        widget_html = f"""
+
+        <!DOCTYPE html>
+
+        <html>
+
+        <head>
+
+        <meta charset="utf-8" />
+
+        <style>
+
+            * {{ box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }}
+
+            body {{
+
+                margin: 0;
+
+                padding: 4px 2px;
+
+                background: transparent;
+
+                color: #f8fafc;
+
+            }}
+
+            .dnd-list {{
+
+                display: flex;
+
+                flex-direction: column;
+
+                gap: 6px;
+
+                user-select: none;
+
+            }}
+
+            .dnd-item {{
+
+                display: grid;
+
+                grid-template-columns: 32px 38px 34px 1fr auto;
+
+                gap: 10px;
+
+                align-items: center;
+
+                background: linear-gradient(90deg, #0f1e36 0%, #162b4d 100%);
+
+                border: 1px solid rgba(148, 163, 184, 0.28);
+
+                border-radius: 10px;
+
+                padding: 8px 12px;
+
+                cursor: grab;
+
+                transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+
+            }}
+
+            .dnd-item:hover {{
+
+                border-color: #fbbf24;
+
+                background: linear-gradient(90deg, #162b4d 0%, #1e3a66 100%);
+
+            }}
+
+            .dnd-item.dragging {{
+
+                opacity: 0.45;
+
+                border: 1.5px dashed #fbbf24;
+
+                cursor: grabbing;
+
+            }}
+
+            .dnd-item.drag-over {{
+
+                border-top: 3px solid #fbbf24;
+
+                transform: translateY(2px);
+
+            }}
+
+            .dnd-grip {{
+
+                font-size: 16px;
+
+                color: #94a3b8;
+
+                text-align: center;
+
+                font-weight: 900;
+
+            }}
+
+            .dnd-pos {{
+
+                font-size: 15px;
+
+                font-weight: 900;
+
+                color: #fbbf24;
+
+                text-align: center;
+
+                background: rgba(15, 23, 42, 0.75);
+
+                border-radius: 6px;
+
+                padding: 3px 0;
+
+            }}
+
+            .dnd-logo {{
+
+                width: 30px;
+
+                height: 30px;
+
+                object-fit: contain;
+
+                background: #ffffff;
+
+                border-radius: 7px;
+
+                padding: 2px;
+
+            }}
+
+            .dnd-name {{
+
+                font-size: 13px;
+
+                font-weight: 800;
+
+                color: #ffffff;
+
+                text-transform: uppercase;
+
+                white-space: nowrap;
+
+                overflow: hidden;
+
+                text-overflow: ellipsis;
+
+            }}
+
+            .dnd-meta {{
+
+                display: flex;
+
+                align-items: center;
+
+                gap: 8px;
+
+                font-size: 12px;
+
+                font-weight: 800;
+
+                color: #cbd5e1;
+
+                white-space: nowrap;
+
+            }}
+
+            .dnd-pts {{
+
+                background: rgba(251, 191, 36, 0.18);
+
+                border: 1px solid rgba(251, 191, 36, 0.5);
+
+                color: #fbbf24;
+
+                border-radius: 6px;
+
+                padding: 2px 8px;
+
+                font-weight: 900;
+
+            }}
+
+        </style>
+
+        </head>
+
+        <body>
+
+        <div id="dnd-container" class="dnd-list"></div>
+
+        <script>
+
+            const initialItems = {items_json};
+
+            const container = document.getElementById("dnd-container");
+
+            let dragSrcEl = null;
+
+
+
+            function syncOrderToStreamlit() {{
+
+                const names = Array.from(container.querySelectorAll(".dnd-item")).map(el => el.dataset.team);
+
+                Array.from(container.querySelectorAll(".dnd-item")).forEach((el, i) => {{
+
+                    const posEl = el.querySelector(".dnd-pos");
+
+                    if (posEl) posEl.textContent = (i + 1) + "°";
+
+                }});
+
+                try {{
+
+                    const parentDoc = window.parent.document;
+
+                    const inputs = parentDoc.querySelectorAll('input[aria-label="dnd_bridge_{girone}"]');
+
+                    if (inputs && inputs.length > 0) {{
+
+                        const inp = inputs[0];
+
+                        const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.parent.HTMLInputElement.prototype, "value").set;
+
+                        nativeInputValueSetter.call(inp, JSON.stringify(names));
+
+                        inp.dispatchEvent(new Event("input", {{ bubbles: true }}));
+
+                        inp.dispatchEvent(new Event("change", {{ bubbles: true }}));
+
+                    }}
+
+                }} catch (e) {{}}
+
+            }}
+
+
+
+            function renderList(items) {{
+
+                container.innerHTML = "";
+
+                items.forEach((it, idx) => {{
+
+                    const row = document.createElement("div");
+
+                    row.className = "dnd-item";
+
+                    row.draggable = true;
+
+                    row.dataset.team = it.squadra;
+
+
+
+                    const diffStr = it.diff > 0 ? "+" + it.diff : String(it.diff);
+
+                    const logoHtml = it.logo
+
+                        ? `<img class="dnd-logo" src="${{it.logo}}" alt="" />`
+
+                        : `<div class="dnd-logo" style="display:flex;align-items:center;justify-content:center;font-size:15px;">🏀</div>`;
+
+
+
+                    row.innerHTML = `
+
+                        <div class="dnd-grip" title="Trascina per spostare">☰</div>
+
+                        <div class="dnd-pos">${{idx + 1}}°</div>
+
+                        ${{logoHtml}}
+
+                        <div class="dnd-name">${{it.squadra}}</div>
+
+                        <div class="dnd-meta">
+
+                            <span>${{it.w}}V-${{it.l}}P</span>
+
+                            <span>Diff ${{diffStr}}</span>
+
+                            <span class="dnd-pts">${{it.pts}} PT</span>
+
+                        </div>
+
+                    `;
+
+
+
+                    row.addEventListener("dragstart", (e) => {{
+
+                        dragSrcEl = row;
+
+                        row.classList.add("dragging");
+
+                        e.dataTransfer.effectAllowed = "move";
+
+                        e.dataTransfer.setData("text/plain", it.squadra);
+
+                    }});
+
+
+
+                    row.addEventListener("dragover", (e) => {{
+
+                        e.preventDefault();
+
+                        e.dataTransfer.dropEffect = "move";
+
+                        if (row !== dragSrcEl) {{
+
+                            row.classList.add("drag-over");
+
+                        }}
+
+                    }});
+
+
+
+                    row.addEventListener("dragleave", () => {{
+
+                        row.classList.remove("drag-over");
+
+                    }});
+
+
+
+                    row.addEventListener("drop", (e) => {{
+
+                        e.preventDefault();
+
+                        row.classList.remove("drag-over");
+
+                        if (dragSrcEl && dragSrcEl !== row) {{
+
+                            const all = Array.from(container.children);
+
+                            const srcIdx = all.indexOf(dragSrcEl);
+
+                            const dstIdx = all.indexOf(row);
+
+                            if (srcIdx < dstIdx) {{
+
+                                container.insertBefore(dragSrcEl, row.nextSibling);
+
+                            }} else {{
+
+                                container.insertBefore(dragSrcEl, row);
+
+                            }}
+
+                            syncOrderToStreamlit();
+
+                        }}
+
+                    }});
+
+
+
+                    row.addEventListener("dragend", () => {{
+
+                        row.classList.remove("dragging");
+
+                        Array.from(container.children).forEach(el => el.classList.remove("drag-over"));
+
+                    }});
+
+
+
+                    container.appendChild(row);
+
+                }});
+
+            }}
+
+
+
+            renderList(initialItems);
+
+        </script>
+
+        </body>
+
+        </html>
+
+        """
+
+
+
+        list_height = max(56 * len(working_order) + 16, 260)
+
+        components.html(widget_html, height=list_height, scrolling=False)
+
+
+
+        # Input bridge sincronizzato dal drag & drop (nascosto visivamente ma attivo per Streamlit)
+
+        st.markdown(
+
+            f"""
+
+            <style>
+
+            div[data-testid="stTextInput"]:has(input[aria-label="dnd_bridge_{girone}"]) {{
+
+                position: absolute;
+
+                width: 1px;
+
+                height: 1px;
+
+                overflow: hidden;
+
+                opacity: 0;
+
+                pointer-events: none;
+
+            }}
+
+            </style>
+
+            """,
+
+            unsafe_allow_html=True,
+
+        )
+
+        st.text_input(
+
+            f"dnd_bridge_{girone}",
+
+            value=json.dumps(working_order, ensure_ascii=False),
+
+            key=dnd_bridge_key,
+
+            label_visibility="collapsed",
+
+        )
+
+
+
+        # Controlli rapidi alternativi (utile anche da smartphone/touchscreen)
+
+        with st.expander("📲 Spostamento rapido con pulsanti (alternativa per smartphone/touch)", expanded=False):
+
+            sel_move_team = st.selectbox(
+
+                "Scegli squadra da spostare",
+
+                options=working_order,
+
+                format_func=lambda sq: f"{working_order.index(sq) + 1}° • {sq}",
+
+                key=f"touch_sel_{girone}",
+
+            )
+
+            cur_idx = working_order.index(sel_move_team)
+
+            mv1, mv2, mv3 = st.columns([1, 1, 1.4])
+
+            with mv1:
+
+                if st.button("⬆️ Sposta Su", key=f"mv_up_{girone}", disabled=(cur_idx == 0), use_container_width=True):
+
+                    new_ord = list(working_order)
+
+                    new_ord[cur_idx - 1], new_ord[cur_idx] = new_ord[cur_idx], new_ord[cur_idx - 1]
+
+                    st.session_state[state_key] = new_ord
+
+                    st.session_state[dnd_bridge_key] = json.dumps(new_ord, ensure_ascii=False)
+
+                    st.rerun()
+
+            with mv2:
+
+                if st.button("⬇️ Sposta Giù", key=f"mv_down_{girone}", disabled=(cur_idx >= len(working_order) - 1), use_container_width=True):
+
+                    new_ord = list(working_order)
+
+                    new_ord[cur_idx + 1], new_ord[cur_idx] = new_ord[cur_idx], new_ord[cur_idx + 1]
+
+                    st.session_state[state_key] = new_ord
+
+                    st.session_state[dnd_bridge_key] = json.dumps(new_ord, ensure_ascii=False)
+
+                    st.rerun()
+
+            with mv3:
+
+                target_pos = st.number_input(
+
+                    "Posizione diretta",
+
+                    min_value=1,
+
+                    max_value=len(working_order),
+
+                    value=cur_idx + 1,
+
+                    step=1,
+
+                    key=f"mv_pos_{girone}",
+
+                )
+
+                if int(target_pos) != cur_idx + 1:
+
+                    new_ord = [x for x in working_order if x != sel_move_team]
+
+                    new_ord.insert(int(target_pos) - 1, sel_move_team)
+
+                    st.session_state[state_key] = new_ord
+
+                    st.session_state[dnd_bridge_key] = json.dumps(new_ord, ensure_ascii=False)
+
+                    st.rerun()
+
+
+
+        b_save, b_reset, b_close = st.columns([1.4, 1.4, 1.0])
+
+        with b_save:
+
+            if st.button("💾 Salva Ordine Classifica", key=f"save_dnd_{girone}", type="primary", use_container_width=True):
+
+                latest_raw = st.session_state.get(dnd_bridge_key, "")
+
+                final_order = list(st.session_state[state_key])
+
+                if isinstance(latest_raw, str) and latest_raw.strip().startswith("["):
+
+                    try:
+
+                        parsed = json.loads(latest_raw)
+
+                        if isinstance(parsed, list) and set(parsed) == set(current_teams):
+
+                            final_order = [str(x) for x in parsed]
+
+                    except Exception:
+
+                        pass
+
+                ok, msg, updated_orders = save_standings_order_persistent(girone, final_order)
+
+                st.session_state["standings_order_overrides"] = updated_orders
+
+                st.session_state[state_key] = final_order
+
+                st.session_state[f"show_dnd_editor_{girone}"] = False
+
+                if ok:
+
+                    st.success("Ordine classifica salvato permanentemente!")
+
+                else:
+
+                    st.warning(msg)
+
+                st.rerun()
+
+        with b_reset:
+
+            if st.button("🔄 Ripristina Calcolo Automatico", key=f"reset_dnd_{girone}", use_container_width=True):
+
+                ok, msg, updated_orders = save_standings_order_persistent(girone, None)
+
+                st.session_state["standings_order_overrides"] = updated_orders
+
+                if state_key in st.session_state:
+
+                    del st.session_state[state_key]
+
+                if dnd_bridge_key in st.session_state:
+
+                    del st.session_state[dnd_bridge_key]
+
+                st.session_state[f"show_dnd_editor_{girone}"] = False
+
+                if ok:
+
+                    st.success("Classifica ripristinata al calcolo automatico!")
+
+                else:
+
+                    st.warning(msg)
+
+                st.rerun()
+
+        with b_close:
+
+            if st.button("Chiudi", key=f"close_dnd_{girone}", use_container_width=True):
+
+                st.session_state[f"show_dnd_editor_{girone}"] = False
+
+                st.rerun()
 
 
 
@@ -7108,7 +7846,7 @@ def _render_league_level_panel(
 
 
 
-        # Grafico Attacco vs Difesa con legenda e layout pulito
+        # Sezione 1: Indice Efficienza Offensiva (PF/G) vs Difensiva (PS/G)
 
         st.markdown(
 
@@ -7116,9 +7854,9 @@ def _render_league_level_panel(
 
             '<div class="lvl-sec-hdr">'
 
-            '<span class="lvl-sec-title">⚔️ Efficienza Offensiva vs Difensiva (PF/G vs PS/G)</span>'
+            '<span class="lvl-sec-title">⚖️ Indice Offensivo (PF/G) vs Difensivo (PS/G)</span>'
 
-            '<span class="lvl-sec-hint">In basso a destra: attacco prolifico + difesa solida</span>'
+            '<span class="lvl-sec-hint">In alto a sinistra = Attacco forte & Difesa solida</span>'
 
             '</div>',
 
@@ -7126,83 +7864,279 @@ def _render_league_level_panel(
 
         )
 
-        chart_df = active_df[["squadra", "pf_g", "ps_g", "diff"]].rename(
 
-            columns={
 
-                "squadra": "Squadra",
+        pts_scatter = []
 
-                "pf_g": "Attacco (PF/G)",
+        for r in rows:
 
-                "ps_g": "Difesa (PS/G)",
+            if r["p"] == 0:
 
-                "diff": "Differenziale",
+                continue
 
-            }
+            sq = str(r["squadra"])
+
+            pal = _get_team_palette(sq)
+
+            is_toritto = sq == HIGHLIGHT_TEAM
+
+            short_lbl = sq.replace("ASD ", "").replace("POL. ", "").replace("SSD ARL", "").strip()
+
+            if len(short_lbl) > 18:
+
+                short_lbl = short_lbl[:17] + "…"
+
+            pts_scatter.append(
+
+                {
+
+                    "Squadra": sq,
+
+                    "Etichetta": f"★ {short_lbl}" if is_toritto else short_lbl,
+
+                    "PF_G": float(r["pf_g"]),
+
+                    "PS_G": float(r["ps_g"]),
+
+                    "Diff": int(r["diff"]),
+
+                    "Record": f"{r['w']}V - {r['l']}P",
+
+                    "Colore": "#fbbf24" if is_toritto else pal["visible_main"],
+
+                    "Bordo": "#ffffff" if is_toritto else "#0f172a",
+
+                    "Size": 18 if is_toritto else 13,
+
+                }
+
+            )
+
+        sc_df = pd.DataFrame(pts_scatter)
+
+
+
+        import plotly.graph_objects as go
+
+
+
+        fig_eff = go.Figure()
+
+        fig_eff.add_hline(
+
+            y=avg_league_pts,
+
+            line_dash="dot",
+
+            line_color="rgba(148,163,184,0.45)",
+
+            annotation_text=f"Media Girone ({avg_league_pts} PT)",
+
+            annotation_position="bottom right",
+
+            annotation_font_color="#94a3b8",
 
         )
 
-        st.scatter_chart(
+        fig_eff.add_vline(
 
-            chart_df,
+            x=avg_league_pts,
 
-            x="Attacco (PF/G)",
+            line_dash="dot",
 
-            y="Difesa (PS/G)",
-
-            color="Squadra",
-
-            use_container_width=True,
-
-            height=340,
+            line_color="rgba(148,163,184,0.45)",
 
         )
+
+        fig_eff.add_trace(
+
+            go.Scatter(
+
+                x=sc_df["PS_G"],
+
+                y=sc_df["PF_G"],
+
+                mode="markers+text",
+
+                text=sc_df["Etichetta"],
+
+                textposition="top center",
+
+                textfont=dict(size=10.5, color="#f8fafc", family="sans-serif"),
+
+                marker=dict(
+
+                    size=sc_df["Size"],
+
+                    color=sc_df["Colore"],
+
+                    line=dict(width=2, color=sc_df["Bordo"]),
+
+                ),
+
+                customdata=sc_df[["Squadra", "Record", "Diff"]],
+
+                hovertemplate=(
+
+                    "<b>%{customdata[0]}</b><br>"
+
+                    "Record: %{customdata[1]} (Diff: %{customdata[2]:+d})<br>"
+
+                    "Attacco (PF/G): <b>%{y:.1f}</b><br>"
+
+                    "Difesa (PS/G): <b>%{x:.1f}</b><extra></extra>"
+
+                ),
+
+            )
+
+        )
+
+        fig_eff.update_layout(
+
+            height=410,
+
+            margin=dict(l=20, r=20, t=22, b=36),
+
+            paper_bgcolor="rgba(0,0,0,0)",
+
+            plot_bgcolor="rgba(15,23,42,0.75)",
+
+            font=dict(color="#e2e8f0"),
+
+            xaxis=dict(
+
+                title="Punti Subiti a Partita (PS/G) — Sinistra = Difesa Migliore",
+
+                gridcolor="rgba(148,163,184,0.14)",
+
+                zeroline=False,
+
+            ),
+
+            yaxis=dict(
+
+                title="Punti Fatti a Partita (PF/G) — Alto = Attacco Migliore",
+
+                gridcolor="rgba(148,163,184,0.14)",
+
+                zeroline=False,
+
+            ),
+
+            showlegend=False,
+
+        )
+
+        st.plotly_chart(fig_eff, use_container_width=True, key=f"eff_scatter_{girone}")
 
         st.markdown("</div>", unsafe_allow_html=True)
 
 
 
-        # Tabella Differenziale Medio per Quarto con ordinamento
+        # Sezione 2: Rendimento Casa vs Trasferta
+
+        st.markdown(
+
+            '<div class="lvl-section-box">'
+
+            '<div class="lvl-sec-hdr">'
+
+            '<span class="lvl-sec-title">🏠 Rendimento Casa vs Trasferta</span>'
+
+            '<span class="lvl-sec-hint">Vittorie interne ed esterne per squadra</span>'
+
+            '</div>',
+
+            unsafe_allow_html=True,
+
+        )
+
+        hw_df = df_lvl.copy()
+
+        hw_df["Short"] = hw_df["squadra"].apply(
+
+            lambda s: str(s).replace("ASD ", "").replace("POL. ", "").replace("SSD ARL", "").strip()
+
+        )
+
+        fig_ha = go.Figure()
+
+        fig_ha.add_trace(
+
+            go.Bar(
+
+                name="Vittorie Casa",
+
+                x=hw_df["Short"],
+
+                y=hw_df["home_w"],
+
+                marker_color="#22c55e",
+
+                text=hw_df["home_w"],
+
+                textposition="auto",
+
+            )
+
+        )
+
+        fig_ha.add_trace(
+
+            go.Bar(
+
+                name="Vittorie Trasferta",
+
+                x=hw_df["Short"],
+
+                y=hw_df["away_w"],
+
+                marker_color="#38bdf8",
+
+                text=hw_df["away_w"],
+
+                textposition="auto",
+
+            )
+
+        )
+
+        fig_ha.update_layout(
+
+            barmode="group",
+
+            height=330,
+
+            margin=dict(l=16, r=16, t=14, b=65),
+
+            paper_bgcolor="rgba(0,0,0,0)",
+
+            plot_bgcolor="rgba(15,23,42,0.75)",
+
+            font=dict(color="#e2e8f0", size=11),
+
+            xaxis=dict(tickangle=-28, gridcolor="rgba(148,163,184,0.1)"),
+
+            yaxis=dict(title="Vittorie", dtick=1, gridcolor="rgba(148,163,184,0.14)"),
+
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+
+        )
+
+        st.plotly_chart(fig_ha, use_container_width=True, key=f"ha_bar_{girone}")
+
+        st.markdown("</div>", unsafe_allow_html=True)
+
+
+
+        # Sezione 3: Differenziale Medio per Quarto (Q1, Q2, Q3, Q4)
 
         if games_df is not None:
 
-            q_map = _compute_quarter_differentials_by_team(girone, games_df)
+            q_stats = _compute_quarter_differentials_by_team(girone, games_df)
 
-            q_records = []
-
-            for r in rows:
-
-                sq = r["squadra"]
-
-                qd = q_map.get(sq, {})
-
-                n_q = int(qd.get("games_with_q", 0))
-
-                avgs = qd.get("q_diff_avg", [0.0, 0.0, 0.0, 0.0])
-
-                q_records.append(
-
-                    {
-
-                        "squadra": sq,
-
-                        "n_q": n_q,
-
-                        "q1": avgs[0] if n_q else None,
-
-                        "q2": avgs[1] if n_q else None,
-
-                        "q3": avgs[2] if n_q else None,
-
-                        "q4": avgs[3] if n_q else None,
-
-                        "tot_q": round(sum(avgs), 1) if n_q else None,
-
-                    }
-
-                )
-
-
+            has_any_q = any(d["games_with_q"] > 0 for d in q_stats.values())
 
             st.markdown(
 
@@ -7210,9 +8144,9 @@ def _render_league_level_panel(
 
                 '<div class="lvl-sec-hdr">'
 
-                '<span class="lvl-sec-title">⏱️ Differenziale Medio per Quarto (da tabellini con parziali)</span>'
+                '<span class="lvl-sec-title">⏱️ Differenziale Medio per Quarto (Q1 – Q4)</span>'
 
-                '<span class="lvl-sec-hint">Clicca un intestazione o usa il selettore per ordinare</span>'
+                '<span class="lvl-sec-hint">Media scarto punti (PF - PS) nei singoli quarti registrati</span>'
 
                 '</div>',
 
@@ -7220,941 +8154,93 @@ def _render_league_level_panel(
 
             )
 
-            qs1, qs2 = st.columns([2.2, 1.2])
+            if not has_any_q:
 
-            with qs1:
-
-                q_sort_by = st.selectbox(
-
-                    "Ordina tabella parziali per",
-
-                    [
-
-                        "Posizione Classifica",
-
-                        "Squadra (A-Z)",
-
-                        "Gare con Parziali",
-
-                        "1° Quarto (Q1 Diff/G)",
-
-                        "2° Quarto (Q2 Diff/G)",
-
-                        "3° Quarto (Q3 Diff/G)",
-
-                        "4° Quarto (Q4 Diff/G)",
-
-                        "Saldo Complessivo Quarti",
-
-                    ],
-
-                    index=0,
-
-                    key=f"q_diff_sort_{girone}",
-
-                )
-
-            with qs2:
-
-                q_sort_dir = st.selectbox(
-
-                    "Direzione",
-
-                    ["Decrescente", "Crescente"],
-
-                    index=0,
-
-                    key=f"q_diff_dir_{girone}",
-
-                )
-
-            q_desc = q_sort_dir == "Decrescente"
-
-
-
-            def _q_val_sort(val: float | None) -> float:
-
-                if val is None:
-
-                    return -9999.0 if q_desc else 9999.0
-
-                return float(val)
-
-
-
-            if q_sort_by == "Squadra (A-Z)":
-
-                q_records = sorted(q_records, key=lambda x: x["squadra"], reverse=q_desc)
-
-            elif q_sort_by == "Gare con Parziali":
-
-                q_records = sorted(q_records, key=lambda x: x["n_q"], reverse=q_desc)
-
-            elif q_sort_by == "1° Quarto (Q1 Diff/G)":
-
-                q_records = sorted(q_records, key=lambda x: _q_val_sort(x["q1"]), reverse=q_desc)
-
-            elif q_sort_by == "2° Quarto (Q2 Diff/G)":
-
-                q_records = sorted(q_records, key=lambda x: _q_val_sort(x["q2"]), reverse=q_desc)
-
-            elif q_sort_by == "3° Quarto (Q3 Diff/G)":
-
-                q_records = sorted(q_records, key=lambda x: _q_val_sort(x["q3"]), reverse=q_desc)
-
-            elif q_sort_by == "4° Quarto (Q4 Diff/G)":
-
-                q_records = sorted(q_records, key=lambda x: _q_val_sort(x["q4"]), reverse=q_desc)
-
-            elif q_sort_by == "Saldo Complessivo Quarti":
-
-                q_records = sorted(q_records, key=lambda x: _q_val_sort(x["tot_q"]), reverse=q_desc)
-
-
-
-            def _fmt_q_pill(v: float | None) -> str:
-
-                if v is None:
-
-                    return '<span class="q-pill-zero">—</span>'
-
-                if v > 0:
-
-                    return f'<span class="q-pill-pos">{v:+.1f}</span>'
-
-                if v < 0:
-
-                    return f'<span class="q-pill-neg">{v:+.1f}</span>'
-
-                return '<span class="q-pill-zero">0.0</span>'
-
-
-
-            q_trs = []
-
-            for rec_q in q_records:
-
-                sq = rec_q["squadra"]
-
-                l_src = logo_html_map.get(f"raw_src::{sq}", "")
-
-                l_img = f'<img src="{l_src}" alt="" />' if l_src else "<span>🏀</span>"
-
-                q_trs.append(
-
-                    "<tr>"
-
-                    f'<td class="team-cell">{l_img}<span>{html_lib.escape(sq)}</span></td>'
-
-                    f'<td>{rec_q["n_q"]}</td>'
-
-                    f'<td>{_fmt_q_pill(rec_q["q1"])}</td>'
-
-                    f'<td>{_fmt_q_pill(rec_q["q2"])}</td>'
-
-                    f'<td>{_fmt_q_pill(rec_q["q3"])}</td>'
-
-                    f'<td>{_fmt_q_pill(rec_q["q4"])}</td>'
-
-                    f'<td>{_fmt_q_pill(rec_q["tot_q"])}</td>'
-
-                    "</tr>"
-
-                )
-
-
-
-            st.markdown(
-
-                '<div style="overflow-x:auto;">'
-
-                '<table class="q-diff-table">'
-
-                '<thead><tr>'
-
-                '<th class="left">Squadra</th>'
-
-                '<th>Gare con Parziali</th>'
-
-                '<th>Q1 Diff/G</th>'
-
-                '<th>Q2 Diff/G</th>'
-
-                '<th>Q3 Diff/G</th>'
-
-                '<th>Q4 Diff/G</th>'
-
-                '<th>Totale Quarti</th>'
-
-                '</tr></thead>'
-
-                f'<tbody>{"".join(q_trs)}</tbody>'
-
-                '</table></div></div>',
-
-                unsafe_allow_html=True,
-
-            )
-
-
-
-
-
-def _render_drag_drop_standings_editor(
-
-    girone: str,
-
-    rows: list[dict],
-
-    logo_html_map: dict[str, str],
-
-) -> None:
-
-    """Componente drag-and-drop HTML5 per riordinare manualmente le squadre in classifica."""
-
-    state_key = f"dnd_working_rows_{girone}"
-
-    if state_key not in st.session_state or len(st.session_state[state_key]) != len(rows):
-
-        st.session_state[state_key] = [r["squadra"] for r in rows]
-
-
-
-    row_by_sq = {r["squadra"]: r for r in rows}
-
-    working_teams = [sq for sq in st.session_state[state_key] if sq in row_by_sq]
-
-    for r in rows:
-
-        if r["squadra"] not in working_teams:
-
-            working_teams.append(r["squadra"])
-
-    st.session_state[state_key] = working_teams
-
-
-
-    items_payload = []
-
-    for sq in working_teams:
-
-        r = row_by_sq[sq]
-
-        diff_val = int(r["diff"])
-
-        items_payload.append(
-
-            {
-
-                "squadra": sq,
-
-                "logo": logo_html_map.get(f"raw_src::{sq}", ""),
-
-                "p": int(r["p"]),
-
-                "w": int(r["w"]),
-
-                "l": int(r["l"]),
-
-                "diff": f"+{diff_val}" if diff_val > 0 else str(diff_val),
-
-                "pts": int(r["pts"]),
-
-            }
-
-        )
-
-
-
-    widget_id = f"dnd_standings_{re.sub(r'[^a-zA-Z0-9]', '_', girone)}"
-
-    items_json = json.dumps(items_payload, ensure_ascii=False)
-
-
-
-    dnd_html = f"""
-
-    <!DOCTYPE html>
-
-    <html>
-
-    <head>
-
-    <meta charset="utf-8" />
-
-    <style>
-
-      * {{ box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
-
-      body {{
-
-        margin: 0;
-
-        padding: 4px 2px 10px 2px;
-
-        background: transparent;
-
-        color: #f8fafc;
-
-      }}
-
-      .dnd-wrap {{
-
-        background: linear-gradient(180deg, #0b192c 0%, #0f2440 100%);
-
-        border: 1.5px solid rgba(251, 191, 36, 0.45);
-
-        border-radius: 14px;
-
-        padding: 12px 14px;
-
-      }}
-
-      .dnd-bar {{
-
-        display: flex;
-
-        align-items: center;
-
-        justify-content: space-between;
-
-        flex-wrap: wrap;
-
-        gap: 8px;
-
-        margin-bottom: 10px;
-
-        padding-bottom: 8px;
-
-        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-
-      }}
-
-      .dnd-hint {{
-
-        font-size: 12px;
-
-        font-weight: 800;
-
-        color: #fbbf24;
-
-      }}
-
-      .dnd-order-box {{
-
-        display: flex;
-
-        align-items: center;
-
-        gap: 6px;
-
-        background: #070d16;
-
-        border: 1px solid rgba(148, 163, 184, 0.35);
-
-        border-radius: 8px;
-
-        padding: 4px 8px;
-
-      }}
-
-      .dnd-order-box input {{
-
-        background: transparent;
-
-        border: none;
-
-        color: #e2e8f0;
-
-        font-size: 11px;
-
-        font-weight: 700;
-
-        width: 260px;
-
-        outline: none;
-
-      }}
-
-      .dnd-copy-btn {{
-
-        background: #1d4ed8;
-
-        color: #ffffff;
-
-        border: none;
-
-        border-radius: 6px;
-
-        padding: 4px 9px;
-
-        font-size: 11px;
-
-        font-weight: 800;
-
-        cursor: pointer;
-
-      }}
-
-      .dnd-copy-btn:hover {{ background: #2563eb; }}
-
-      .dnd-list {{
-
-        list-style: none;
-
-        margin: 0;
-
-        padding: 0;
-
-        display: flex;
-
-        flex-direction: column;
-
-        gap: 6px;
-
-      }}
-
-      .dnd-item {{
-
-        display: grid;
-
-        grid-template-columns: 34px 40px 36px 1fr 78px 66px 64px 72px;
-
-        gap: 8px;
-
-        align-items: center;
-
-        background: rgba(15, 28, 48, 0.94);
-
-        border: 1px solid rgba(148, 163, 184, 0.24);
-
-        border-radius: 10px;
-
-        padding: 7px 10px;
-
-        cursor: grab;
-
-        user-select: none;
-
-        transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
-
-      }}
-
-      .dnd-item:hover {{
-
-        border-color: #fbbf24;
-
-        background: rgba(25, 46, 79, 0.98);
-
-      }}
-
-      .dnd-item.dragging {{
-
-        opacity: 0.45;
-
-        cursor: grabbing;
-
-        border: 1.5px dashed #fbbf24;
-
-      }}
-
-      .dnd-item.drag-over {{
-
-        border-top: 3px solid #22c55e;
-
-        transform: translateY(2px);
-
-      }}
-
-      .dnd-grip {{
-
-        color: #94a3b8;
-
-        font-size: 16px;
-
-        font-weight: 900;
-
-        text-align: center;
-
-        cursor: grab;
-
-      }}
-
-      .dnd-pos {{
-
-        font-size: 16px;
-
-        font-weight: 900;
-
-        color: #fbbf24;
-
-        text-align: center;
-
-      }}
-
-      .dnd-logo {{
-
-        width: 32px;
-
-        height: 32px;
-
-        object-fit: contain;
-
-        background: #ffffff;
-
-        border-radius: 7px;
-
-        padding: 2px;
-
-        display: block;
-
-        margin: 0 auto;
-
-      }}
-
-      .dnd-name {{
-
-        font-size: 13px;
-
-        font-weight: 800;
-
-        color: #ffffff;
-
-        text-transform: uppercase;
-
-        white-space: nowrap;
-
-        overflow: hidden;
-
-        text-overflow: ellipsis;
-
-      }}
-
-      .dnd-stat {{
-
-        text-align: center;
-
-        font-size: 12px;
-
-        font-weight: 700;
-
-        color: #cbd5e1;
-
-      }}
-
-      .dnd-pts {{
-
-        text-align: center;
-
-        font-size: 15px;
-
-        font-weight: 900;
-
-        color: #fbbf24;
-
-      }}
-
-      .dnd-arrows {{
-
-        display: flex;
-
-        justify-content: center;
-
-        gap: 4px;
-
-      }}
-
-      .dnd-arr-btn {{
-
-        background: rgba(30, 41, 59, 0.95);
-
-        border: 1px solid rgba(148, 163, 184, 0.35);
-
-        color: #f8fafc;
-
-        border-radius: 6px;
-
-        width: 26px;
-
-        height: 24px;
-
-        font-size: 11px;
-
-        font-weight: 900;
-
-        cursor: pointer;
-
-      }}
-
-      .dnd-arr-btn:hover {{
-
-        border-color: #fbbf24;
-
-        color: #fbbf24;
-
-      }}
-
-    </style>
-
-    </head>
-
-    <body>
-
-      <div class="dnd-wrap" id="{widget_id}">
-
-        <div class="dnd-bar">
-
-          <div class="dnd-hint">✋ Trascina le righe verso l'alto o il basso (oppure usa ▲ ▼) per riordinare la classifica</div>
-
-          <div class="dnd-order-box">
-
-            <input id="order-code" type="text" readonly title="Sequenza posizioni attuale" />
-
-            <button class="dnd-copy-btn" type="button" onclick="copyOrder()">Copia sequenza</button>
-
-          </div>
-
-        </div>
-
-        <ul class="dnd-list" id="dnd-list"></ul>
-
-      </div>
-
-
-
-      <script>
-
-        const INITIAL_ITEMS = {items_json};
-
-        let items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
-
-        let dragSrcIdx = null;
-
-
-
-        function syncStreamlitHeight() {{
-
-          try {{
-
-            window.parent.postMessage({{
-
-              isStreamlitMessage: true,
-
-              type: "streamlit:setFrameHeight",
-
-              height: document.body.scrollHeight + 8
-
-            }}, "*");
-
-          }} catch (e) {{}}
-
-        }}
-
-
-
-        function updateOrderInput() {{
-
-          const inp = document.getElementById("order-code");
-
-          if (inp) {{
-
-            inp.value = items.map(it => it.squadra).join(" | ");
-
-          }}
-
-        }}
-
-
-
-        function copyOrder() {{
-
-          const inp = document.getElementById("order-code");
-
-          if (!inp) return;
-
-          inp.select();
-
-          inp.setSelectionRange(0, 99999);
-
-          try {{ navigator.clipboard.writeText(inp.value); }} catch (e) {{ document.execCommand("copy"); }}
-
-          const btn = document.querySelector(".dnd-copy-btn");
-
-          if (btn) {{
-
-            const old = btn.innerText;
-
-            btn.innerText = "Copiata!";
-
-            setTimeout(() => {{ btn.innerText = old; }}, 1400);
-
-          }}
-
-        }}
-
-
-
-        function moveItem(fromIdx, toIdx) {{
-
-          if (toIdx < 0 || toIdx >= items.length || fromIdx === toIdx) return;
-
-          const [moved] = items.splice(fromIdx, 1);
-
-          items.splice(toIdx, 0, moved);
-
-          renderList();
-
-        }}
-
-
-
-        function renderList() {{
-
-          const ul = document.getElementById("dnd-list");
-
-          ul.innerHTML = "";
-
-          items.forEach((it, idx) => {{
-
-            const li = document.createElement("li");
-
-            li.className = "dnd-item";
-
-            li.draggable = true;
-
-            li.dataset.index = idx;
-
-
-
-            const logoHtml = it.logo
-
-              ? `<img class="dnd-logo" src="${{it.logo}}" alt="" />`
-
-              : `<div class="dnd-pos">🏀</div>`;
-
-
-
-            li.innerHTML = `
-
-              <div class="dnd-grip" title="Trascina">⋮⋮</div>
-
-              <div class="dnd-pos">${{idx + 1}}°</div>
-
-              <div>${{logoHtml}}</div>
-
-              <div class="dnd-name" title="${{it.squadra}}">${{it.squadra}}</div>
-
-              <div class="dnd-stat">${{it.p}}G (${{it.w}}V-${{it.l}}P)</div>
-
-              <div class="dnd-stat">Diff ${{it.diff}}</div>
-
-              <div class="dnd-pts">${{it.pts}} PT</div>
-
-              <div class="dnd-arrows">
-
-                <button type="button" class="dnd-arr-btn" title="Sposta su" onclick="moveItem(${{idx}}, ${{idx - 1}})">▲</button>
-
-                <button type="button" class="dnd-arr-btn" title="Sposta giù" onclick="moveItem(${{idx}}, ${{idx + 1}})">▼</button>
-
-              </div>
-
-            `;
-
-
-
-            li.addEventListener("dragstart", (e) => {{
-
-              dragSrcIdx = idx;
-
-              li.classList.add("dragging");
-
-              e.dataTransfer.effectAllowed = "move";
-
-              e.dataTransfer.setData("text/plain", String(idx));
-
-            }});
-
-
-
-            li.addEventListener("dragend", () => {{
-
-              li.classList.remove("dragging");
-
-              document.querySelectorAll(".dnd-item").forEach(el => el.classList.remove("drag-over"));
-
-            }});
-
-
-
-            li.addEventListener("dragover", (e) => {{
-
-              e.preventDefault();
-
-              e.dataTransfer.dropEffect = "move";
-
-              li.classList.add("drag-over");
-
-            }});
-
-
-
-            li.addEventListener("dragleave", () => {{
-
-              li.classList.remove("drag-over");
-
-            }});
-
-
-
-            li.addEventListener("drop", (e) => {{
-
-              e.preventDefault();
-
-              li.classList.remove("drag-over");
-
-              const targetIdx = idx;
-
-              if (dragSrcIdx !== null && dragSrcIdx !== targetIdx) {{
-
-                moveItem(dragSrcIdx, targetIdx);
-
-              }}
-
-              dragSrcIdx = null;
-
-            }});
-
-
-
-            ul.appendChild(li);
-
-          }});
-
-          updateOrderInput();
-
-          syncStreamlitHeight();
-
-        }}
-
-
-
-        renderList();
-
-      </script>
-
-    </body>
-
-    </html>
-
-    """
-
-
-
-    est_height = 95 + len(items_payload) * 54
-
-    components.html(dnd_html, height=est_height, scrolling=False)
-
-
-
-    st.caption(
-
-        "Dopo aver trascinato le squadre nell'ordine desiderato qui sopra, clicca **Copia sequenza**, incollala nel campo sottostante e premi **Salva Ordine Classifica**."
-
-    )
-
-    seq_input_key = f"seq_paste_input_{girone}"
-
-    pasted_seq = st.text_input(
-
-        "Sequenza squadre incolla qui (separata da | )",
-
-        value=" | ".join(working_teams),
-
-        key=seq_input_key,
-
-        label_visibility="collapsed",
-
-    )
-
-
-
-    c_save, c_reset = st.columns([1.4, 1.4])
-
-    with c_save:
-
-        if st.button(f"💾 Salva Ordine Classifica ({girone})", type="primary", use_container_width=True, key=f"save_dnd_{girone}"):
-
-            raw_parts = [p.strip() for p in str(pasted_seq).split("|") if p.strip()]
-
-            valid_teams = [r["squadra"] for r in rows]
-
-            valid_map = {sq.upper(): sq for sq in valid_teams}
-
-            resolved_order: list[str] = []
-
-            seen_sq: set[str] = set()
-
-            for part in raw_parts:
-
-                matched = valid_map.get(part.upper())
-
-                if matched and matched not in seen_sq:
-
-                    resolved_order.append(matched)
-
-                    seen_sq.add(matched)
-
-            for sq in valid_teams:
-
-                if sq not in seen_sq:
-
-                    resolved_order.append(sq)
-
-                    seen_sq.add(sq)
-
-
-
-            st.session_state[state_key] = resolved_order
-
-            ok, msg, new_store = save_standings_order_persistent(girone, resolved_order)
-
-            st.session_state["standings_order_store"] = new_store
-
-            st.session_state[f"dnd_edit_mode_{girone}"] = False
-
-            if ok:
-
-                st.success(msg)
+                st.caption("Nessun parziale quarto inserito al momento per questo girone.")
 
             else:
 
-                st.warning(msg)
+                q_rows_html = []
 
-            st.rerun()
+                for r in rows:
 
+                    sq = str(r["squadra"])
 
+                    qd = q_stats.get(sq, {"games_with_q": 0, "q_diff_avg": [0.0, 0.0, 0.0, 0.0]})
 
-    with c_reset:
+                    n_q = int(qd["games_with_q"])
 
-        if st.button(f"🔄 Ripristina Calcolo Automatico ({girone})", use_container_width=True, key=f"reset_dnd_{girone}"):
+                    logo_src = logo_html_map.get(f"raw_src::{sq}", "")
 
-            ok, msg, new_store = save_standings_order_persistent(girone, None)
+                    logo_img = f'<img src="{logo_src}" alt="" />' if logo_src else "🏀"
 
-            st.session_state["standings_order_store"] = new_store
+                    cells = []
 
-            st.session_state.pop(state_key, None)
+                    for val in qd["q_diff_avg"]:
 
-            st.session_state[f"dnd_edit_mode_{girone}"] = False
+                        if n_q == 0:
 
-            if ok:
+                            cells.append('<td><span class="q-pill-zero">—</span></td>')
 
-                st.success(msg)
+                        elif val > 0:
 
-            else:
+                            cells.append(f'<td><span class="q-pill-pos">+{val:.1f}</span></td>')
 
-                st.warning(msg)
+                        elif val < 0:
 
-            st.rerun()
+                            cells.append(f'<td><span class="q-pill-neg">{val:.1f}</span></td>')
+
+                        else:
+
+                            cells.append('<td><span class="q-pill-zero">0.0</span></td>')
+
+                    row_bg = ' style="background:rgba(29,78,216,0.22);"' if sq == HIGHLIGHT_TEAM else ""
+
+                    q_rows_html.append(
+
+                        f"<tr{row_bg}>"
+
+                        f'<td class="team-cell">{logo_img}<span>{html_lib.escape(sq)}</span></td>'
+
+                        f"<td>{n_q}</td>"
+
+                        f"{''.join(cells)}"
+
+                        "</tr>"
+
+                    )
+
+                table_q_html = (
+
+                    '<div style="overflow-x:auto;">'
+
+                    '<table class="q-diff-table">'
+
+                    "<thead><tr>"
+
+                    '<th class="left">Squadra</th>'
+
+                    "<th>G. Reg.</th>"
+
+                    "<th>1° Quarto</th>"
+
+                    "<th>2° Quarto</th>"
+
+                    "<th>3° Quarto</th>"
+
+                    "<th>4° Quarto</th>"
+
+                    "</tr></thead>"
+
+                    f"<tbody>{''.join(q_rows_html)}</tbody>"
+
+                    "</table></div>"
+
+                )
+
+                st.markdown(table_q_html, unsafe_allow_html=True)
+
+            st.markdown("</div>", unsafe_allow_html=True)
 
 
 
@@ -8172,165 +8258,167 @@ def render_standings_board(
 
 ) -> None:
 
-    store = st.session_state.get("standings_order_store")
+    is_staff = bool(st.session_state.get("staff_authenticated", False))
 
-    if not isinstance(store, dict):
+    order_map = st.session_state.get("standings_order_overrides")
 
-        store = load_standings_order_store()
+    if not isinstance(order_map, dict):
 
-        st.session_state["standings_order_store"] = store
+        order_map = load_standings_order_overrides()
 
-    is_custom_order = bool(store.get(girone))
+        st.session_state["standings_order_overrides"] = order_map
 
-
-
-    edit_key = f"dnd_edit_mode_{girone}"
-
-    is_editing = bool(st.session_state.get(edit_key, False))
+    has_manual_order = bool(order_map.get(girone))
 
 
 
-    top_c1, top_c2 = st.columns([2.6, 1.4])
+    # Barra azioni classifica per Staff o badge informativo se attivo ordine manuale
 
-    with top_c1:
+    if is_staff or has_manual_order:
 
-        if is_custom_order:
+        top_c1, top_c2 = st.columns([3.2, 1.3])
 
-            st.caption("📌 Ordinamento manuale attivo per questo girone (posizioni ufficiali personalizzate).")
+        with top_c1:
 
-    with top_c2:
+            if has_manual_order:
 
-        if st.session_state.get("staff_authenticated"):
+                st.markdown(
 
-            btn_lbl = "✖️ Chiudi Riordino Manuale" if is_editing else "✋ Riordina Classifica (Drag & Drop)"
+                    '<div class="manual-order-badge">📌 Ordine classifica personalizzato attivo (modificato manualmente dallo Staff)</div>',
 
-            if st.button(btn_lbl, key=f"toggle_dnd_{girone}", use_container_width=True):
+                    unsafe_allow_html=True,
 
-                st.session_state[edit_key] = not is_editing
+                )
 
-                st.rerun()
+        with top_c2:
 
+            if is_staff:
 
+                editor_open = bool(st.session_state.get(f"show_dnd_editor_{girone}", False))
 
-    if is_editing and st.session_state.get("staff_authenticated"):
+                btn_label = "❌ Chiudi Riordino" if editor_open else "✋ Riordina Classifica"
 
-        _render_drag_drop_standings_editor(girone, rows, logo_html_map)
+                if st.button(btn_label, key=f"toggle_dnd_{girone}", use_container_width=True):
 
-        return
+                    st.session_state[f"show_dnd_editor_{girone}"] = not editor_open
 
-
-
-    chunks: list[str] = ['<div class="board-box">']
-
-    chunks.append(
-
-        '<div class="board-head">'
-
-        '<div>POS</div><div>LOGO</div><div class="left">SQUADRA</div>'
-
-        '<div>G</div><div>V</div><div>P</div><div>PF</div><div>PS</div>'
-
-        '<div>PF/G</div><div>PS/G</div><div>DIFF</div><div>VS &ge;50%</div><div>ULTIME 5</div><div>PT</div>'
-
-        '</div>'
-
-    )
+                    st.rerun()
 
 
+
+    if is_staff and st.session_state.get(f"show_dnd_editor_{girone}", False):
+
+        _render_drag_and_drop_standings_editor(girone, rows, logo_html_map)
+
+
+
+    html_parts = [
+
+        '<div class="board-box">',
+
+        '<div class="board-head">',
+
+        "<div>POS</div><div></div><div class='left'>SQUADRA</div>",
+
+        "<div>G</div><div>V</div><div>P</div>",
+
+        "<div>PF/G</div><div>PS/G</div><div>DIFF</div>",
+
+        "<div>CASA</div><div>TRASF</div><div>VS &gt;50%</div>",
+
+        "<div>STRISCIA</div><div>PT</div>",
+
+        "</div>",
+
+    ]
 
     for idx, r in enumerate(rows, start=1):
 
         if idx == 1:
 
-            chunks.append('<div class="zone-tag zone-promo">1° Posto • Promozione Diretta</div>')
+            html_parts.append('<div class="zone-tag zone-promo">Promozione diretta in DR1</div>')
 
-            row_cls = "row-promo"
+            zone_cls = "row-promo"
 
         elif idx == 2:
 
-            chunks.append('<div class="zone-tag zone-po">2° - 5° Posto • Playoff (+ Miglior 3ª)</div>')
+            html_parts.append('<div class="zone-tag zone-po">Play-Off Promozione (2ª + Miglior 3ª)</div>')
 
-            row_cls = "row-po"
+            zone_cls = "row-po"
 
-        elif idx == 6:
+        elif idx == 3:
 
-            chunks.append('<div class="zone-tag zone-pout">6° - 11° Posto • Playout</div>')
+            zone_cls = "row-po"
 
-            row_cls = "row-pout"
+        elif idx == 4:
 
-        elif idx in (3, 4, 5):
+            html_parts.append('<div class="zone-tag zone-pout">Zona Playout / Salvezza</div>')
 
-            row_cls = "row-po"
+            zone_cls = "row-pout"
 
         else:
 
-            row_cls = "row-pout"
+            zone_cls = "row-pout"
 
 
 
         squadra = r["squadra"]
 
-        if squadra == HIGHLIGHT_TEAM:
+        hi_cls = " row-highlight-team" if squadra == HIGHLIGHT_TEAM else ""
 
-            row_cls = f"{row_cls} row-highlight-team"
+        team_q = quote(squadra, safe="")
 
+        logo_html = logo_html_map.get(f"board::{squadra}", '<div class="b-pos">🏀</div>')
 
+        streak_html = _render_streak_html(r["streak_events"])
 
-        team_href = f"?team={quote(squadra, safe='')}"
+        diff_val = r["diff"]
 
-        logo_tag = logo_html_map.get(f"board::{squadra}", '<div class="b-pos">🏀</div>')
+        diff_str = f"+{diff_val}" if diff_val > 0 else str(diff_val)
 
-        streak_html = _render_streak_html(r["streak_events"], max_items=5)
-
-        diff_str = f"+{r['diff']}" if r["diff"] > 0 else str(r["diff"])
-
-        vs50_str = f"{r['vs50_w']}-{r['vs50_l']}"
-
-        sub_info = f"Casa {r['home_w']}-{r['home_l']} • Trasf {r['away_w']}-{r['away_l']}"
+        diff_color = "#4ade80" if diff_val > 0 else ("#f87171" if diff_val < 0 else "#e2e8f0")
 
 
 
-        chunks.append(
+        html_parts.append(
 
-            f'<div class="board-row {row_cls}">'
+            f'<div class="board-row {zone_cls}{hi_cls}">'
 
             f'<div class="b-pos">{idx}°</div>'
 
-            f'<div><a href="{team_href}" target="_self">{logo_tag}</a></div>'
+            f"<div>{logo_html}</div>"
 
-            f'<div><a class="team-link" href="{team_href}" target="_self">{squadra}</a><div class="b-sub">{sub_info}</div></div>'
+            f'<div><a class="team-link" href="?team={team_q}" target="_self">{squadra}</a></div>'
 
             f'<div class="b-val">{r["p"]}</div>'
 
-            f'<div class="b-val">{r["w"]}</div>'
+            f'<div class="b-val" style="color:#4ade80;">{r["w"]}</div>'
 
-            f'<div class="b-val">{r["l"]}</div>'
-
-            f'<div class="b-val">{r["pf"]}</div>'
-
-            f'<div class="b-val">{r["ps"]}</div>'
+            f'<div class="b-val" style="color:#f87171;">{r["l"]}</div>'
 
             f'<div class="b-val">{r["pf_g"]:.1f}</div>'
 
             f'<div class="b-val">{r["ps_g"]:.1f}</div>'
 
-            f'<div class="b-val">{diff_str}</div>'
+            f'<div class="b-val" style="color:{diff_color};font-weight:900;">{diff_str}</div>'
 
-            f'<div class="b-val">{vs50_str}</div>'
+            f'<div class="b-val">{r["home_w"]}-{r["home_l"]}</div>'
+
+            f'<div class="b-val">{r["away_w"]}-{r["away_l"]}</div>'
+
+            f'<div class="b-val">{r["vs50_w"]}-{r["vs50_l"]}</div>'
 
             f'<div style="display:flex;justify-content:center;">{streak_html}</div>'
 
             f'<div class="b-pts">{r["pts"]}</div>'
 
-            f'</div>'
+            f"</div>"
 
         )
 
+    html_parts.append("</div>")
 
-
-    chunks.append("</div>")
-
-    st.markdown("".join(chunks), unsafe_allow_html=True)
+    st.markdown("".join(html_parts), unsafe_allow_html=True)
 
 
 
@@ -8342,61 +8430,61 @@ def render_standings_board(
 
 def render_thirds_board(thirds: list[dict], logo_html_map: dict[str, str]) -> None:
 
-    chunks: list[str] = ['<div class="board-box">']
+    html_parts = [
 
-    chunks.append(
+        '<div class="board-box">',
 
-        '<div class="board-head board-head-thirds">'
+        '<div class="board-head board-head-thirds">',
 
-        '<div>POS</div><div>LOGO</div><div class="left">SQUADRA (3ª CLASSIFICATA)</div>'
+        "<div>POS</div><div></div><div class='left'>3ª CLASSIFICATA</div>",
 
-        '<div>G</div><div>V</div><div>P</div><div>DIFF</div><div>ULTIME 5</div><div>PT</div>'
+        "<div>G</div><div>V</div><div>P</div><div>DIFF</div><div>STRISCIA</div><div>PT</div>",
 
-        '</div>'
+        "</div>",
 
-    )
-
-
+    ]
 
     for idx, r in enumerate(thirds, start=1):
 
-        is_qual = idx == 1
+        qual = idx == 1
 
-        row_cls = "row-qual" if is_qual else "row-out"
+        row_cls = "row-qual" if qual else "row-out"
 
-        badge = '<span class="badge-ok">QUALIFICATA PLAYOFF</span>' if is_qual else '<span class="badge-no">PLAYOUT</span>'
+        badge = '<span class="badge-ok">QUALIFICATA PLAY-OFF</span>' if qual else '<span class="badge-no">NON QUALIFICATA</span>'
 
         squadra = r["squadra"]
 
-        if squadra == HIGHLIGHT_TEAM:
+        hi_cls = " row-highlight-team" if squadra == HIGHLIGHT_TEAM else ""
 
-            row_cls = f"{row_cls} row-highlight-team"
+        team_q = quote(squadra, safe="")
 
-        team_href = f"?team={quote(squadra, safe='')}"
+        logo_html = logo_html_map.get(f"board::{squadra}", '<div class="b-pos">🏀</div>')
 
-        logo_tag = logo_html_map.get(f"board::{squadra}", '<div class="b-pos">🏀</div>')
+        streak_html = _render_streak_html(r["streak_events"])
 
-        streak_html = _render_streak_html(r["streak_events"], max_items=5)
+        diff_val = r["diff"]
 
-        diff_str = f"+{r['diff']}" if r["diff"] > 0 else str(r["diff"])
+        diff_str = f"+{diff_val}" if diff_val > 0 else str(diff_val)
 
 
 
-        chunks.append(
+        html_parts.append(
 
-            f'<div class="board-row board-row-thirds {row_cls}">'
+            f'<div class="board-row board-row-thirds {row_cls}{hi_cls}">'
 
             f'<div class="b-pos">{idx}°</div>'
 
-            f'<div><a href="{team_href}" target="_self">{logo_tag}</a></div>'
+            f"<div>{logo_html}</div>"
 
-            f'<div><a class="team-link" href="{team_href}" target="_self">{squadra}</a>{badge}<div class="b-sub">{r["girone"]}</div></div>'
+            f'<div><a class="team-link" href="?team={team_q}" target="_self">{squadra}</a>{badge}'
+
+            f'<div class="b-sub">3ª {r["girone"]}</div></div>'
 
             f'<div class="b-val">{r["p"]}</div>'
 
-            f'<div class="b-val">{r["w"]}</div>'
+            f'<div class="b-val" style="color:#4ade80;">{r["w"]}</div>'
 
-            f'<div class="b-val">{r["l"]}</div>'
+            f'<div class="b-val" style="color:#f87171;">{r["l"]}</div>'
 
             f'<div class="b-val">{diff_str}</div>'
 
@@ -8404,97 +8492,141 @@ def render_thirds_board(thirds: list[dict], logo_html_map: dict[str, str]) -> No
 
             f'<div class="b-pts">{r["pts"]}</div>'
 
-            f'</div>'
+            f"</div>"
 
         )
 
+    html_parts.append("</div>")
 
-
-    chunks.append("</div>")
-
-    st.markdown("".join(chunks), unsafe_allow_html=True)
-
-
-
-
-
-def _norm_player_key(name: str) -> str:
-
-    clean = re.sub(r"^\s*#?(00|\d{1,2})\s+", "", str(name or "").strip())
-
-    clean = re.sub(r"\s*\(N\.?E\.?\)\s*$", "", clean, flags=re.IGNORECASE)
-
-    return re.sub(r"\s+", " ", clean).strip().lower()
+    st.markdown("".join(html_parts), unsafe_allow_html=True)
 
 
 
 
 
-def _clean_player_display(name: str) -> str:
+def render_top_scorers_tab(games_df: pd.DataFrame, logo_html_map: dict[str, str]) -> None:
 
-    clean = re.sub(r"^\s*#?(00|\d{1,2})\s+", "", str(name or "").strip())
+    st.markdown("### 🏀 Classifica Marcatori — Serie DR2 Puglia")
 
-    clean = re.sub(r"\s*\(N\.?E\.?\)\s*$", "", clean, flags=re.IGNORECASE)
+    st.caption(
 
-    return re.sub(r"\s+", " ", clean).strip()
+        "Statistiche calcolate automaticamente dai tabellini ufficiali registrati. "
 
+        "Clicca sul nome di un giocatore per aprire il suo storico partite e le medie dettagliate."
 
-
-
-
-def _parse_minutes_to_float(min_str: object) -> float:
-
-    s = str(min_str or "").strip()
-
-    if not s or s in ("0", "00:00", "-", "—"):
-
-        return 0.0
-
-    if ":" in s:
-
-        parts = s.split(":")
-
-        try:
-
-            return float(int(parts[0])) + float(int(parts[1])) / 60.0
-
-        except Exception:
-
-            return 0.0
-
-    try:
-
-        return float(s.replace(",", "."))
-
-    except Exception:
-
-        return 0.0
+    )
 
 
 
+    f1, f2, f3, f4 = st.columns([1.2, 1.3, 1.2, 1.1])
+
+    with f1:
+
+        girone_filter = st.selectbox(
+
+            "Girone",
+
+            ["Tutti i Gironi", "Girone A", "Girone B", "Girone C"],
+
+            index=0,
+
+            key="scorers_girone_filter",
+
+        )
+
+    with f2:
+
+        if girone_filter == "Tutti i Gironi":
+
+            all_teams_opt = ["Tutte le Squadre"] + sorted(
+
+                [t["squadra"] for items in GIRONI_TEAMS.values() for t in items]
+
+            )
+
+        else:
+
+            all_teams_opt = ["Tutte le Squadre"] + sorted(
+
+                [t["squadra"] for t in GIRONI_TEAMS.get(girone_filter, [])]
+
+            )
+
+        team_filter = st.selectbox(
+
+            "Squadra",
+
+            all_teams_opt,
+
+            index=0,
+
+            key="scorers_team_filter",
+
+        )
+
+    with f3:
+
+        sort_mode = st.selectbox(
+
+            "Ordina per",
+
+            [
+
+                "Punti Totali (PUN)",
+
+                "Media Punti / Partita (PPG)",
+
+                "Triple Segnate (3PT)",
+
+                "Tiri Liberi Segnati (TL)",
+
+            ],
+
+            index=0,
+
+            key="scorers_sort_mode",
+
+        )
+
+    with f4:
+
+        search_player = st.text_input(
+
+            "Cerca giocatore",
+
+            value="",
+
+            placeholder="Es. Derosa, Mariani...",
+
+            key="scorers_search_input",
+
+        ).strip().lower()
 
 
-def _compute_scorers_standings(girone: str, games_df: pd.DataFrame) -> list[dict]:
 
-    played = games_df[
+    played_df = games_df[
 
-        (games_df["Girone"] == girone)
+        games_df["Stato"].astype(str).str.strip().str.lower() == "giocata"
 
-        & (games_df["Stato"].astype(str).str.strip().str.lower() == "giocata")
+    ].copy()
 
-    ].sort_values(by=["Giornata", "ID_Partita"])
+    if girone_filter != "Tutti i Gironi":
+
+        played_df = played_df[played_df["Girone"] == girone_filter]
 
 
 
     agg: dict[tuple[str, str], dict] = {}
 
-    for g in played.itertuples(index=False):
+    for g in played_df.itertuples(index=False):
 
         gid = str(g.ID_Partita)
 
+        g_girone = str(g.Girone)
+
         det = _get_match_detail(gid)
 
-        for side_team, players_list in (
+        for side_team, p_list in (
 
             (str(g.Casa), det.get("home_players", [])),
 
@@ -8502,7 +8634,11 @@ def _compute_scorers_standings(girone: str, games_df: pd.DataFrame) -> list[dict
 
         ):
 
-            for p in players_list:
+            if team_filter != "Tutte le Squadre" and side_team != team_filter:
+
+                continue
+
+            for p in p_list:
 
                 raw_name = str(p.get("Giocatore", "")).strip()
 
@@ -8510,45 +8646,29 @@ def _compute_scorers_standings(girone: str, games_df: pd.DataFrame) -> list[dict
 
                     continue
 
-                is_ne = bool(re.search(r"\(N\.?E\.?\)", raw_name, flags=re.IGNORECASE))
+                is_ne = "(N.E.)" in raw_name.upper() or "(NE)" in raw_name.upper()
 
-                pts = int(p.get("PUN", 0) or 0)
+                clean_name = re.sub(r"\s*\(N\.?E\.?\)", "", raw_name, flags=re.IGNORECASE).strip()
 
-                min_f = _parse_minutes_to_float(p.get("MIN", "0"))
-
-                if is_ne and pts == 0 and min_f == 0:
+                if not clean_name:
 
                     continue
 
+                key = (side_team, clean_name)
 
+                if key not in agg:
 
-                p_key = _norm_player_key(raw_name)
-
-                if not p_key:
-
-                    continue
-
-                disp_name = _clean_player_display(raw_name)
-
-                num_val = _extract_jersey_number(raw_name, p.get("NUM"))
-
-
-
-                entry = agg.setdefault(
-
-                    (side_team, p_key),
-
-                    {
-
-                        "player_name": disp_name,
-
-                        "player_key": p_key,
+                    agg[key] = {
 
                         "squadra": side_team,
 
-                        "num": num_val,
+                        "girone": g_girone,
 
-                        "pg": 0,
+                        "giocatore": clean_name,
+
+                        "num": "",
+
+                        "gp": 0,
 
                         "pts": 0,
 
@@ -8558,249 +8678,553 @@ def _compute_scorers_standings(girone: str, games_df: pd.DataFrame) -> list[dict
 
                         "tl_r": 0,
 
-                        "tl_t": 0,
+                        "high": 0,
 
-                        "min_tot": 0.0,
+                    }
 
-                        "min_games": 0,
+                rec = agg[key]
 
-                    },
+                j_num = _normalize_jersey_str(p.get("NUM", ""), raw_name)
 
-                )
+                if j_num != "" and rec["num"] == "":
 
-                if num_val and not entry["num"]:
-
-                    entry["num"] = num_val
-
-                if len(disp_name) > len(entry["player_name"]):
-
-                    entry["player_name"] = disp_name
-
-                entry["pg"] += 1
-
-                entry["pts"] += pts
-
-                entry["t2_r"] += int(p.get("2PT_R", 0) or 0)
-
-                entry["t3_r"] += int(p.get("3PT_R", 0) or 0)
-
-                entry["tl_r"] += int(p.get("TL_R", 0) or 0)
-
-                entry["tl_t"] += int(p.get("TL_T", 0) or 0)
-
-                if min_f > 0:
-
-                    entry["min_tot"] += min_f
-
-                    entry["min_games"] += 1
+                    rec["num"] = j_num
 
 
 
-    rows = []
+                pts = int(p.get("PUN", 0) or 0)
 
-    for item in agg.values():
+                t2 = int(p.get("2PT_R", 0) or 0)
 
-        pg = item["pg"]
+                t3 = int(p.get("3PT_R", 0) or 0)
 
-        pts = item["pts"]
-
-        ppg = round(pts / pg, 1) if pg > 0 else 0.0
-
-        min_avg = round(item["min_tot"] / item["min_games"], 1) if item["min_games"] > 0 else 0.0
-
-        item["ppg"] = ppg
-
-        item["min_avg"] = min_avg
-
-        rows.append(item)
+                tl = int(p.get("TL_R", 0) or 0)
 
 
 
-    return sorted(
+                if not is_ne:
 
-        rows,
+                    rec["gp"] += 1
 
-        key=lambda r: (-r["pts"], -r["ppg"], r["pg"], r["player_name"]),
+                    rec["pts"] += pts
 
-    )
+                    rec["t2_r"] += t2
+
+                    rec["t3_r"] += t3
+
+                    rec["tl_r"] += tl
+
+                    if pts > rec["high"]:
+
+                        rec["high"] = pts
 
 
 
+    rows = [r for r in agg.values() if r["gp"] > 0]
+
+    if search_player:
+
+        rows = [
+
+            r
+
+            for r in rows
+
+            if search_player in r["giocatore"].lower() or search_player in r["squadra"].lower()
+
+        ]
 
 
-def render_scorers_board(
 
-    girone: str,
+    for r in rows:
 
-    games_df: pd.DataFrame,
+        r["ppg"] = round(r["pts"] / r["gp"], 1) if r["gp"] > 0 else 0.0
 
-    logo_html_map: dict[str, str],
 
-) -> None:
 
-    scorers = _compute_scorers_standings(girone, games_df)
+    if sort_mode == "Media Punti / Partita (PPG)":
 
-    if not scorers:
+        rows.sort(key=lambda r: (-r["ppg"], -r["pts"], r["giocatore"]))
 
-        st.info(f"Nessun dato individuale disponibile per i marcatori del **{girone}**.")
+    elif sort_mode == "Triple Segnate (3PT)":
+
+        rows.sort(key=lambda r: (-r["t3_r"], -r["pts"], r["giocatore"]))
+
+    elif sort_mode == "Tiri Liberi Segnati (TL)":
+
+        rows.sort(key=lambda r: (-r["tl_r"], -r["pts"], r["giocatore"]))
+
+    else:
+
+        rows.sort(key=lambda r: (-r["pts"], -r["ppg"], r["giocatore"]))
+
+
+
+    if not rows:
+
+        st.info("Nessun marcatore trovato con i filtri selezionati.")
 
         return
 
 
 
-    c_search, c_team, c_sort = st.columns([1.4, 1.3, 1.1])
+    top_pts = max(rows, key=lambda r: (r["pts"], r["ppg"]))
 
-    with c_search:
+    top_ppg = max(rows, key=lambda r: (r["ppg"], r["pts"]))
 
-        q_player = st.text_input(
+    top_3pt = max(rows, key=lambda r: (r["t3_r"], r["pts"]))
 
-            "Cerca giocatore",
+    top_high = max(rows, key=lambda r: (r["high"], r["pts"]))
 
-            placeholder="Es. Derosa, Mariani, Scarponi...",
 
-            key=f"sc_search_{girone}",
 
-        ).strip().lower()
+    k1, k2, k3, k4 = st.columns(4)
 
-    with c_team:
+    with k1:
 
-        team_opts = ["Tutte le squadre"] + sorted({r["squadra"] for r in scorers})
+        st.metric("👑 Capocannoniere (PUN)", top_pts["giocatore"], f"{top_pts['pts']} PT ({top_pts['gp']} G)")
 
-        sel_team = st.selectbox("Filtra per squadra", team_opts, key=f"sc_team_{girone}")
+    with k2:
 
-    with c_sort:
+        st.metric("🔥 Miglior Media (PPG)", top_ppg["giocatore"], f"{top_ppg['ppg']:.1f} PT/G")
 
-        sort_mode = st.selectbox(
+    with k3:
 
-            "Ordina per",
+        st.metric("🎯 Re delle Triple (3PT)", top_3pt["giocatore"], f"{top_3pt['t3_r']} Triple")
 
-            ["Punti Totali (PTS)", "Media Punti (PT/G)", "Triple Realizzate (3P)"],
+    with k4:
 
-            key=f"sc_sort_{girone}",
+        st.metric("💥 High Score Partita", top_high["giocatore"], f"{top_high['high']} PT in 1 gara")
+
+
+
+    html_parts = [
+
+        '<div class="board-box">',
+
+        '<div class="scorers-head">',
+
+        "<div>POS</div><div></div><div class='left'>GIOCATORE</div><div class='left'>SQUADRA</div>",
+
+        "<div>GIR</div><div>G</div><div>PUN</div><div>PPG</div>",
+
+        "<div>2PT</div><div>3PT</div><div>TL</div><div>HIGH</div>",
+
+        "</div>",
+
+    ]
+
+
+
+    for idx, r in enumerate(rows[:100], start=1):
+
+        rank_cls = " top-1" if idx == 1 else (" top-2" if idx == 2 else (" top-3" if idx == 3 else ""))
+
+        tor_cls = " toritto-player" if r["squadra"] == HIGHLIGHT_TEAM else ""
+
+        logo_html = logo_html_map.get(f"board::{r['squadra']}", '<div class="b-pos">🏀</div>')
+
+        num_badge = f'<span class="sc-num-pill">#{r["num"]}</span>' if r["num"] != "" else ""
+
+        p_q = quote(r["giocatore"], safe="")
+
+        t_q = quote(r["squadra"], safe="")
+
+        gir_short = r["girone"].replace("Girone ", "")
+
+        high_str = f"{r['high']}" if r["high"] > 0 else "—"
+
+
+
+        html_parts.append(
+
+            f'<div class="scorer-row{rank_cls}{tor_cls}">'
+
+            f'<div class="b-pos">{idx}°</div>'
+
+            f"<div>{logo_html}</div>"
+
+            f'<div>{num_badge}<a class="scorer-player-link" href="?team={t_q}&player={p_q}" target="_self">{html_lib.escape(r["giocatore"])}</a></div>'
+
+            f'<div><a class="scorer-team-link" href="?team={t_q}" target="_self">{html_lib.escape(r["squadra"])}</a></div>'
+
+            f'<div class="b-val" style="color:#93c5fd;">{gir_short}</div>'
+
+            f'<div class="b-val">{r["gp"]}</div>'
+
+            f'<div class="b-pts">{r["pts"]}</div>'
+
+            f'<div class="b-val" style="color:#4ade80;font-weight:900;">{r["ppg"]:.1f}</div>'
+
+            f'<div class="b-val">{r["t2_r"]}</div>'
+
+            f'<div class="b-val" style="color:#38bdf8;">{r["t3_r"]}</div>'
+
+            f'<div class="b-val">{r["tl_r"]}</div>'
+
+            f'<div class="b-val" style="color:#fbbf24;">{high_str}</div>'
+
+            f"</div>"
 
         )
 
 
 
-    filtered = scorers
+    html_parts.append("</div>")
 
-    if q_player:
-
-        filtered = [r for r in filtered if q_player in r["player_name"].lower()]
-
-    if sel_team != "Tutte le squadre":
-
-        filtered = [r for r in filtered if r["squadra"] == sel_team]
+    st.markdown("".join(html_parts), unsafe_allow_html=True)
 
 
 
-    if sort_mode == "Media Punti (PT/G)":
-
-        filtered = sorted(filtered, key=lambda r: (-r["ppg"], -r["pts"], r["player_name"]))
-
-    elif sort_mode == "Triple Realizzate (3P)":
-
-        filtered = sorted(filtered, key=lambda r: (-r["t3_r"], -r["pts"], r["player_name"]))
 
 
+def _format_cal_date_and_time(raw_data: str) -> tuple[str, str]:
 
-    chunks: list[str] = ['<div class="board-box">']
+    tokens = str(raw_data or "").strip().split()
 
-    chunks.append(
+    if len(tokens) >= 3:
 
-        '<div class="scorers-head">'
+        return tokens[1], f"ore {tokens[2]}"
 
-        '<div>POS</div><div>LOGO</div><div class="left">GIOCATORE</div><div class="left">SQUADRA</div>'
+    if len(tokens) == 2:
 
-        '<div>PG</div><div>MIN/G</div><div>2P R</div><div>3P R</div><div>TL</div>'
+        return tokens[0], f"ore {tokens[1]}"
 
-        '<div>PT/G</div><div>TOT PT</div><div>DETTAGLI</div>'
+    return str(raw_data or ""), ""
 
-        '</div>'
+
+
+
+
+def _render_calendar_match_card(g, logo_html_map: dict[str, str]) -> str:
+
+    gid = quote(str(g.ID_Partita), safe="")
+
+    giornata = int(g.Giornata)
+
+    girone_lbl = str(g.Girone)
+
+    date_lbl, time_lbl = _format_cal_date_and_time(str(g.Data))
+
+    casa = str(g.Casa)
+
+    trasferta = str(g.Trasferta)
+
+    stato = str(g.Stato).strip()
+
+    is_played = stato.lower() == "giocata"
+
+    p_casa = int(g.Punti_Casa)
+
+    p_trasf = int(g.Punti_Trasferta)
+
+
+
+    home_src = logo_html_map.get(f"raw_src::{casa}", "")
+
+    away_src = logo_html_map.get(f"raw_src::{trasferta}", "")
+
+    home_logo = f'<img class="cal-side-logo" src="{home_src}" alt="" loading="lazy" />' if home_src else "🏀"
+
+    away_logo = f'<img class="cal-side-logo" src="{away_src}" alt="" loading="lazy" />' if away_src else "🏀"
+
+
+
+    home_win = is_played and p_casa > p_trasf
+
+    away_win = is_played and p_trasf > p_casa
+
+    home_name_cls = "cal-side-name win" if home_win else "cal-side-name"
+
+    away_name_cls = "cal-side-name win" if away_win else "cal-side-name"
+
+
+
+    if is_played:
+
+        h_pts_cls = "cal-pts-win" if home_win else "cal-pts-lose"
+
+        a_pts_cls = "cal-pts-win" if away_win else "cal-pts-lose"
+
+        score_html = f'<span class="{h_pts_cls}">{p_casa}</span> <span style="color:#64748b;">-</span> <span class="{a_pts_cls}">{p_trasf}</span>'
+
+        sub_html = '<div class="cal-state-sub done">FINALE</div>'
+
+    else:
+
+        score_html = '<span class="cal-pts-vs">VS</span>'
+
+        sub_html = f'<div class="cal-state-sub todo">{html_lib.escape(time_lbl) if time_lbl else "DA GIOCARE"}</div>'
+
+
+
+    return (
+
+        f'<a class="cal-row-link" href="?match={gid}" target="_self">'
+
+        f'<div class="cal-row-card">'
+
+        f'<div class="cal-round-col">'
+
+        f'<div class="cal-round-league">DR2 Puglia • {html_lib.escape(girone_lbl)}</div>'
+
+        f'<div class="cal-round-num">Giornata {giornata}</div>'
+
+        f'<div class="cal-round-date">{html_lib.escape(date_lbl)}</div>'
+
+        f"</div>"
+
+        f'<div class="cal-side-home">'
+
+        f'<span class="{home_name_cls}">{html_lib.escape(casa)}</span>'
+
+        f"{home_logo}"
+
+        f"</div>"
+
+        f'<div class="cal-score-box">'
+
+        f'<div class="cal-score-line">{score_html}</div>'
+
+        f"{sub_html}"
+
+        f"</div>"
+
+        f'<div class="cal-side-away">'
+
+        f"{away_logo}"
+
+        f'<span class="{away_name_cls}">{html_lib.escape(trasferta)}</span>'
+
+        f"</div>"
+
+        f"</div>"
+
+        f"</a>"
 
     )
 
 
 
-    for idx, r in enumerate(filtered, start=1):
-
-        row_cls = ""
-
-        if idx == 1:
-
-            row_cls = "top-1"
-
-        elif idx == 2:
-
-            row_cls = "top-2"
-
-        elif idx == 3:
-
-            row_cls = "top-3"
-
-        if r["squadra"] == HIGHLIGHT_TEAM:
-
-            row_cls = f"{row_cls} toritto-player".strip()
 
 
+def _render_calendar_table_block(df_sub: pd.DataFrame, logo_html_map: dict[str, str]) -> None:
 
-        sq = r["squadra"]
+    if df_sub.empty:
 
-        logo_tag = logo_html_map.get(f"board::{sq}", '<div class="b-pos">🏀</div>')
+        return
 
-        team_href = f"?team={quote(sq, safe='')}"
+    rows_html = [_render_calendar_match_card(g, logo_html_map) for g in df_sub.itertuples(index=False)]
 
-        player_href = f"?team={quote(sq, safe='')}&player={quote(r['player_name'], safe='')}"
+    board_html = (
 
-        j_disp = _format_jersey_display(r.get("num"), "")
+        '<div class="cal-board">'
 
-        num_badge = f'<span class="sc-num-pill">{j_disp}</span>' if j_disp else ""
+        '<div class="cal-board-head">'
 
-        min_str = f"{r['min_avg']:.1f}'" if r["min_avg"] > 0 else "—"
+        '<div class="c-left">Giornata &amp; Data</div>'
 
-        tl_str = f"{r['tl_r']}/{r['tl_t']}" if r["tl_t"] > 0 else (str(r["tl_r"]) if r["tl_r"] > 0 else "0")
+        '<div class="c-right">Squadra Casa</div>'
 
-        medal = "🥇 " if idx == 1 else ("🥈 " if idx == 2 else ("🥉 " if idx == 3 else ""))
+        '<div class="c-center">Risultato</div>'
+
+        '<div class="c-left">Squadra Trasferta</div>'
+
+        "</div>"
+
+        f"{''.join(rows_html)}"
+
+        "</div>"
+
+    )
+
+    st.markdown(board_html, unsafe_allow_html=True)
 
 
 
-        chunks.append(
 
-            f'<div class="scorer-row {row_cls}">'
 
-            f'<div class="b-pos">{medal}{idx}°</div>'
+def render_calendar_tab(games_df: pd.DataFrame, logo_html_map: dict[str, str]) -> None:
 
-            f'<div><a href="{team_href}" target="_self">{logo_tag}</a></div>'
+    st.markdown("### 📅 Calendario Completo — Divisione Regionale 2 Puglia")
 
-            f'<div>{num_badge}<a class="scorer-player-link" href="{player_href}" target="_self">{html_lib.escape(r["player_name"])}</a></div>'
 
-            f'<div><a class="scorer-team-link" href="{team_href}" target="_self">{html_lib.escape(sq)}</a></div>'
 
-            f'<div class="b-val">{r["pg"]}</div>'
+    st.markdown(
 
-            f'<div class="b-val">{min_str}</div>'
+        '<div class="cal-filter-banner">'
 
-            f'<div class="b-val">{r["t2_r"]}</div>'
+        '<div>'
 
-            f'<div class="b-val">{r["t3_r"]}</div>'
+        '<div class="cal-filter-title">🔎 Filtra Giornate e Squadre</div>'
 
-            f'<div class="b-val">{tl_str}</div>'
+        '<div class="cal-filter-sub">Seleziona più giornate o squadre contemporaneamente per consultare subito le partite</div>'
 
-            f'<div class="b-val" style="color:#93c5fd;font-weight:900;">{r["ppg"]:.1f}</div>'
+        "</div>"
 
-            f'<div class="b-pts">{r["pts"]}</div>'
+        '<div class="cal-filter-pills">'
 
-            f'<div style="text-align:center;"><a href="{player_href}" target="_self" style="color:#fbbf24;font-size:11px;font-weight:800;text-decoration:none;">Scheda →</a></div>'
+        '<span class="cal-pill">Andata: <span>G1 – G11</span></span>'
 
-            f'</div>'
+        '<span class="cal-pill">Ritorno: <span>G12 – G22</span></span>'
+
+        "</div>"
+
+        "</div>",
+
+        unsafe_allow_html=True,
+
+    )
+
+
+
+    f1, f2, f3 = st.columns([1.0, 1.35, 1.45])
+
+    with f1:
+
+        girone_sel = st.selectbox(
+
+            "Girone",
+
+            ["Girone A", "Girone B", "Girone C", "Tutti i Gironi"],
+
+            index=0,
+
+            key="cal_girone_filter",
 
         )
 
 
 
-    chunks.append("</div>")
+    df_view = games_df.copy()
 
-    st.markdown("".join(chunks), unsafe_allow_html=True)
+    if girone_sel != "Tutti i Gironi":
+
+        df_view = df_view[df_view["Girone"] == girone_sel]
+
+        team_options = sorted([t["squadra"] for t in GIRONI_TEAMS.get(girone_sel, [])])
+
+    else:
+
+        team_options = sorted(
+
+            [t["squadra"] for items in GIRONI_TEAMS.values() for t in items]
+
+        )
+
+
+
+    giornate_avail = sorted(df_view["Giornata"].unique().tolist())
+
+
+
+    with f2:
+
+        selected_giornate = st.multiselect(
+
+            "Giornate (selezione multipla)",
+
+            options=giornate_avail,
+
+            default=[],
+
+            format_func=lambda g_num: f"Giornata {g_num} ({'Andata' if g_num <= 11 else 'Ritorno'})",
+
+            placeholder="Tutte le giornate (1–22)...",
+
+            key="cal_giornate_multiselect",
+
+        )
+
+
+
+    with f3:
+
+        selected_teams = st.multiselect(
+
+            "Squadre (selezione multipla)",
+
+            options=team_options,
+
+            default=[],
+
+            placeholder="Tutte le squadre del girone...",
+
+            key="cal_teams_multiselect",
+
+        )
+
+
+
+    if selected_giornate:
+
+        df_view = df_view[df_view["Giornata"].isin(selected_giornate)]
+
+    if selected_teams:
+
+        team_set = set(selected_teams)
+
+        df_view = df_view[
+
+            df_view["Casa"].isin(team_set) | df_view["Trasferta"].isin(team_set)
+
+        ]
+
+
+
+    df_view = df_view.sort_values(by=["Giornata", "Girone", "ID_Partita"])
+
+
+
+    if df_view.empty:
+
+        st.info("Nessuna partita trovata con i filtri selezionati.")
+
+        return
+
+
+
+    tot_shown = len(df_view)
+
+    played_shown = int((df_view["Stato"].astype(str).str.strip().str.lower() == "giocata").sum())
+
+    st.caption(
+
+        f"Visualizzate **{tot_shown}** partite ({played_shown} giocate, {tot_shown - played_shown} da giocare). "
+
+        "Clicca su una partita per aprire il tabellino completo."
+
+    )
+
+
+
+    if selected_giornate or selected_teams:
+
+        _render_calendar_table_block(df_view, logo_html_map)
+
+        return
+
+
+
+    andata_df = df_view[df_view["Giornata"] <= 11]
+
+    ritorno_df = df_view[df_view["Giornata"] >= 12]
+
+
+
+    if not andata_df.empty:
+
+        st.markdown('<div class="cal-phase-hdr">🏀 Girone di Andata (Giornate 1 – 11)</div>', unsafe_allow_html=True)
+
+        _render_calendar_table_block(andata_df, logo_html_map)
+
+
+
+    if not ritorno_df.empty:
+
+        st.markdown('<div class="cal-phase-hdr">🔄 Girone di Ritorno (Giornate 12 – 22)</div>', unsafe_allow_html=True)
+
+        _render_calendar_table_block(ritorno_df, logo_html_map)
 
 
 
@@ -8808,21 +9232,9 @@ def render_scorers_board(
 
 # ==========================================
 
-# DETTAGLIO PARTITA E SCHEDA SQUADRA
+# LOGICA DETTAGLIO PARTITA & TABELLINO LBA
 
 # ==========================================
-
-
-
-
-
-def _format_score_with_plus_minus(score_val: int, diff_val: int) -> str:
-
-    if diff_val > 0:
-
-        return f"{score_val} (+{diff_val})"
-
-    return f"{score_val} ({diff_val})"
 
 
 
@@ -8832,13 +9244,17 @@ def _normalize_player_row(raw: dict) -> dict:
 
     gioc = str(raw.get("Giocatore", "")).strip()
 
-    num = _extract_jersey_number(gioc, raw.get("NUM"))
+    explicit_num = raw.get("NUM", raw.get("#", raw.get("Numero", "")))
+
+    resolved_num = _extract_jersey_number(gioc, explicit_num)
+
+    cleaned_name = re.sub(r"^\s*#?(?:00|\d{1,2})\s+", "", gioc).strip() or gioc
 
     return {
 
-        "Giocatore": gioc,
+        "Giocatore": cleaned_name,
 
-        "NUM": num,
+        "NUM": resolved_num,
 
         "PUN": int(raw.get("PUN", 0) or 0),
 
@@ -8898,39 +9314,33 @@ def _get_match_detail(match_id: str) -> dict:
 
         st.session_state["match_details_store"] = store
 
-
-
     raw = store.get(str(match_id), {})
 
-    qh = list(raw.get("quarters_home", [0, 0, 0, 0]))
+    qh = raw.get("quarters_home", [0, 0, 0, 0])
 
-    qa = list(raw.get("quarters_away", [0, 0, 0, 0]))
+    qa = raw.get("quarters_away", [0, 0, 0, 0])
 
-    while len(qh) < 4:
+    qh = [int(qh[i]) if i < len(qh) else 0 for i in range(4)]
 
-        qh.append(0)
-
-    while len(qa) < 4:
-
-        qa.append(0)
+    qa = [int(qa[i]) if i < len(qa) else 0 for i in range(4)]
 
     return {
 
-        "coach_home": str(raw.get("coach_home", "")),
+        "coach_home": str(raw.get("coach_home", "") or ""),
 
-        "coach_away": str(raw.get("coach_away", "")),
+        "coach_away": str(raw.get("coach_away", "") or ""),
 
-        "quarters_home": [int(x) for x in qh[:4]],
+        "quarters_home": qh,
 
-        "quarters_away": [int(x) for x in qa[:4]],
+        "quarters_away": qa,
 
-        "ot_home": int(raw.get("ot_home", 0)),
+        "ot_home": int(raw.get("ot_home", 0) or 0),
 
-        "ot_away": int(raw.get("ot_away", 0)),
+        "ot_away": int(raw.get("ot_away", 0) or 0),
 
-        "home_players": [_normalize_player_row(p) for p in raw.get("home_players", [])],
+        "home_players": [_normalize_player_row(p) for p in raw.get("home_players", []) if isinstance(p, dict)],
 
-        "away_players": [_normalize_player_row(p) for p in raw.get("away_players", [])],
+        "away_players": [_normalize_player_row(p) for p in raw.get("away_players", []) if isinstance(p, dict)],
 
     }
 
@@ -8938,21 +9348,19 @@ def _get_match_detail(match_id: str) -> dict:
 
 
 
-def _pct_str(made: int, att: int) -> str:
-
-    if att <= 0:
-
-        return "-"
-
-    return f"{round((made / att) * 100)}%"
-
-
-
-
-
-def _has_extended_boxscore_stats(players: list[dict]) -> bool:
+def _has_advanced_boxscore(players: list[dict]) -> bool:
 
     for p in players:
+
+        if any(
+
+            int(p.get(k, 0) or 0) > 0
+
+            for k in ("2PT_T", "3PT_T", "TL_T", "RIM_O", "RIM_D", "ASS", "F_C", "F_S", "PAL_P", "PAL_R", "ST_D", "ST_S")
+
+        ):
+
+            return True
 
         if str(p.get("MIN", "0")).strip() not in ("", "0", "0:00", "00:00"):
 
@@ -8962,27 +9370,25 @@ def _has_extended_boxscore_stats(players: list[dict]) -> bool:
 
             return True
 
-        for col in (
-
-            "F_C", "F_S", "2PT_R", "2PT_T", "SC", "3PT_R", "3PT_T",
-
-            "TL_R", "TL_T", "RIM_O", "RIM_D", "ST_D", "ST_S",
-
-            "PAL_P", "PAL_R", "ASS", "EFF", "PM",
-
-        ):
-
-            if int(p.get(col, 0)) != 0:
-
-                return True
-
     return False
 
 
 
 
 
-def _render_lba_boxscore(
+def _pct_str(made: int, att: int) -> str:
+
+    if att <= 0:
+
+        return "0%"
+
+    return f"{round((made / att) * 100)}%"
+
+
+
+
+
+def _render_lba_team_table(
 
     team_name: str,
 
@@ -8990,21 +9396,27 @@ def _render_lba_boxscore(
 
     players: list[dict],
 
-    total_pts: int,
-
     logo_html_map: dict[str, str],
 
 ) -> None:
 
-    logo_tag = logo_html_map.get(f"lba::{team_name}", "")
+    logo_html = logo_html_map.get(f"lba::{team_name}", "")
 
-    coach_line = (
+    coach_html = f'<div class="lba-team-coach">Coach: {html_lib.escape(coach_name)}</div>' if coach_name.strip() else ""
 
-        f'<div class="lba-team-coach">Coach: <strong>{coach_name}</strong></div>'
+    banner_html = (
 
-        if coach_name.strip()
+        f'<div class="lba-team-banner">'
 
-        else '<div class="lba-team-coach">Tabellino Ufficiale</div>'
+        f'<div class="lba-banner-left">{logo_html}'
+
+        f'<div><div class="lba-team-title">{html_lib.escape(team_name)}</div>{coach_html}</div>'
+
+        f"</div>"
+
+        f'<div class="lba-tag-pill">Tabellino Ufficiale</div>'
+
+        f"</div>"
 
     )
 
@@ -9014,15 +9426,13 @@ def _render_lba_boxscore(
 
         st.markdown(
 
-            f'<div class="lba-box-card">'
+            f'<div class="lba-box-card">{banner_html}'
 
-            f'<div class="lba-team-banner"><div class="lba-banner-left">{logo_tag}'
+            '<div style="padding:18px;color:#475569;font-size:13px;font-weight:700;">'
 
-            f'<div><div class="lba-team-title">{team_name}</div>{coach_line}</div></div></div>'
+            "Tabellino giocatori non ancora disponibile per questa gara."
 
-            f'<div style="padding:14px 16px;color:#475569;font-size:12.5px;font-weight:600;">'
-
-            f'Tabellino individuale non ancora inserito per questa gara.</div></div>',
+            "</div></div>",
 
             unsafe_allow_html=True,
 
@@ -9032,405 +9442,465 @@ def _render_lba_boxscore(
 
 
 
-    is_full = _has_extended_boxscore_stats(players)
+    full_mode = _has_advanced_boxscore(players)
 
 
 
-    if not is_full:
+    if not full_mode:
 
         rows_html = []
 
-        tot_pun = 0
+        tot_pts = 0
+
+        tot_3pt = 0
 
         for p in players:
 
-            pun = int(p.get("PUN", 0))
+            pts = int(p["PUN"])
 
-            tot_pun += pun
+            t3 = int(p["3PT_R"])
 
-            gioc = str(p.get("Giocatore", ""))
+            tot_pts += pts
 
-            j_disp = _format_jersey_display(p.get("NUM"), "")
+            tot_3pt += t3
 
-            num_badge = f'<span class="num-badge">{j_disp}</span>' if j_disp else ""
+            num_badge = f'<span class="num-badge">{_format_jersey_display(p["NUM"])}</span>' if str(p["NUM"]).strip() else ""
 
             rows_html.append(
 
-                f"<tr>"
+                "<tr>"
 
-                f'<td class="player-name">{num_badge}{gioc}</td>'
+                f'<td class="player-name">{num_badge}{html_lib.escape(p["Giocatore"])}</td>'
 
-                f'<td class="pts-val">{pun}</td>'
+                f'<td class="pts-val">{pts}</td>'
 
-                f"</tr>"
+                f"<td>{t3 if t3 > 0 else '—'}</td>"
+
+                "</tr>"
 
             )
 
-        final_pts = tot_pun if tot_pun > 0 else total_pts
-
         rows_html.append(
 
-            f'<tr class="total-row">'
+            '<tr class="total-row">'
 
-            f'<td class="player-name">TOTALE SQUADRA</td>'
+            '<td class="player-name">TOTALE SQUADRA</td>'
 
-            f'<td class="pts-val">{final_pts}</td>'
+            f'<td class="pts-val">{tot_pts}</td>'
 
-            f"</tr>"
+            f"<td>{tot_3pt}</td>"
+
+            "</tr>"
+
+        )
+
+        table_html = (
+
+            f'<div class="lba-box-card">{banner_html}'
+
+            '<div class="lba-table-wrap"><table class="lba-box compact-stats">'
+
+            "<thead><tr>"
+
+            '<th class="sub-hdr left-col">GIOCATORE</th>'
+
+            '<th class="sub-hdr pts-col">PUN</th>'
+
+            '<th class="sub-hdr">3PT SEGNATI</th>'
+
+            "</tr></thead>"
+
+            f"<tbody>{''.join(rows_html)}</tbody>"
+
+            "</table></div></div>"
 
         )
 
-        st.markdown(
-
-            f'<div class="lba-box-card">'
-
-            f'<div class="lba-team-banner">'
-
-            f'<div class="lba-banner-left">{logo_tag}'
-
-            f'<div><div class="lba-team-title">{team_name}</div>{coach_line}</div></div>'
-
-            f'<div class="lba-tag-pill">Tabellino Punti</div>'
-
-            f'</div>'
-
-            f'<div class="lba-table-wrap">'
-
-            f'<table class="lba-box compact-stats">'
-
-            f"<thead><tr>"
-
-            f'<th class="sub-hdr left-col">GIOCATORE</th>'
-
-            f'<th class="sub-hdr pts-col" style="width:120px;">PUNTI</th>'
-
-            f"</tr></thead>"
-
-            f'<tbody>{"".join(rows_html)}</tbody>'
-
-            f"</table></div></div>",
-
-            unsafe_allow_html=True,
-
-        )
+        st.markdown(table_html, unsafe_allow_html=True)
 
         return
 
 
 
+    tot = {
+
+        "PUN": 0, "F_C": 0, "F_S": 0,
+
+        "2PT_R": 0, "2PT_T": 0, "SC": 0,
+
+        "3PT_R": 0, "3PT_T": 0,
+
+        "TL_R": 0, "TL_T": 0,
+
+        "RIM_O": 0, "RIM_D": 0,
+
+        "ST_D": 0, "ST_S": 0,
+
+        "PAL_P": 0, "PAL_R": 0,
+
+        "ASS": 0, "EFF": 0,
+
+    }
+
     rows_html = []
-
-    tot_pun = tot_fc = tot_fs = 0
-
-    tot_2r = tot_2t = tot_sc = 0
-
-    tot_3r = tot_3t = 0
-
-    tot_tlr = tot_tlt = 0
-
-    tot_ro = tot_rd = 0
-
-    tot_std = tot_sts = 0
-
-    tot_pp = tot_pr = tot_ass = tot_eff = 0
-
-
 
     for p in players:
 
-        pun = int(p.get("PUN", 0))
+        for k in tot:
 
-        fc = int(p.get("F_C", 0))
-
-        fs = int(p.get("F_S", 0))
-
-        r2 = int(p.get("2PT_R", 0))
-
-        t2 = int(p.get("2PT_T", 0))
-
-        sc = int(p.get("SC", 0))
-
-        r3 = int(p.get("3PT_R", 0))
-
-        t3 = int(p.get("3PT_T", 0))
-
-        tlr = int(p.get("TL_R", 0))
-
-        tlt = int(p.get("TL_T", 0))
-
-        ro = int(p.get("RIM_O", 0))
-
-        rd = int(p.get("RIM_D", 0))
-
-        std = int(p.get("ST_D", 0))
-
-        sts = int(p.get("ST_S", 0))
-
-        pp = int(p.get("PAL_P", 0))
-
-        pr = int(p.get("PAL_R", 0))
-
-        ass = int(p.get("ASS", 0))
-
-        eff = int(p.get("EFF", 0))
-
-        pm = int(p.get("PM", 0))
+            tot[k] += int(p.get(k, 0) or 0)
 
 
 
-        tot_pun += pun
+        t2_r, t2_t = int(p["2PT_R"]), int(p["2PT_T"])
 
-        tot_fc += fc
+        t3_r, t3_t = int(p["3PT_R"]), int(p["3PT_T"])
 
-        tot_fs += fs
+        tl_r, tl_t = int(p["TL_R"]), int(p["TL_T"])
 
-        tot_2r += r2
+        tot_r = t2_r + t3_r
 
-        tot_2t += t2
+        tot_t = t2_t + t3_t
 
-        tot_sc += sc
+        rim_o, rim_d = int(p["RIM_O"]), int(p["RIM_D"])
 
-        tot_3r += r3
+        rim_tot = rim_o + rim_d
 
-        tot_3t += t3
+        pm_val = int(p["PM"])
 
-        tot_tlr += tlr
+        pm_cls = "pm-pos" if pm_val > 0 else ("pm-neg" if pm_val < 0 else "")
 
-        tot_tlt += tlt
+        pm_txt = _format_plus_minus(pm_val)
 
-        tot_ro += ro
+        sf_txt = "✓" if p["SF"] else ""
 
-        tot_rd += rd
-
-        tot_std += std
-
-        tot_sts += sts
-
-        tot_pp += pp
-
-        tot_pr += pr
-
-        tot_ass += ass
-
-        tot_eff += eff
-
-
-
-        sf_mark = "✓" if p.get("SF") else "-"
-
-        sf_cls = "sf-check" if p.get("SF") else ""
-
-        pm_cls = "pm-pos" if pm > 0 else ("pm-neg" if pm < 0 else "")
-
-        pm_str = f"+{pm}" if pm > 0 else str(pm)
-
-        j_disp = _format_jersey_display(p.get("NUM"), "")
-
-        num_badge = f'<span class="num-badge">{j_disp}</span>' if j_disp else ""
+        num_badge = f'<span class="num-badge">{_format_jersey_display(p["NUM"])}</span>' if str(p["NUM"]).strip() else ""
 
 
 
         rows_html.append(
 
-            f"<tr>"
+            "<tr>"
 
-            f'<td class="player-name">{num_badge}{p.get("Giocatore", "")}</td>'
+            f'<td class="player-name">{num_badge}{html_lib.escape(p["Giocatore"])}</td>'
 
-            f'<td class="pts-val">{pun}</td>'
+            f'<td class="pts-val">{int(p["PUN"])}</td>'
 
-            f'<td>{p.get("MIN", "0")}</td>'
+            f"<td>{html_lib.escape(str(p['MIN']))}</td>"
 
-            f'<td class="{sf_cls}">{sf_mark}</td>'
+            f'<td class="sf-check">{sf_txt}</td>'
 
-            f"<td>{fc}</td><td>{fs}</td>"
+            f"<td>{int(p['F_C'])}</td>"
 
-            f"<td>{r2}</td><td>{t2}</td><td class=\"pct-val\">{_pct_str(r2, t2)}</td><td>{sc}</td>"
+            f"<td>{int(p['F_S'])}</td>"
 
-            f"<td>{r3}</td><td>{t3}</td><td class=\"pct-val\">{_pct_str(r3, t3)}</td>"
+            f"<td>{t2_r}/{t2_t}</td>"
 
-            f"<td>{tlr}</td><td>{tlt}</td><td class=\"pct-val\">{_pct_str(tlr, tlt)}</td>"
+            f'<td class="pct-val">{_pct_str(t2_r, t2_t)}</td>'
 
-            f"<td>{ro}</td><td>{rd}</td><td>{ro + rd}</td>"
+            f"<td>{int(p['SC'])}</td>"
 
-            f"<td>{std}</td><td>{sts}</td>"
+            f"<td>{t3_r}/{t3_t}</td>"
 
-            f"<td>{pp}</td><td>{pr}</td><td>{ass}</td><td>{eff}</td>"
+            f'<td class="pct-val">{_pct_str(t3_r, t3_t)}</td>'
 
-            f'<td class="{pm_cls}">{pm_str}</td>'
+            f"<td>{tot_r}/{tot_t}</td>"
 
-            f"</tr>"
+            f'<td class="pct-val">{_pct_str(tot_r, tot_t)}</td>'
+
+            f"<td>{tl_r}/{tl_t}</td>"
+
+            f'<td class="pct-val">{_pct_str(tl_r, tl_t)}</td>'
+
+            f"<td>{rim_o}</td>"
+
+            f"<td>{rim_d}</td>"
+
+            f"<td><b>{rim_tot}</b></td>"
+
+            f"<td>{int(p['ST_D'])}</td>"
+
+            f"<td>{int(p['ST_S'])}</td>"
+
+            f"<td>{int(p['PAL_P'])}</td>"
+
+            f"<td>{int(p['PAL_R'])}</td>"
+
+            f"<td>{int(p['ASS'])}</td>"
+
+            f"<td><b>{int(p['EFF'])}</b></td>"
+
+            f'<td class="{pm_cls}">{pm_txt}</td>'
+
+            "</tr>"
 
         )
 
 
 
-    final_pts = tot_pun if tot_pun > 0 else total_pts
+    tot_fg_r = tot["2PT_R"] + tot["3PT_R"]
+
+    tot_fg_t = tot["2PT_T"] + tot["3PT_T"]
+
+    tot_rim = tot["RIM_O"] + tot["RIM_D"]
 
     rows_html.append(
 
-        f'<tr class="total-row">'
+        '<tr class="total-row">'
 
-        f'<td class="player-name">TOTALE</td>'
+        '<td class="player-name">TOTALE</td>'
 
-        f'<td class="pts-val">{final_pts}</td>'
+        f'<td class="pts-val">{tot["PUN"]}</td>'
 
-        f"<td>200</td><td>-</td>"
+        "<td>200</td>"
 
-        f"<td>{tot_fc}</td><td>{tot_fs}</td>"
+        "<td>—</td>"
 
-        f"<td>{tot_2r}</td><td>{tot_2t}</td><td class=\"pct-val\">{_pct_str(tot_2r, tot_2t)}</td><td>{tot_sc}</td>"
+        f"<td>{tot['F_C']}</td>"
 
-        f"<td>{tot_3r}</td><td>{tot_3t}</td><td class=\"pct-val\">{_pct_str(tot_3r, tot_3t)}</td>"
+        f"<td>{tot['F_S']}</td>"
 
-        f"<td>{tot_tlr}</td><td>{tot_tlt}</td><td class=\"pct-val\">{_pct_str(tot_tlr, tot_tlt)}</td>"
+        f"<td>{tot['2PT_R']}/{tot['2PT_T']}</td>"
 
-        f"<td>{tot_ro}</td><td>{tot_rd}</td><td>{tot_ro + tot_rd}</td>"
+        f'<td class="pct-val">{_pct_str(tot["2PT_R"], tot["2PT_T"])}</td>'
 
-        f"<td>{tot_std}</td><td>{tot_sts}</td>"
+        f"<td>{tot['SC']}</td>"
 
-        f"<td>{tot_pp}</td><td>{tot_pr}</td><td>{tot_ass}</td><td>{tot_eff}</td>"
+        f"<td>{tot['3PT_R']}/{tot['3PT_T']}</td>"
 
-        f"<td>-</td>"
+        f'<td class="pct-val">{_pct_str(tot["3PT_R"], tot["3PT_T"])}</td>'
 
-        f"</tr>"
+        f"<td>{tot_fg_r}/{tot_fg_t}</td>"
 
-    )
+        f'<td class="pct-val">{_pct_str(tot_fg_r, tot_fg_t)}</td>'
 
+        f"<td>{tot['TL_R']}/{tot['TL_T']}</td>"
 
+        f'<td class="pct-val">{_pct_str(tot["TL_R"], tot["TL_T"])}</td>'
 
-    st.markdown(
+        f"<td>{tot['RIM_O']}</td>"
 
-        f'<div class="lba-box-card">'
+        f"<td>{tot['RIM_D']}</td>"
 
-        f'<div class="lba-team-banner">'
+        f"<td>{tot_rim}</td>"
 
-        f'<div class="lba-banner-left">{logo_tag}'
+        f"<td>{tot['ST_D']}</td>"
 
-        f'<div><div class="lba-team-title">{team_name}</div>{coach_line}</div></div>'
+        f"<td>{tot['ST_S']}</td>"
 
-        f'<div class="lba-tag-pill">Statistiche Complete</div>'
+        f"<td>{tot['PAL_P']}</td>"
 
-        f'</div>'
+        f"<td>{tot['PAL_R']}</td>"
 
-        f'<div class="lba-table-wrap">'
+        f"<td>{tot['ASS']}</td>"
 
-        f'<table class="lba-box full-stats">'
+        f"<td>{tot['EFF']}</td>"
 
-        f"<thead>"
+        "<td>—</td>"
 
-        f"<tr>"
-
-        f'<th class="grp-empty" colspan="4"></th>'
-
-        f'<th class="grp-hdr" colspan="2">FALLI</th>'
-
-        f'<th class="grp-hdr" colspan="4">TIRI 2P</th>'
-
-        f'<th class="grp-hdr" colspan="3">TIRI 3P</th>'
-
-        f'<th class="grp-hdr" colspan="3">TIRI LIBERI</th>'
-
-        f'<th class="grp-hdr" colspan="3">RIMBALZI</th>'
-
-        f'<th class="grp-hdr" colspan="2">STOPPATE</th>'
-
-        f'<th class="grp-empty" colspan="5"></th>'
-
-        f"</tr>"
-
-        f"<tr>"
-
-        f'<th class="sub-hdr left-col">GIOCATORE</th>'
-
-        f'<th class="sub-hdr pts-col">PUN</th>'
-
-        f'<th class="sub-hdr">MIN</th>'
-
-        f'<th class="sub-hdr">SF</th>'
-
-        f'<th class="sub-hdr">C</th><th class="sub-hdr">S</th>'
-
-        f'<th class="sub-hdr">R</th><th class="sub-hdr">T</th><th class="sub-hdr">%</th><th class="sub-hdr">SC</th>'
-
-        f'<th class="sub-hdr">R</th><th class="sub-hdr">T</th><th class="sub-hdr">%</th>'
-
-        f'<th class="sub-hdr">R</th><th class="sub-hdr">T</th><th class="sub-hdr">%</th>'
-
-        f'<th class="sub-hdr">O</th><th class="sub-hdr">D</th><th class="sub-hdr">T</th>'
-
-        f'<th class="sub-hdr">D</th><th class="sub-hdr">S</th>'
-
-        f'<th class="sub-hdr">PP</th><th class="sub-hdr">PR</th><th class="sub-hdr">ASS</th><th class="sub-hdr">EFF</th><th class="sub-hdr">+/-</th>'
-
-        f"</tr>"
-
-        f"</thead>"
-
-        f'<tbody>{"".join(rows_html)}</tbody>'
-
-        f"</table></div></div>",
-
-        unsafe_allow_html=True,
+        "</tr>"
 
     )
 
 
 
+    table_html = (
+
+        f'<div class="lba-box-card">{banner_html}'
+
+        '<div class="lba-table-wrap"><table class="lba-box full-stats">'
+
+        "<thead>"
+
+        "<tr>"
+
+        '<th class="grp-empty" colspan="4"></th>'
+
+        '<th class="grp-hdr" colspan="2">FALLI</th>'
+
+        '<th class="grp-hdr" colspan="3">2 PUNTI</th>'
+
+        '<th class="grp-hdr" colspan="2">3 PUNTI</th>'
+
+        '<th class="grp-hdr" colspan="2">TOTALE</th>'
+
+        '<th class="grp-hdr" colspan="2">TIRI LIBERI</th>'
+
+        '<th class="grp-hdr" colspan="3">RIMBALZI</th>'
+
+        '<th class="grp-hdr" colspan="2">STOPPATE</th>'
+
+        '<th class="grp-hdr" colspan="2">PALLE</th>'
+
+        '<th class="grp-empty" colspan="3"></th>'
+
+        "</tr>"
+
+        "<tr>"
+
+        '<th class="sub-hdr left-col">GIOCATORE</th>'
+
+        '<th class="sub-hdr pts-col">PUN</th>'
+
+        '<th class="sub-hdr">MIN</th>'
+
+        '<th class="sub-hdr">SF</th>'
+
+        '<th class="sub-hdr">C</th>'
+
+        '<th class="sub-hdr">S</th>'
+
+        '<th class="sub-hdr">R/T</th>'
+
+        '<th class="sub-hdr">%</th>'
+
+        '<th class="sub-hdr">SC</th>'
+
+        '<th class="sub-hdr">R/T</th>'
+
+        '<th class="sub-hdr">%</th>'
+
+        '<th class="sub-hdr">R/T</th>'
+
+        '<th class="sub-hdr">%</th>'
+
+        '<th class="sub-hdr">R/T</th>'
+
+        '<th class="sub-hdr">%</th>'
+
+        '<th class="sub-hdr">O</th>'
+
+        '<th class="sub-hdr">D</th>'
+
+        '<th class="sub-hdr">TOT</th>'
+
+        '<th class="sub-hdr">D</th>'
+
+        '<th class="sub-hdr">S</th>'
+
+        '<th class="sub-hdr">P</th>'
+
+        '<th class="sub-hdr">R</th>'
+
+        '<th class="sub-hdr">ASS</th>'
+
+        '<th class="sub-hdr">EFF</th>'
+
+        '<th class="sub-hdr">+/-</th>'
+
+        "</tr>"
+
+        "</thead>"
+
+        f"<tbody>{''.join(rows_html)}</tbody>"
+
+        "</table></div></div>"
+
+    )
+
+    st.markdown(table_html, unsafe_allow_html=True)
 
 
-def _format_jersey_label(raw_name: str) -> str:
 
-    clean = re.sub(r"^\s*#?(00|\d{1,2})\s+", "", str(raw_name).strip())
 
-    clean = re.sub(r"\s*\(N\.?E\.?\)\s*$", "", clean, flags=re.IGNORECASE)
 
-    parts = [p for p in clean.split() if p]
+def _select_starting_five(players: list[dict]) -> list[dict]:
+
+    active = [p for p in players if "(N.E.)" not in p["Giocatore"].upper()]
+
+    if not active:
+
+        active = list(players)
+
+    sf_marked = [p for p in active if p.get("SF")]
+
+    if len(sf_marked) >= 5:
+
+        return sf_marked[:5]
+
+    chosen = list(sf_marked)
+
+    chosen_names = {p["Giocatore"] for p in chosen}
+
+    remaining = sorted(
+
+        [p for p in active if p["Giocatore"] not in chosen_names],
+
+        key=lambda x: (-int(x.get("PUN", 0)), x["Giocatore"]),
+
+    )
+
+    for p in remaining:
+
+        if len(chosen) >= 5:
+
+            break
+
+        chosen.append(p)
+
+    return chosen
+
+
+
+
+
+def _short_surname(full_name: str) -> str:
+
+    clean = re.sub(r"\(N\.E\.\)", "", full_name, flags=re.IGNORECASE).strip()
+
+    parts = [tok for tok in clean.split() if tok]
 
     if not parts:
 
-        return "PLAYER"
+        return ""
 
     if len(parts) >= 2 and len(parts[-1]) <= 2 and parts[-1].endswith("."):
 
-        return " ".join(parts[:-1])[:12].upper()
+        return " ".join(parts[:-1])
 
-    if len(parts) >= 2:
-
-        return parts[0][:12].upper()
-
-    return parts[0][:12].upper()
+    return parts[0]
 
 
 
 
 
-def _jersey_svg(palette: dict[str, str], number_text: str) -> str:
+def _render_jersey_badge(player: dict, fallback_num: int, team_name: str) -> str:
 
-    body = palette["rich_main"]
+    pal = _get_team_palette(team_name)
 
-    trim = palette["visible_accent"]
+    num_txt = _normalize_jersey_str(player.get("NUM", ""))
 
-    num_fill = "#ffffff" if body.lower() not in ("#f8fafc", "#ffffff", "#facc15") else "#0f172a"
+    if num_txt == "":
 
-    safe_num = html_lib.escape(str(number_text or "🏀")[:3])
+        num_txt = str(fallback_num)
+
+    surname = html_lib.escape(_short_surname(player.get("Giocatore", "")))
 
     return (
 
-        f'<svg viewBox="0 0 64 68" width="44" height="46" xmlns="http://www.w3.org/2000/svg">'
+        '<div class="jersey-card">'
 
-        f'<path d="M18 4 L25 4 C26 11 38 11 39 4 L46 4 L54 16 L49 23 L46 21 L46 62 C46 64 44 65 42 65 L22 65 C20 65 18 64 18 62 L18 21 L15 23 L10 16 Z" '
+        '<div class="jersey-svg-wrap">'
 
-        f'fill="{body}" stroke="{trim}" stroke-width="2.6" stroke-linejoin="round" />'
+        '<svg viewBox="0 0 64 68" width="44" height="46" xmlns="http://www.w3.org/2000/svg">'
 
-        f'<path d="M24.5 4.5 C26 11.5 38 11.5 39.5 4.5" fill="none" stroke="{trim}" stroke-width="2.2" />'
+        '<path d="M18 4 L25 4 C26 11 38 11 39 4 L46 4 L55 17 L48 24 L46 21 L46 62 C46 64 44 65 42 65 L22 65 C20 65 18 64 18 62 L18 21 L16 24 L9 17 Z" '
 
-        f'<line x1="19.5" y1="22" x2="19.5" y2="63" stroke="{trim}" stroke-width="1.6" stroke-opacity="0.7" />'
+        f'fill="{pal["primary"]}" stroke="{pal["secondary"]}" stroke-width="3.2" stroke-linejoin="round" />'
 
-        f'<line x1="44.5" y1="22" x2="44.5" y2="63" stroke="{trim}" stroke-width="1.6" stroke-opacity="0.7" />'
+        f'<path d="M25 4 C26 11 38 11 39 4" fill="none" stroke="{pal["secondary"]}" stroke-width="2.4" />'
 
-        f'<text x="32" y="44" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="18" fill="{num_fill}">{safe_num}</text>'
+        f'<line x1="20" y1="58" x2="44" y2="58" stroke="{pal["secondary"]}" stroke-width="2.5" />'
 
-        f'</svg>'
+        f'<text x="32" y="42" text-anchor="middle" fill="{pal["text"]}" font-size="18" font-weight="900" font-family="sans-serif">{html_lib.escape(num_txt)}</text>'
+
+        "</svg>"
+
+        "</div>"
+
+        f'<div class="jersey-name">{surname}</div>'
+
+        "</div>"
 
     )
 
@@ -9438,11 +9908,95 @@ def _jersey_svg(palette: dict[str, str], number_text: str) -> str:
 
 
 
-def _render_formation_card(
+def _render_roster_side_column(
 
-    home_team: str,
+    team_name: str,
 
-    away_team: str,
+    players: list[dict],
+
+    starters: list[dict],
+
+    logo_html_map: dict[str, str],
+
+) -> str:
+
+    pal = _get_team_palette(team_name)
+
+    logo_src = logo_html_map.get(f"raw_src::{team_name}", "")
+
+    logo_img = f'<img src="{logo_src}" alt="" />' if logo_src else "🏀"
+
+    starter_names = {p["Giocatore"] for p in starters}
+
+    bench = [p for p in players if p["Giocatore"] not in starter_names]
+
+
+
+    def _line(p: dict, is_starter: bool) -> str:
+
+        n_txt = _format_jersey_display(p.get("NUM", ""), "•")
+
+        cls = "roster-player-line starter" if is_starter else "roster-player-line"
+
+        border_style = f' style="border-left: 3.5px solid {pal["visible_main"]};"' if is_starter else ""
+
+        return (
+
+            f'<div class="{cls}"{border_style}>'
+
+            f'<span class="roster-num-pill">{html_lib.escape(n_txt)}</span>'
+
+            f'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{html_lib.escape(p["Giocatore"])}</span>'
+
+            f"</div>"
+
+        )
+
+
+
+    st_html = "".join(_line(p, True) for p in starters) if starters else '<div style="color:#94a3b8;font-size:11.5px;">Quintetto non definito</div>'
+
+    bn_html = "".join(_line(p, False) for p in bench) if bench else '<div style="color:#94a3b8;font-size:11.5px;">Nessuna riserva registrata</div>'
+
+
+
+    return (
+
+        f'<div class="roster-side-card" style="border-top: 3px solid {pal["visible_main"]};">'
+
+        f'<div class="roster-side-head">{logo_img}'
+
+        f'<div style="min-width:0;">'
+
+        f'<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{html_lib.escape(team_name)}</div>'
+
+        f'<div style="font-size:10px;font-weight:700;color:#93c5fd;margin-top:2px;">Divisa: {html_lib.escape(pal["label"])}</div>'
+
+        f'</div></div>'
+
+        f'<div class="roster-group-lbl" style="color:{pal["visible_main"]};">Quintetto Base</div>'
+
+        f"{st_html}"
+
+        '<hr class="roster-divider" />'
+
+        '<div class="roster-group-lbl" style="color:#94a3b8;">Panchina</div>'
+
+        f"{bn_html}"
+
+        "</div>"
+
+    )
+
+
+
+
+
+def _render_formation_court(
+
+    casa: str,
+
+    trasferta: str,
 
     home_players: list[dict],
 
@@ -9452,315 +10006,181 @@ def _render_formation_card(
 
 ) -> None:
 
-    def _split_roster(players: list[dict]) -> tuple[list[dict], list[dict]]:
+    st.markdown('<div class="md-sec-card"><div class="md-sec-title"><span>🏀 Formazione &amp; Quintetti Base</span></div>', unsafe_allow_html=True)
 
-        starters = [p for p in players if p.get("SF")]
+    if not home_players and not away_players:
 
-        bench = [p for p in players if not p.get("SF")]
+        st.info("Inserisci i tabellini giocatori dall'Area Staff per visualizzare i quintetti sul parquet.")
 
-        if not starters and players:
+        st.markdown("</div>", unsafe_allow_html=True)
 
-            starters = players[:5]
-
-            bench = players[5:]
-
-        elif len(starters) > 5:
-
-            bench = starters[5:] + bench
-
-            starters = starters[:5]
-
-        return starters, bench
+        return
 
 
 
-    h_starters, h_bench = _split_roster(home_players)
+    h5 = _select_starting_five(home_players)
 
-    a_starters, a_bench = _split_roster(away_players)
-
-
-
-    def _side_roster_html(team: str, starters: list[dict], bench: list[dict]) -> str:
-
-        src = logo_html_map.get(f"raw_src::{team}", "")
-
-        img_tag = f'<img src="{src}" alt="" />' if src else "<span>🏀</span>"
-
-        pal = _get_team_palette(team)
-
-        if not starters and not bench:
-
-            return (
-
-                f'<div class="roster-side-card">'
-
-                f'<div class="roster-side-head">{img_tag}<span>{html_lib.escape(team)}</span></div>'
-
-                f'<div style="font-size:11.5px;color:#94a3b8;font-weight:600;">Roster non ancora inserito.</div>'
-
-                f'</div>'
-
-            )
+    a5 = _select_starting_five(away_players)
 
 
 
-        lines: list[str] = [
+    def _half_html(five: list[dict], team_name: str, default_nums: list[int]) -> str:
 
-            f'<div class="roster-side-card">',
+        badges = [
 
-            f'<div class="roster-side-head">{img_tag}<span>{html_lib.escape(team)}</span></div>',
+            _render_jersey_badge(five[i], default_nums[i], team_name)
 
-            f'<div style="font-size:10.5px;color:#93c5fd;font-weight:700;margin-bottom:7px;">Colori: {html_lib.escape(pal["label"])}</div>',
-
-            f'<div class="roster-group-lbl">Quintetto Base ({len(starters)})</div>',
+            for i in range(min(5, len(five)))
 
         ]
 
-        for idx_s, p in enumerate(starters, start=1):
+        top_row = "".join(badges[:2])
 
-            j_num = _extract_jersey_number(p.get("Giocatore", ""), p.get("NUM")) or "—"
+        mid_row = badges[2] if len(badges) >= 3 else ""
 
-            clean_nm = re.sub(r"^\s*#?(00|\d{1,2})\s+", "", str(p.get("Giocatore", "")).strip())
-
-            lines.append(
-
-                f'<div class="roster-player-line starter">'
-
-                f'<span class="roster-num-pill">{html_lib.escape(j_num)}</span>'
-
-                f'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{html_lib.escape(clean_nm)}</span>'
-
-                f'</div>'
-
-            )
-
-        if bench:
-
-            lines.append('<hr class="roster-divider" />')
-
-            lines.append(f'<div class="roster-group-lbl" style="color:#94a3b8;">Panchina ({len(bench)})</div>')
-
-            for idx_b, p in enumerate(bench, start=len(starters) + 1):
-
-                j_num = _extract_jersey_number(p.get("Giocatore", ""), p.get("NUM")) or "—"
-
-                clean_nm = re.sub(r"^\s*#?(00|\d{1,2})\s+", "", str(p.get("Giocatore", "")).strip())
-
-                lines.append(
-
-                    f'<div class="roster-player-line">'
-
-                    f'<span class="roster-num-pill">{html_lib.escape(j_num)}</span>'
-
-                    f'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{html_lib.escape(clean_nm)}</span>'
-
-                    f'</div>'
-
-                )
-
-        lines.append("</div>")
-
-        return "".join(lines)
-
-
-
-    def _half_court_players_html(team: str, starters: list[dict], is_left: bool) -> str:
-
-        pal = _get_team_palette(team)
-
-        if not starters:
-
-            return '<div class="half-court-col"><div style="color:#94a3b8;font-size:11px;font-weight:700;margin:auto;">Quintetto N/D</div></div>'
-
-
-
-        cards = []
-
-        for i, p in enumerate(starters[:5], start=1):
-
-            j_num = _extract_jersey_number(p.get("Giocatore", ""), p.get("NUM")) or str(i)
-
-            lbl = html_lib.escape(_format_jersey_label(p.get("Giocatore", "")))
-
-            svg = _jersey_svg(pal, j_num)
-
-            cards.append(
-
-                f'<div class="jersey-card">'
-
-                f'<div class="jersey-svg-wrap">{svg}</div>'
-
-                f'<div class="jersey-name">{lbl}</div>'
-
-                f'</div>'
-
-            )
-
-
-
-        if is_left:
-
-            top_grp = "".join(cards[0:2])
-
-            mid_grp = cards[2] if len(cards) > 2 else ""
-
-            bot_grp = "".join(cards[3:5])
-
-        else:
-
-            top_grp = "".join(cards[3:5]) if len(cards) > 3 else "".join(cards[0:2])
-
-            mid_grp = cards[2] if len(cards) > 2 else ""
-
-            bot_grp = "".join(cards[0:2]) if len(cards) > 3 else ""
-
-
+        bot_row = "".join(badges[3:5])
 
         return (
 
-            f'<div class="half-court-col">'
+            '<div class="half-court-col">'
 
-            f'<div class="half-row-top">{top_grp}</div>'
+            f'<div class="half-row-top">{top_row}</div>'
 
-            f'<div class="half-row-mid">{mid_grp}</div>'
+            f'<div class="half-row-mid">{mid_row}</div>'
 
-            f'<div class="half-row-bot">{bot_grp}</div>'
+            f'<div class="half-row-bot">{bot_row}</div>'
 
-            f'</div>'
+            "</div>"
 
         )
 
 
 
-    court_svg = """
+    left_col_html = _render_roster_side_column(casa, home_players, h5, logo_html_map)
 
-    <svg class="court-svg-bg" viewBox="0 0 560 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-
-      <rect x="8" y="8" width="544" height="284" rx="8" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="2"/>
-
-      <line x1="280" y1="8" x2="280" y2="292" stroke="rgba(255,255,255,0.48)" stroke-width="2"/>
-
-      <circle cx="280" cy="150" r="38" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="2"/>
-
-      <circle cx="280" cy="150" r="4" fill="rgba(251,191,36,0.85)"/>
-
-      <rect x="8" y="96" width="112" height="108" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.42)" stroke-width="1.8"/>
-
-      <circle cx="120" cy="150" r="34" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.6" stroke-dasharray="4 4"/>
-
-      <path d="M 8 34 L 54 34 A 126 126 0 0 1 54 266 L 8 266" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/>
-
-      <line x1="24" y1="132" x2="24" y2="168" stroke="#fbbf24" stroke-width="2.5"/>
-
-      <circle cx="33" cy="150" r="6" fill="none" stroke="#fbbf24" stroke-width="2"/>
-
-      <rect x="440" y="96" width="112" height="108" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.42)" stroke-width="1.8"/>
-
-      <circle cx="440" cy="150" r="34" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.6" stroke-dasharray="4 4"/>
-
-      <path d="M 552 34 L 506 34 A 126 126 0 0 0 506 266 L 552 266" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/>
-
-      <line x1="536" y1="132" x2="536" y2="168" stroke="#fbbf24" stroke-width="2.5"/>
-
-      <circle cx="527" cy="150" r="6" fill="none" stroke="#fbbf24" stroke-width="2"/>
-
-    </svg>
-
-    """
+    right_col_html = _render_roster_side_column(trasferta, away_players, a5, logo_html_map)
 
 
 
-    html_block = (
-
-        '<div class="md-sec-card">'
-
-        '<div class="md-sec-title"><span>🏀 Formazione & Quintetti in Campo</span>'
-
-        '<span style="font-size:11px;color:#94a3b8;font-weight:700;">Colori sociali ufficiali</span></div>'
+    court_html = (
 
         '<div class="formation-3col">'
 
-        f'{_side_roster_html(home_team, h_starters, h_bench)}'
+        f"{left_col_html}"
 
         '<div class="court-compact-wrap">'
 
         '<div class="court-stage">'
 
-        f'{court_svg}'
+        '<svg class="court-svg-bg" viewBox="0 0 840 450" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">'
+
+        '<rect x="12" y="12" width="816" height="426" rx="10" fill="none" stroke="rgba(226,232,240,0.45)" stroke-width="3" />'
+
+        '<line x1="420" y1="12" x2="420" y2="438" stroke="rgba(226,232,240,0.45)" stroke-width="3" />'
+
+        '<circle cx="420" cy="225" r="54" fill="none" stroke="rgba(226,232,240,0.45)" stroke-width="3" />'
+
+        '<circle cx="420" cy="225" r="6" fill="rgba(251,191,36,0.7)" />'
+
+        '<rect x="12" y="152" width="142" height="146" fill="rgba(29,78,216,0.18)" stroke="rgba(226,232,240,0.45)" stroke-width="2.5" />'
+
+        '<circle cx="154" cy="225" r="52" fill="none" stroke="rgba(226,232,240,0.45)" stroke-width="2.5" />'
+
+        '<path d="M 12 48 L 112 48 A 188 188 0 0 1 112 402 L 12 402" fill="none" stroke="rgba(251,191,36,0.52)" stroke-width="2.5" />'
+
+        '<circle cx="52" cy="225" r="10" fill="none" stroke="#f97316" stroke-width="3" />'
+
+        '<line x1="38" y1="204" x2="38" y2="246" stroke="#f8fafc" stroke-width="3.5" />'
+
+        '<rect x="686" y="152" width="142" height="146" fill="rgba(220,38,38,0.18)" stroke="rgba(226,232,240,0.45)" stroke-width="2.5" />'
+
+        '<circle cx="686" cy="225" r="52" fill="none" stroke="rgba(226,232,240,0.45)" stroke-width="2.5" />'
+
+        '<path d="M 828 48 L 728 48 A 188 188 0 0 0 728 402 L 828 402" fill="none" stroke="rgba(251,191,36,0.52)" stroke-width="2.5" />'
+
+        '<circle cx="788" cy="225" r="10" fill="none" stroke="#f97316" stroke-width="3" />'
+
+        '<line x1="802" y1="204" x2="802" y2="246" stroke="#f8fafc" stroke-width="3.5" />'
+
+        "</svg>"
 
         '<div class="court-players-layer">'
 
-        f'{_half_court_players_html(home_team, h_starters, is_left=True)}'
+        f"{_half_html(h5, casa, [4, 7, 10, 12, 15])}"
 
-        f'{_half_court_players_html(away_team, a_starters, is_left=False)}'
+        f"{_half_html(a5, trasferta, [5, 8, 11, 13, 21])}"
 
-        '</div>'
+        "</div>"
 
-        '</div>'
+        "</div>"
 
-        '</div>'
+        "</div>"
 
-        f'{_side_roster_html(away_team, a_starters, a_bench)}'
+        f"{right_col_html}"
 
-        '</div>'
-
-        '</div>'
+        "</div>"
 
     )
 
-    st.markdown(html_block, unsafe_allow_html=True)
+    st.markdown(court_html, unsafe_allow_html=True)
+
+    st.markdown("</div>", unsafe_allow_html=True)
 
 
 
 
 
-def _render_team_history_column(
+def _render_team_history_comparison(
 
-    team_name: str,
+    casa: str,
+
+    trasferta: str,
+
+    girone: str,
 
     games_df: pd.DataFrame,
 
     logo_html_map: dict[str, str],
 
-) -> str:
+) -> None:
 
-    src = logo_html_map.get(f"raw_src::{team_name}", "")
+    played_df = games_df[
 
-    img_tag = f'<img src="{src}" alt="" />' if src else "<span>🏀</span>"
-
-    t_games = games_df[
-
-        ((games_df["Casa"] == team_name) | (games_df["Trasferta"] == team_name))
+        (games_df["Girone"] == girone)
 
         & (games_df["Stato"].astype(str).str.strip().str.lower() == "giocata")
 
-    ].sort_values(by=["Giornata", "ID_Partita"], ascending=False)
+    ].sort_values(by=["Giornata", "ID_Partita"], ascending=[False, False])
 
 
 
-    items = [f'<div class="hist-col"><div class="hist-col-head">{img_tag}<span>{team_name}</span></div>']
+    def _team_col_html(team: str) -> str:
 
-    if t_games.empty:
+        src = logo_html_map.get(f"raw_src::{team}", "")
 
-        items.append('<div style="color:#94a3b8;font-size:12px;">Nessuna partita disputata finora.</div>')
+        img = f'<img src="{src}" alt="{team}" />' if src else "🏀"
 
-    else:
+        sub = played_df[(played_df["Casa"] == team) | (played_df["Trasferta"] == team)].head(5)
 
-        for g in t_games.itertuples(index=False):
+        items = []
 
-            is_home = g.Casa == team_name
+        for g in sub.itertuples(index=False):
 
-            opp = g.Trasferta if is_home else g.Casa
+            is_home = str(g.Casa) == team
 
-            pts_for = int(g.Punti_Casa if is_home else g.Punti_Trasferta)
+            opp = str(g.Trasferta) if is_home else str(g.Casa)
 
-            pts_ag = int(g.Punti_Trasferta if is_home else g.Punti_Casa)
+            pf = int(g.Punti_Casa) if is_home else int(g.Punti_Trasferta)
 
-            won = pts_for > pts_ag
+            ps = int(g.Punti_Trasferta) if is_home else int(g.Punti_Casa)
 
-            badge = '<span class="hist-badge-w">VINTA</span>' if won else '<span class="hist-badge-l">PERSA</span>'
+            won = pf > ps
 
-            where = "Casa" if is_home else "Trasf."
+            b_cls = "hist-badge-w" if won else "hist-badge-l"
+
+            b_txt = f"G{int(g.Giornata)} • {'V' if won else 'P'}"
+
+            where_tag = "(C)" if is_home else "(T)"
 
             gid = quote(str(g.ID_Partita), safe="")
 
@@ -9770,81 +10190,79 @@ def _render_team_history_column(
 
                 f'<div class="hist-item">'
 
-                f'{badge}'
+                f'<span class="{b_cls}">{b_txt}</span>'
 
-                f'<div><div style="font-weight:800;color:#f8fafc;">vs {opp}</div>'
+                f'<span style="color:#e2e8f0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{where_tag} vs {html_lib.escape(opp)}</span>'
 
-                f'<div style="font-size:10.5px;color:#94a3b8;">{g.Giornata}ª Giornata • {where}</div></div>'
+                f'<span class="hist-score">{pf} - {ps}</span>'
 
-                f'<div class="hist-score">{pts_for} - {pts_ag}</div>'
-
-                f'</div></a>'
+                f"</div></a>"
 
             )
 
-    items.append("</div>")
+        if not items:
 
-    return "".join(items)
+            items.append('<div style="color:#94a3b8;font-size:12px;">Nessuna partita giocata finora.</div>')
 
-
-
-
-
-def _compute_team_scouting_profile(
-
-    team_name: str,
-
-    girone: str,
-
-    games_df: pd.DataFrame,
-
-    standings_rows: list[dict],
-
-) -> dict:
-
-    pos = next((i for i, r in enumerate(standings_rows, start=1) if r["squadra"] == team_name), 0)
-
-    row_st = next((r for r in standings_rows if r["squadra"] == team_name), None)
+        return f'<div class="hist-col"><div class="hist-col-head">{img}<span>{html_lib.escape(team)}</span></div>{"".join(items)}</div>'
 
 
+
+    st.markdown(
+
+        '<div class="md-sec-card"><div class="md-sec-title"><span>📈 Ultime 5 Partite delle Due Squadre</span></div>'
+
+        f'<div class="hist-grid">{_team_col_html(casa)}{_team_col_html(trasferta)}</div></div>',
+
+        unsafe_allow_html=True,
+
+    )
+
+
+
+
+
+def _compute_team_scouting_profile(team_name: str, girone: str, games_df: pd.DataFrame) -> dict:
 
     played = games_df[
 
         (games_df["Girone"] == girone)
 
-        & ((games_df["Casa"] == team_name) | (games_df["Trasferta"] == team_name))
-
         & (games_df["Stato"].astype(str).str.strip().str.lower() == "giocata")
+
+        & ((games_df["Casa"] == team_name) | (games_df["Trasferta"] == team_name))
 
     ].sort_values(by=["Giornata", "ID_Partita"])
 
 
 
-    tot_games = len(played)
+    tot_games = 0
 
-    pts_for_list: list[int] = []
+    wins = 0
 
-    pts_ag_list: list[int] = []
+    pf_tot = 0
 
-    q_for = [0, 0, 0, 0]
+    ps_tot = 0
 
-    q_ag = [0, 0, 0, 0]
+    q_pf = [0, 0, 0, 0]
+
+    q_ps = [0, 0, 0, 0]
 
     q_games = 0
 
 
 
-    starter_pts = 0
+    starter_pts_tot = 0
 
-    bench_pts = 0
+    bench_pts_tot = 0
 
-    box_games = 0
+    boxscore_games = 0
 
 
 
-    players_agg: dict[str, dict] = {}
+    player_agg: dict[str, dict] = {}
 
-    lineup_combo_stats: dict[tuple[str, ...], dict] = {}
+    lineup_agg: dict[tuple[str, ...], dict] = {}
 
 
 
@@ -9854,13 +10272,19 @@ def _compute_team_scouting_profile(
 
         is_home = str(g.Casa) == team_name
 
-        pf = int(g.Punti_Casa if is_home else g.Punti_Trasferta)
+        pf = int(g.Punti_Casa) if is_home else int(g.Punti_Trasferta)
 
-        pa = int(g.Punti_Trasferta if is_home else g.Punti_Casa)
+        ps = int(g.Punti_Trasferta) if is_home else int(g.Punti_Casa)
 
-        pts_for_list.append(pf)
+        tot_games += 1
 
-        pts_ag_list.append(pa)
+        if pf > ps:
+
+            wins += 1
+
+        pf_tot += pf
+
+        ps_tot += ps
 
 
 
@@ -9874,213 +10298,139 @@ def _compute_team_scouting_profile(
 
             q_games += 1
 
-            my_q = qh if is_home else qa
-
-            opp_q = qa if is_home else qh
-
             for i in range(4):
 
-                q_for[i] += int(my_q[i])
+                q_pf[i] += int(qh[i]) if is_home else int(qa[i])
 
-                q_ag[i] += int(opp_q[i])
-
-
-
-        my_players = det.get("home_players", []) if is_home else det.get("away_players", [])
-
-        if my_players:
-
-            box_games += 1
-
-            starters_in_game = [p for p in my_players if p.get("SF")]
-
-            if not starters_in_game:
-
-                starters_in_game = my_players[:5]
-
-            starter_keys = {_norm_player_key(p.get("Giocatore", "")) for p in starters_in_game}
+                q_ps[i] += int(qa[i]) if is_home else int(qh[i])
 
 
 
-            lu_names = tuple(
+        plist = det.get("home_players", []) if is_home else det.get("away_players", [])
 
-                sorted(_clean_player_display(p.get("Giocatore", "")) for p in starters_in_game[:5])
+        if plist:
 
-            )
+            boxscore_games += 1
 
-            if len(lu_names) == 5:
+            starters_this_game = _select_starting_five(plist)
 
-                lu_rec = lineup_combo_stats.setdefault(
+            starter_names = {p["Giocatore"] for p in starters_this_game}
 
-                    lu_names, {"players": list(lu_names), "games": 0, "wins": 0, "diff": 0, "pts": 0}
+            s_pts = sum(int(p.get("PUN", 0) or 0) for p in plist if p["Giocatore"] in starter_names)
 
-                )
+            b_pts = sum(int(p.get("PUN", 0) or 0) for p in plist if p["Giocatore"] not in starter_names)
 
-                lu_rec["games"] += 1
+            starter_pts_tot += s_pts
 
-                if pf > pa:
-
-                    lu_rec["wins"] += 1
-
-                lu_rec["diff"] += (pf - pa)
-
-                lu_rec["pts"] += pf
+            bench_pts_tot += b_pts
 
 
 
-            for p in my_players:
+            lu_key = tuple(sorted(starter_names))
 
-                raw_nm = str(p.get("Giocatore", "")).strip()
+            if len(lu_key) == 5:
 
-                if not raw_nm:
+                if lu_key not in lineup_agg:
+
+                    lineup_agg[lu_key] = {"games": 0, "wins": 0, "diff_sum": 0, "s_pts_sum": 0}
+
+                lineup_agg[lu_key]["games"] += 1
+
+                if pf > ps:
+
+                    lineup_agg[lu_key]["wins"] += 1
+
+                lineup_agg[lu_key]["diff_sum"] += (pf - ps)
+
+                lineup_agg[lu_key]["s_pts_sum"] += s_pts
+
+
+
+            for p in plist:
+
+                raw_n = str(p.get("Giocatore", "")).strip()
+
+                if not raw_n:
 
                     continue
 
-                is_ne = bool(re.search(r"\(N\.?E\.?\)", raw_nm, flags=re.IGNORECASE))
+                is_ne = "(N.E.)" in raw_n.upper() or "(NE)" in raw_n.upper()
 
-                pts = int(p.get("PUN", 0) or 0)
+                clean_n = re.sub(r"\s*\(N\.?E\.?\)", "", raw_n, flags=re.IGNORECASE).strip()
 
-                min_f = _parse_minutes_to_float(p.get("MIN", "0"))
-
-                if is_ne and pts == 0 and min_f == 0:
+                if not clean_n:
 
                     continue
 
+                if clean_n not in player_agg:
 
+                    player_agg[clean_n] = {
 
-                pk = _norm_player_key(raw_nm)
+                        "name": clean_n,
 
-                disp = _clean_player_display(raw_nm)
+                        "num": "",
 
-                num_s = _extract_jersey_number(raw_nm, p.get("NUM"))
-
-                is_st = bool(p.get("SF")) or (pk in starter_keys)
-
-
-
-                if is_st:
-
-                    starter_pts += pts
-
-                else:
-
-                    bench_pts += pts
-
-
-
-                rec = players_agg.setdefault(
-
-                    pk,
-
-                    {
-
-                        "name": disp,
-
-                        "num": num_s,
-
-                        "pg": 0,
+                        "gp": 0,
 
                         "starts": 0,
 
                         "pts": 0,
 
-                        "min_tot": 0.0,
+                        "t3": 0,
 
-                        "min_g": 0,
+                        "tl": 0,
 
-                        "t3_r": 0,
-
-                        "t2_r": 0,
-
-                        "tl_r": 0,
-
-                        "tl_t": 0,
-
-                        "rim_tot": 0,
+                        "rim": 0,
 
                         "ass": 0,
 
                         "eff": 0,
 
-                        "pm": 0,
+                    }
 
-                        "has_pm": False,
+                rec = player_agg[clean_n]
 
-                    },
+                j_num = _normalize_jersey_str(p.get("NUM", ""), raw_n)
 
-                )
+                if j_num != "" and rec["num"] == "":
 
-                if num_s and not rec["num"]:
+                    rec["num"] = j_num
 
-                    rec["num"] = num_s
+                if not is_ne:
 
-                if len(disp) > len(rec["name"]):
+                    rec["gp"] += 1
 
-                    rec["name"] = disp
+                    if raw_n in starter_names or clean_n in starter_names:
 
-                rec["pg"] += 1
+                        rec["starts"] += 1
 
-                if is_st:
+                    rec["pts"] += int(p.get("PUN", 0) or 0)
 
-                    rec["starts"] += 1
+                    rec["t3"] += int(p.get("3PT_R", 0) or 0)
 
-                rec["pts"] += pts
+                    rec["tl"] += int(p.get("TL_R", 0) or 0)
 
-                if min_f > 0:
+                    rec["rim"] += int(p.get("RIM_O", 0) or 0) + int(p.get("RIM_D", 0) or 0)
 
-                    rec["min_tot"] += min_f
+                    rec["ass"] += int(p.get("ASS", 0) or 0)
 
-                    rec["min_g"] += 1
-
-                rec["t3_r"] += int(p.get("3PT_R", 0) or 0)
-
-                rec["t2_r"] += int(p.get("2PT_R", 0) or 0)
-
-                rec["tl_r"] += int(p.get("TL_R", 0) or 0)
-
-                rec["tl_t"] += int(p.get("TL_T", 0) or 0)
-
-                rec["rim_tot"] += int(p.get("RIM_O", 0) or 0) + int(p.get("RIM_D", 0) or 0)
-
-                rec["ass"] += int(p.get("ASS", 0) or 0)
-
-                rec["eff"] += int(p.get("EFF", 0) or 0)
-
-                pm_val = int(p.get("PM", 0) or 0)
-
-                if pm_val != 0:
-
-                    rec["has_pm"] = True
-
-                rec["pm"] += pm_val
+                    rec["eff"] += int(p.get("EFF", 0) or 0)
 
 
 
-    players_list = []
+    players_list = list(player_agg.values())
 
-    for rec in players_agg.values():
+    for r in players_list:
 
-        pg = rec["pg"]
-
-        rec["ppg"] = round(rec["pts"] / pg, 1) if pg > 0 else 0.0
-
-        rec["min_avg"] = round(rec["min_tot"] / rec["min_g"], 1) if rec["min_g"] > 0 else 0.0
-
-        rec["rpg"] = round(rec["rim_tot"] / pg, 1) if pg > 0 else 0.0
-
-        rec["apg"] = round(rec["ass"] / pg, 1) if pg > 0 else 0.0
-
-        rec["pm_avg"] = round(rec["pm"] / pg, 1) if pg > 0 else 0.0
-
-        players_list.append(rec)
+        r["ppg"] = round(r["pts"] / r["gp"], 1) if r["gp"] > 0 else 0.0
 
 
 
     prob_starters = sorted(
 
-        players_list,
+        [r for r in players_list if r["gp"] > 0],
 
-        key=lambda x: (-x["starts"], -x["min_avg"], -x["ppg"], x["name"]),
+        key=lambda x: (-x["starts"], -x["ppg"], -x["pts"], x["name"]),
 
     )[:5]
 
@@ -10088,31 +10438,61 @@ def _compute_team_scouting_profile(
 
     best_lineup = None
 
-    if lineup_combo_stats:
+    if lineup_agg:
 
-        best_lineup = sorted(
+        best_key, best_val = max(
 
-            lineup_combo_stats.values(),
+            lineup_agg.items(),
 
-            key=lambda c: (-c["wins"], -c["diff"], -c["games"]),
+            key=lambda kv: (kv[1]["wins"], kv[1]["diff_sum"], kv[1]["s_pts_sum"]),
 
-        )[0]
+        )
+
+        best_lineup = {
+
+            "players": list(best_key),
+
+            "games": best_val["games"],
+
+            "wins": best_val["wins"],
+
+            "avg_diff": round(best_val["diff_sum"] / best_val["games"], 1) if best_val["games"] > 0 else 0.0,
+
+        }
 
 
 
-    tot_box_pts = starter_pts + bench_pts
+    tot_box_pts = starter_pts_tot + bench_pts_tot
 
-    starter_share = round((starter_pts / tot_box_pts) * 100, 1) if tot_box_pts > 0 else 0.0
+    starter_share = round((starter_pts_tot / tot_box_pts) * 100, 1) if tot_box_pts > 0 else 0.0
 
     bench_share = round(100.0 - starter_share, 1) if tot_box_pts > 0 else 0.0
 
 
 
-    q_avg_for = [round(q_for[i] / q_games, 1) if q_games > 0 else 0.0 for i in range(4)]
+    q_summary = []
 
-    q_avg_ag = [round(q_ag[i] / q_games, 1) if q_games > 0 else 0.0 for i in range(4)]
+    for i in range(4):
 
-    q_avg_diff = [round(q_avg_for[i] - q_avg_ag[i], 1) for i in range(4)]
+        avg_f = round(q_pf[i] / q_games, 1) if q_games > 0 else 0.0
+
+        avg_s = round(q_ps[i] / q_games, 1) if q_games > 0 else 0.0
+
+        q_summary.append(
+
+            {
+
+                "q": f"Q{i + 1}",
+
+                "pf": avg_f,
+
+                "ps": avg_s,
+
+                "diff": round(avg_f - avg_s, 1),
+
+            }
+
+        )
 
 
 
@@ -10120,31 +10500,23 @@ def _compute_team_scouting_profile(
 
         "team": team_name,
 
-        "pos": pos,
+        "games": tot_games,
 
-        "standings": row_st,
+        "wins": wins,
 
-        "tot_games": tot_games,
+        "losses": tot_games - wins,
 
-        "pf_g": round(sum(pts_for_list) / tot_games, 1) if tot_games > 0 else 0.0,
+        "pf_g": round(pf_tot / tot_games, 1) if tot_games > 0 else 0.0,
 
-        "ps_g": round(sum(pts_ag_list) / tot_games, 1) if tot_games > 0 else 0.0,
+        "ps_g": round(ps_tot / tot_games, 1) if tot_games > 0 else 0.0,
 
-        "diff_g": round((sum(pts_for_list) - sum(pts_ag_list)) / tot_games, 1) if tot_games > 0 else 0.0,
+        "diff_g": round((pf_tot - ps_tot) / tot_games, 1) if tot_games > 0 else 0.0,
 
         "q_games": q_games,
 
-        "q_avg_for": q_avg_for,
+        "quarters": q_summary,
 
-        "q_avg_ag": q_avg_ag,
-
-        "q_avg_diff": q_avg_diff,
-
-        "box_games": box_games,
-
-        "starter_pts": starter_pts,
-
-        "bench_pts": bench_pts,
+        "boxscore_games": boxscore_games,
 
         "starter_share": starter_share,
 
@@ -10154,7 +10526,13 @@ def _compute_team_scouting_profile(
 
         "best_lineup": best_lineup,
 
-        "players": sorted(players_list, key=lambda x: (-x["pts"], -x["ppg"], x["name"])),
+        "top_scorers": sorted(
+
+            [r for r in players_list if r["gp"] > 0],
+
+            key=lambda x: (-x["ppg"], -x["pts"], x["name"]),
+
+        ),
 
     }
 
@@ -10164,9 +10542,9 @@ def _compute_team_scouting_profile(
 
 def _render_scouting_tab(
 
-    home_team: str,
+    casa: str,
 
-    away_team: str,
+    trasferta: str,
 
     girone: str,
 
@@ -10176,437 +10554,355 @@ def _render_scouting_tab(
 
 ) -> None:
 
-    st_rows = compute_standings(girone, games_df)
+    prof_h = _compute_team_scouting_profile(casa, girone, games_df)
 
-    prof_h = _compute_team_scouting_profile(home_team, girone, games_df, st_rows)
-
-    prof_a = _compute_team_scouting_profile(away_team, girone, games_df, st_rows)
+    prof_a = _compute_team_scouting_profile(trasferta, girone, games_df)
 
 
 
-    st_h = prof_h["standings"] or {}
+    st.markdown(
 
-    st_a = prof_a["standings"] or {}
+        '<div class="md-sec-card"><div class="md-sec-title">'
+
+        '<span>🎯 Scouting Pre-Partita &amp; Match-Up</span>'
+
+        '<span style="font-size:11px;color:#93c5fd;">Confronto statistico stagionale</span>'
+
+        '</div>',
+
+        unsafe_allow_html=True,
+
+    )
 
 
 
-    def _duel_card(title: str, val_h: str, val_a: str, num_h: float, num_a: float, lower_is_better: bool = False, delta_txt: str = "") -> str:
+    if prof_h["games"] == 0 and prof_a["games"] == 0:
 
-        if lower_is_better:
+        st.info("Nessuna partita giocata finora nel girone per elaborare lo scouting pre-gara.")
 
-            h_better = num_h < num_a
+        st.markdown("</div>", unsafe_allow_html=True)
 
-            a_better = num_a < num_h
+        return
+
+
+
+    h_short = html_lib.escape(_short_surname(casa) if len(casa) > 16 else casa)
+
+    a_short = html_lib.escape(_short_surname(trasferta) if len(trasferta) > 16 else trasferta)
+
+
+
+    # 1. KPI Confronto Diretto
+
+    def _duel_card(title: str, h_val: float, a_val: float, higher_is_better: bool = True, suffix: str = "") -> str:
+
+        if higher_is_better:
+
+            h_win = h_val > a_val
+
+            a_win = a_val > h_val
 
         else:
 
-            h_better = num_h > num_a
+            h_win = h_val < a_val
 
-            a_better = num_a > num_h
+            a_win = a_val < h_val
 
-        cls_h = "better" if h_better else ""
+        delta = round(h_val - a_val, 1)
 
-        cls_a = "better" if a_better else ""
+        delta_str = f"{delta:+.1f}{suffix}" if delta != 0 else f"0.0{suffix}"
 
         return (
 
-            f'<div class="sc-comp-card">'
+            '<div class="sc-comp-card">'
 
-            f'<div class="sc-comp-title">{html_lib.escape(title)}</div>'
+            f'<div class="sc-comp-title">{title}</div>'
 
-            f'<div class="sc-duel-row">'
+            '<div class="sc-duel-row">'
 
-            f'<div class="sc-duel-side"><span class="sc-duel-tag">Casa ({prof_h["pos"]}°)</span><span class="sc-duel-num {cls_h}">{val_h}</span></div>'
+            '<div class="sc-duel-side">'
 
-            f'<div class="sc-duel-vs">VS</div>'
+            f'<span class="sc-duel-tag">{h_short}</span>'
 
-            f'<div class="sc-duel-side right"><span class="sc-duel-tag">Trasf ({prof_a["pos"]}°)</span><span class="sc-duel-num {cls_a}">{val_a}</span></div>'
+            f'<span class="sc-duel-num {"better" if h_win else ""}">{h_val:.1f}{suffix}</span>'
 
-            f'</div>'
+            '</div>'
 
-            f'<div class="sc-duel-delta">{html_lib.escape(delta_txt)}</div>'
+            '<span class="sc-duel-vs">VS</span>'
 
-            f'</div>'
+            '<div class="sc-duel-side right">'
+
+            f'<span class="sc-duel-tag">{a_short}</span>'
+
+            f'<span class="sc-duel-num {"better" if a_win else ""}">{a_val:.1f}{suffix}</span>'
+
+            '</div>'
+
+            '</div>'
+
+            f'<div class="sc-duel-delta">Differenziale Casa/Trasf: {delta_str}</div>'
+
+            '</div>'
 
         )
 
 
 
-    diff_off = round(prof_h["pf_g"] - prof_a["pf_g"], 1)
-
-    diff_def = round(prof_h["ps_g"] - prof_a["ps_g"], 1)
-
-    diff_net = round(prof_h["diff_g"] - prof_a["diff_g"], 1)
-
-    rec_h_str = f'{st_h.get("w", 0)}V - {st_h.get("l", 0)}P'
-
-    rec_a_str = f'{st_a.get("w", 0)}V - {st_a.get("l", 0)}P'
-
-
-
-    comp_html = (
+    duel_html = (
 
         '<div class="sc-comp-grid">'
 
-        + _duel_card(
+        + _duel_card("Attacco (Punti Fatti / G)", prof_h["pf_g"], prof_a["pf_g"], True)
 
-            "Record & Punti Classifica",
+        + _duel_card("Difesa (Punti Subiti / G)", prof_h["ps_g"], prof_a["ps_g"], False)
 
-            f'{st_h.get("pts", 0)} PT',
+        + _duel_card("Differenziale Medio / G", prof_h["diff_g"], prof_a["diff_g"], True)
 
-            f'{st_a.get("pts", 0)} PT',
-
-            float(st_h.get("pts", 0)),
-
-            float(st_a.get("pts", 0)),
-
-            delta_txt=f"Casa {rec_h_str} • Trasf {rec_a_str}",
-
-        )
-
-        + _duel_card(
-
-            "Potenziale Offensivo (PF/G)",
-
-            f'{prof_h["pf_g"]:.1f}',
-
-            f'{prof_a["pf_g"]:.1f}',
-
-            prof_h["pf_g"],
-
-            prof_a["pf_g"],
-
-            delta_txt=f"Scarto attacco: {diff_off:+.1f} pt/g",
-
-        )
-
-        + _duel_card(
-
-            "Solidità Difensiva (PS/G)",
-
-            f'{prof_h["ps_g"]:.1f}',
-
-            f'{prof_a["ps_g"]:.1f}',
-
-            prof_h["ps_g"],
-
-            prof_a["ps_g"],
-
-            lower_is_better=True,
-
-            delta_txt=f"Scarto difesa: {diff_def:+.1f} pt/g",
-
-        )
-
-        + _duel_card(
-
-            "Differenziale Medio (Net/G)",
-
-            f'{prof_h["diff_g"]:+.1f}',
-
-            f'{prof_a["diff_g"]:+.1f}',
-
-            prof_h["diff_g"],
-
-            prof_a["diff_g"],
-
-            delta_txt=f"Saldo netto: {diff_net:+.1f} pt/g",
-
-        )
+        + _duel_card("Impatto Quintetto (% Punti)", prof_h["starter_share"], prof_a["starter_share"], True, "%")
 
         + "</div>"
 
     )
 
-    st.markdown(comp_html, unsafe_allow_html=True)
+    st.markdown(duel_html, unsafe_allow_html=True)
 
 
 
-    # Analisi Quintetti Base & Impatto Panchina
+    # 2. Analisi Quintetti Base & Impatto Panchina
 
-    c_lu1, c_lu2 = st.columns(2)
+    st.markdown("#### 👥 Quintetti Base Probabili & Impatto Panchina")
+
+    col_l1, col_l2 = st.columns(2)
 
 
 
-    def _render_lineup_panel(col, prof: dict) -> None:
+    def _render_lineup_box(prof: dict, col_obj) -> None:
 
-        with col:
+        with col_obj:
 
             sq = prof["team"]
 
+            pal = _get_team_palette(sq)
+
             src = logo_html_map.get(f"raw_src::{sq}", "")
 
-            img_tag = f'<img src="{src}" alt="" />' if src else "<span>🏀</span>"
+            img = f'<img src="{src}" alt="" />' if src else "🏀"
 
             s_pct = prof["starter_share"]
 
             b_pct = prof["bench_share"]
 
-            s_pg = round(prof["starter_pts"] / prof["box_games"], 1) if prof["box_games"] > 0 else 0.0
-
-            b_pg = round(prof["bench_pts"] / prof["box_games"], 1) if prof["box_games"] > 0 else 0.0
 
 
-
-            st_rows_html = []
+            starters_rows = []
 
             for p in prof["prob_starters"]:
 
-                j_disp = _format_jersey_display(p.get("num"), "#—")
+                num_s = _format_jersey_display(p["num"], "•")
 
-                min_s = f'{p["min_avg"]:.1f}\'' if p["min_avg"] > 0 else f'{p["starts"]} start'
+                starters_rows.append(
 
-                st_rows_html.append(
+                    '<div class="sc-starter-row">'
 
-                    f'<div class="sc-starter-row">'
+                    f'<span class="sc-st-num">{html_lib.escape(num_s)}</span>'
 
-                    f'<span class="sc-st-num">{j_disp}</span>'
+                    f'<span class="sc-st-name">{html_lib.escape(p["name"])}</span>'
 
-                    f'<span class="sc-st-name" title="{html_lib.escape(p["name"])}">{html_lib.escape(p["name"])}</span>'
+                    f'<span class="sc-st-chip pts">{p["ppg"]:.1f} PPG</span>'
 
-                    f'<span class="sc-st-chip">{min_s}</span>'
+                    f'<span class="sc-st-chip">{p["t3"]} 3PT</span>'
 
-                    f'<span class="sc-st-chip">{p["t3_r"]}×3P</span>'
+                    f'<span class="sc-st-chip">{p["starts"]}/{p["gp"]} SF</span>'
 
-                    f'<span class="sc-st-chip pts">{p["ppg"]:.1f} PT/G</span>'
-
-                    f'</div>'
+                    "</div>"
 
                 )
 
+            if not starters_rows:
+
+                starters_rows.append('<div style="color:#94a3b8;font-size:12px;">Nessun dato individuale disponibile.</div>')
 
 
-            if not st_rows_html:
-
-                st_rows_html.append(
-
-                    '<div style="color:#94a3b8;font-size:12px;padding:6px 0;">Nessun tabellino individuale ancora registrato.</div>'
-
-                )
-
-
-
-            best_lu = prof["best_lineup"]
 
             best_lu_html = ""
 
-            if best_lu:
+            if prof["best_lineup"]:
 
-                lu_names_str = " • ".join(best_lu["players"])
+                blu = prof["best_lineup"]
+
+                names_joined = " • ".join(_short_surname(n) for n in blu["players"])
 
                 best_lu_html = (
 
-                    f'<div class="sc-best-lu-box">'
+                    '<div class="sc-best-lu-box">'
 
-                    f'<div style="font-weight:900;color:#fbbf24;font-size:10.5px;text-transform:uppercase;margin-bottom:3px;">'
+                    f'<div style="font-weight:900;color:#fbbf24;margin-bottom:3px;">🏆 Quintetto più efficace ({blu["wins"]}/{blu["games"]} V • Diff {blu["avg_diff"]:+.1f})</div>'
 
-                    f'⭐ Quintetto Tipo Rilevato ({best_lu["wins"]}V-{best_lu["games"] - best_lu["wins"]}P • Diff {best_lu["diff"]:+d})</div>'
+                    f'<div style="color:#e2e8f0;">{html_lib.escape(names_joined)}</div>'
 
-                    f'<div style="font-weight:700;color:#e2e8f0;line-height:1.3;">{html_lib.escape(lu_names_str)}</div>'
-
-                    f'</div>'
+                    "</div>"
 
                 )
 
 
 
-            panel = (
+            card_html = (
 
-                f'<div class="sc-lineup-card">'
+                f'<div class="sc-lineup-card" style="border-top: 3px solid {pal["visible_main"]};">'
 
-                f'<div class="sc-lineup-head">{img_tag}<div class="sc-lineup-team">{html_lib.escape(sq)}</div></div>'
+                f'<div class="sc-lineup-head">{img}<div class="sc-lineup-team">{html_lib.escape(sq)}</div></div>'
 
-                f'<div class="sc-lineup-body">'
+                '<div class="sc-lineup-body">'
 
-                f'<div class="sc-split-bar-wrap">'
+                '<div class="sc-split-bar-wrap">'
 
-                f'<div class="sc-split-labels">'
+                '<div class="sc-split-labels">'
 
-                f'<span style="color:#fbbf24;">Quintetto: {s_pct:.0f}% ({s_pg:.1f} pt/g)</span>'
+                f'<span style="color:#fbbf24;">Quintetto Base: {s_pct:.1f}%</span>'
 
-                f'<span style="color:#38bdf8;">Panchina: {b_pct:.0f}% ({b_pg:.1f} pt/g)</span>'
+                f'<span style="color:#38bdf8;">Panchina: {b_pct:.1f}%</span>'
 
-                f'</div>'
+                "</div>"
 
-                f'<div class="sc-split-track">'
+                '<div class="sc-split-track">'
 
                 f'<div class="sc-split-fill-s" style="width:{s_pct}%;"></div>'
 
                 f'<div class="sc-split-fill-b" style="width:{b_pct}%;"></div>'
 
-                f'</div>'
+                "</div></div>"
 
-                f'</div>'
+                '<div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Probabile Starting Five (per presenze &amp; PPG)</div>'
 
-                f'<div style="font-size:11px;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;">Top 5 Giocatori Chiave / Probabile Quintetto</div>'
+                f'<div class="sc-starter-list">{"".join(starters_rows)}</div>'
 
-                f'<div class="sc-starter-list">{"".join(st_rows_html)}</div>'
+                f"{best_lu_html}"
 
-                f'{best_lu_html}'
-
-                f'</div>'
-
-                f'</div>'
+                "</div></div>"
 
             )
 
-            st.markdown(panel, unsafe_allow_html=True)
+            st.markdown(card_html, unsafe_allow_html=True)
 
 
 
-    _render_lineup_panel(c_lu1, prof_h)
+    _render_lineup_box(prof_h, col_l1)
 
-    _render_lineup_panel(c_lu2, prof_a)
+    _render_lineup_box(prof_a, col_l2)
 
 
 
-    # Analisi Andamento per Quarto (Q1 - Q4)
+    # 3. Andamento per Quarto (Q1 - Q4)
 
-    st.markdown(
+    st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
 
-        '<div class="md-sec-card" style="margin-top:16px;">'
+    st.markdown("#### ⏱️ Andamento Medio per Quarto (Q1 – Q4)")
 
-        '<div class="md-sec-title"><span>⏱️ Analisi Rendimento per Quarto (Medie PF / PS / Differenziale)</span>'
+    if prof_h["q_games"] == 0 and prof_a["q_games"] == 0:
 
-        '<span style="font-size:11px;color:#94a3b8;font-weight:700;">Individua i momenti critici della gara</span></div>',
+        st.caption("Nessun parziale quarto registrato finora per queste due squadre.")
 
-        unsafe_allow_html=True,
+    else:
 
-    )
+        q_cards = []
 
-    q_cards = ['<div class="sc-q-grid">']
+        for idx in range(4):
 
-    for qi in range(4):
+            qh = prof_h["quarters"][idx]
 
-        dh = prof_h["q_avg_diff"][qi]
+            qa = prof_a["quarters"][idx]
 
-        da = prof_a["q_avg_diff"][qi]
+            dh = f"{qh['diff']:+.1f}"
 
-        pill_h = f'<span class="q-pill-pos">{dh:+.1f}</span>' if dh > 0 else (f'<span class="q-pill-neg">{dh:+.1f}</span>' if dh < 0 else '<span class="q-pill-zero">0.0</span>')
+            da = f"{qa['diff']:+.1f}"
 
-        pill_a = f'<span class="q-pill-pos">{da:+.1f}</span>' if da > 0 else (f'<span class="q-pill-neg">{da:+.1f}</span>' if da < 0 else '<span class="q-pill-zero">0.0</span>')
+            dh_cls = "q-pill-pos" if qh["diff"] > 0 else ("q-pill-neg" if qh["diff"] < 0 else "q-pill-zero")
 
-        q_cards.append(
+            da_cls = "q-pill-pos" if qa["diff"] > 0 else ("q-pill-neg" if qa["diff"] < 0 else "q-pill-zero")
 
-            f'<div class="sc-q-card">'
+            q_cards.append(
 
-            f'<div class="sc-q-hdr">{qi + 1}° Quarto</div>'
+                '<div class="sc-q-card">'
 
-            f'<div class="sc-q-team-row">'
+                f'<div class="sc-q-hdr">{idx + 1}° Quarto</div>'
 
-            f'<span class="sc-q-tname" title="{html_lib.escape(home_team)}">{html_lib.escape(home_team)}</span>'
+                '<div class="sc-q-team-row">'
 
-            f'<span class="sc-q-vals">{prof_h["q_avg_for"][qi]:.1f} - {prof_h["q_avg_ag"][qi]:.1f}</span>'
+                f'<span class="sc-q-tname" title="{html_lib.escape(casa)}">{h_short}</span>'
 
-            f'{pill_h}'
+                f'<span class="sc-q-vals">{qh["pf"]:.1f}-{qh["ps"]:.1f}</span>'
 
-            f'</div>'
+                f'<span class="{dh_cls}" style="min-width:44px;text-align:center;font-size:11px;">{dh}</span>'
 
-            f'<div class="sc-q-team-row">'
+                '</div>'
 
-            f'<span class="sc-q-tname" title="{html_lib.escape(away_team)}">{html_lib.escape(away_team)}</span>'
+                '<div class="sc-q-team-row">'
 
-            f'<span class="sc-q-vals">{prof_a["q_avg_for"][qi]:.1f} - {prof_a["q_avg_ag"][qi]:.1f}</span>'
+                f'<span class="sc-q-tname" title="{html_lib.escape(trasferta)}">{a_short}</span>'
 
-            f'{pill_a}'
+                f'<span class="sc-q-vals">{qa["pf"]:.1f}-{qa["ps"]:.1f}</span>'
 
-            f'</div>'
+                f'<span class="{da_cls}" style="min-width:44px;text-align:center;font-size:11px;">{da}</span>'
 
-            f'</div>'
+                '</div>'
 
-        )
-
-    q_cards.append("</div></div>")
-
-    st.markdown("".join(q_cards), unsafe_allow_html=True)
-
-
-
-    # Roster & Key Players Compare
-
-    st.markdown(
-
-        '<div class="md-sec-card">'
-
-        '<div class="md-sec-title"><span>📋 Confronto Roster & Giocatori da Marcare</span>'
-
-        '<span style="font-size:11px;color:#94a3b8;font-weight:700;">Clicca su un giocatore per aprire la scheda</span></div>',
-
-        unsafe_allow_html=True,
-
-    )
-
-    rc1, rc2 = st.columns(2)
-
-    for col_box, prof in ((rc1, prof_h), (rc2, prof_a)):
-
-        with col_box:
-
-            sq = prof["team"]
-
-            trs = []
-
-            for idx_p, p in enumerate(prof["players"], start=1):
-
-                j_disp = _format_jersey_display(p.get("num"), "—")
-
-                p_href = f"?team={quote(sq, safe='')}&player={quote(p['name'], safe='')}"
-
-                min_s = f'{p["min_avg"]:.1f}\'' if p["min_avg"] > 0 else "—"
-
-                pm_s = _format_plus_minus(int(round(p["pm_avg"]))) if p["has_pm"] else "—"
-
-                trs.append(
-
-                    f"<tr>"
-
-                    f'<td class="num-col">{j_disp}</td>'
-
-                    f'<td class="name-col"><a class="tp-player-link" href="{p_href}" target="_self">{html_lib.escape(p["name"])}</a></td>'
-
-                    f"<td>{p['pg']}</td>"
-
-                    f"<td>{min_s}</td>"
-
-                    f'<td class="pts-col">{p["ppg"]:.1f}</td>'
-
-                    f"<td>{p['t3_r']}</td>"
-
-                    f"<td>{pm_s}</td>"
-
-                    f"</tr>"
-
-                )
-
-            if not trs:
-
-                trs.append('<tr><td colspan="7" style="color:#64748b;padding:12px;">Nessun giocatore registrato.</td></tr>')
-
-
-
-            st.markdown(
-
-                f'<div class="tp-stats-card" style="margin-bottom:8px;">'
-
-                f'<div class="tp-stats-head"><span>{html_lib.escape(sq)}</span><span>{len(prof["players"])} Giocatori</span></div>'
-
-                f'<div class="tp-table-wrap">'
-
-                f'<table class="tp-stats-table" style="min-width:440px;">'
-
-                f"<thead><tr>"
-
-                f"<th>#</th><th class='left-col'>Giocatore</th><th>PG</th><th>MIN/G</th><th class='hi-col'>PT/G</th><th>3P R</th><th>+/-</th>"
-
-                f"</tr></thead>"
-
-                f'<tbody>{"".join(trs)}</tbody>'
-
-                f"</table></div></div>",
-
-                unsafe_allow_html=True,
+                '</div>'
 
             )
+
+        st.markdown(f'<div class="sc-q-grid">{"".join(q_cards)}</div>', unsafe_allow_html=True)
+
+
+
+    # 4. Top Players a Confronto (PPG)
+
+    st.markdown("#### 🌟 Top Giocatori per Media Punti (PPG)")
+
+    c_top1, c_top2 = st.columns(2)
+
+    for prof_obj, target_col in ((prof_h, c_top1), (prof_a, c_top2)):
+
+        with target_col:
+
+            top_list = prof_obj["top_scorers"][:6]
+
+            if not top_list:
+
+                st.caption(f"Nessun dato giocatori registrato per {prof_obj['team']}.")
+
+                continue
+
+            df_tp = pd.DataFrame(
+
+                [
+
+                    {
+
+                        "#": _format_jersey_display(r["num"]),
+
+                        "Giocatore": r["name"],
+
+                        "G": r["gp"],
+
+                        "PUN": r["pts"],
+
+                        "PPG": r["ppg"],
+
+                        "3PT": r["t3"],
+
+                        "TL": r["tl"],
+
+                    }
+
+                    for r in top_list
+
+                ]
+
+            )
+
+            st.dataframe(df_tp, use_container_width=True, hide_index=True)
+
+
 
     st.markdown("</div>", unsafe_allow_html=True)
 
@@ -10622,9 +10918,9 @@ def render_match_detail_page(match_id: str, games_df: pd.DataFrame, logo_html_ma
 
     if sub.empty:
 
-        st.warning("Partita non trovata.")
+        st.error("Partita non trovata.")
 
-        if st.button("← Torna alla dashboard"):
+        if st.button("← Torna alle Classifiche"):
 
             st.query_params.clear()
 
@@ -10636,23 +10932,27 @@ def render_match_detail_page(match_id: str, games_df: pd.DataFrame, logo_html_ma
 
     g = sub.iloc[0]
 
+    casa = str(g["Casa"])
+
+    trasferta = str(g["Trasferta"])
+
     girone = str(g["Girone"])
 
-    home_team = str(g["Casa"])
+    giornata = int(g["Giornata"])
 
-    away_team = str(g["Trasferta"])
+    data_str = str(g["Data"])
 
     stato = str(g["Stato"]).strip()
 
     is_played = stato.lower() == "giocata"
 
-    p_home = int(g["Punti_Casa"])
+    p_casa = int(g["Punti_Casa"])
 
-    p_away = int(g["Punti_Trasferta"])
+    p_trasf = int(g["Punti_Trasferta"])
 
 
 
-    if st.button("← Torna alle Classifiche e Calendario"):
+    if st.button("← Torna a Classifiche e Calendario", key="back_from_match"):
 
         st.query_params.clear()
 
@@ -10660,779 +10960,723 @@ def render_match_detail_page(match_id: str, games_df: pd.DataFrame, logo_html_ma
 
 
 
-    home_href = f"?team={quote(home_team, safe='')}"
+    detail = _get_match_detail(match_id)
 
-    away_href = f"?team={quote(away_team, safe='')}"
+    qh = detail["quarters_home"]
 
-    home_logo = logo_html_map.get(f"hero::{home_team}", "")
+    qa = detail["quarters_away"]
 
-    away_logo = logo_html_map.get(f"hero::{away_team}", "")
+    ot_h = detail["ot_home"]
 
-    score_display = f"{p_home} - {p_away}" if is_played else "VS"
-
-    status_display = "FINALE" if is_played else stato.upper()
+    ot_a = detail["ot_away"]
 
 
 
-    st.markdown(
+    home_logo = logo_html_map.get(f"hero::{casa}", '<div class="md-logo-box">🏀</div>')
+
+    away_logo = logo_html_map.get(f"hero::{trasferta}", '<div class="md-logo-box">🏀</div>')
+
+    score_big = f"{p_casa} - {p_trasf}" if is_played else "VS"
+
+    status_label = "FINALE" if is_played else "DA GIOCARE"
+
+
+
+    hero_html = (
 
         f'<div class="md-hero">'
 
         f'<div class="md-grid">'
 
-        f'<a href="{home_href}" target="_self" style="text-decoration:none;">'
-
-        f'<div class="md-team-block">{home_logo}<div class="md-team-name">{home_team}</div></div></a>'
+        f'<div class="md-team-block">{home_logo}<div class="md-team-name">{html_lib.escape(casa)}</div></div>'
 
         f'<div class="md-center">'
 
-        f'<div class="md-date">{girone} • {g["Giornata"]}ª Giornata • {g["Data"]}</div>'
+        f'<div class="md-date">{html_lib.escape(girone)} • Giornata {giornata} • {html_lib.escape(data_str)}</div>'
 
-        f'<div class="md-score">{score_display}</div>'
+        f'<div class="md-score">{score_big}</div>'
 
-        f'<div class="md-status">{status_display}</div>'
+        f'<div class="md-status">{status_label}</div>'
 
-        f'</div>'
+        f"</div>"
 
-        f'<a href="{away_href}" target="_self" style="text-decoration:none;">'
+        f'<div class="md-team-block">{away_logo}<div class="md-team-name">{html_lib.escape(trasferta)}</div></div>'
 
-        f'<div class="md-team-block">{away_logo}<div class="md-team-name">{away_team}</div></div></a>'
-
-        f'</div></div>',
-
-        unsafe_allow_html=True,
+        f"</div></div>"
 
     )
 
-
-
-    detail = _get_match_detail(match_id)
-
-
-
-    tab_riepilogo, tab_scouting, tab_storico, tab_modifica = st.tabs(
-
-        ["📊 Riepilogo Partita", "🔍 Scouting Pre-Gara", "📅 Storico Squadre", "✏️ Modifica Dati Partita (Staff)"]
-
-    )
+    st.markdown(hero_html, unsafe_allow_html=True)
 
 
 
-    with tab_riepilogo:
-
-        qh = detail["quarters_home"]
-
-        qa = detail["quarters_away"]
-
-        ot_h = detail["ot_home"]
-
-        ot_a = detail["ot_away"]
+    t_det1, t_det2 = st.tabs(["📊 Tabellini & Andamento", "🎯 Scouting & Confronto"])
 
 
 
-        if is_played and sum(qh) == 0 and sum(qa) == 0:
+    with t_det1:
 
-            q_cells_h = ["-", "-", "-", "-"]
+        has_ot = ot_h > 0 or ot_a > 0
 
-            q_cells_a = ["-", "-", "-", "-"]
+        ot_th = "<th>OT</th>" if has_ot else ""
 
-            ot_cell_h = "-"
+        ot_td_h = f"<td>{ot_h}</td>" if has_ot else ""
 
-            ot_cell_a = "-"
+        ot_td_a = f"<td>{ot_a}</td>" if has_ot else ""
 
-        else:
+        q_disp_h = [str(v) if (is_played and (sum(qh) > 0 or v > 0)) else "—" for v in qh]
 
-            q_cells_h = [_format_score_with_plus_minus(qh[i], qh[i] - qa[i]) for i in range(4)]
-
-            q_cells_a = [_format_score_with_plus_minus(qa[i], qa[i] - qh[i]) for i in range(4)]
-
-            ot_cell_h = _format_score_with_plus_minus(ot_h, ot_h - ot_a) if (ot_h or ot_a) else "-"
-
-            ot_cell_a = _format_score_with_plus_minus(ot_a, ot_a - ot_h) if (ot_h or ot_a) else "-"
+        q_disp_a = [str(v) if (is_played and (sum(qa) > 0 or v > 0)) else "—" for v in qa]
 
 
 
-        tot_h_str = str(p_home) if is_played else "-"
+        res_html = (
 
-        tot_a_str = str(p_away) if is_played else "-"
+            '<div class="md-sec-card"><div class="md-sec-title"><span>📋 Risultato &amp; Parziali Quarti</span></div>'
 
+            '<table class="md-res-table">'
 
+            f"<thead><tr><th class='team-col'>Squadra</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th>{ot_th}<th>Totale</th></tr></thead>"
 
-        st.markdown(
+            "<tbody>"
 
-            f'<div class="md-sec-card">'
+            f"<tr><td class='team-col'>{html_lib.escape(casa)}</td><td>{q_disp_h[0]}</td><td>{q_disp_h[1]}</td><td>{q_disp_h[2]}</td><td>{q_disp_h[3]}</td>{ot_td_h}<td class='tot-col'>{p_casa if is_played else '—'}</td></tr>"
 
-            f'<div class="md-sec-title"><span>Risultati per Quarto</span></div>'
+            f"<tr><td class='team-col'>{html_lib.escape(trasferta)}</td><td>{q_disp_a[0]}</td><td>{q_disp_a[1]}</td><td>{q_disp_a[2]}</td><td>{q_disp_a[3]}</td>{ot_td_a}<td class='tot-col'>{p_trasf if is_played else '—'}</td></tr>"
 
-            f'<div style="overflow-x:auto;">'
-
-            f'<table class="md-res-table">'
-
-            f'<thead><tr><th class="team-col">Squadra</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>OT</th><th>TOT</th></tr></thead>'
-
-            f'<tbody>'
-
-            f'<tr><td class="team-col">{home_team}</td><td>{q_cells_h[0]}</td><td>{q_cells_h[1]}</td><td>{q_cells_h[2]}</td><td>{q_cells_h[3]}</td><td>{ot_cell_h}</td><td class="tot-col">{tot_h_str}</td></tr>'
-
-            f'<tr><td class="team-col">{away_team}</td><td>{q_cells_a[0]}</td><td>{q_cells_a[1]}</td><td>{q_cells_a[2]}</td><td>{q_cells_a[3]}</td><td>{ot_cell_a}</td><td class="tot-col">{tot_a_str}</td></tr>'
-
-            f'</tbody></table></div></div>',
-
-            unsafe_allow_html=True,
+            "</tbody></table></div>"
 
         )
 
+        st.markdown(res_html, unsafe_allow_html=True)
 
 
-        _render_lba_boxscore(
 
-            home_team,
+        _render_lba_team_table(casa, detail["coach_home"], detail["home_players"], logo_html_map)
 
-            detail["coach_home"],
+        _render_lba_team_table(trasferta, detail["coach_away"], detail["away_players"], logo_html_map)
 
-            detail["home_players"],
 
-            p_home,
 
-            logo_html_map,
+        _render_formation_court(casa, trasferta, detail["home_players"], detail["away_players"], logo_html_map)
 
-        )
 
-        _render_lba_boxscore(
 
-            away_team,
+        _render_team_history_comparison(casa, trasferta, girone, games_df, logo_html_map)
 
-            detail["coach_away"],
 
-            detail["away_players"],
 
-            p_away,
+    with t_det2:
 
-            logo_html_map,
+        _render_scouting_tab(casa, trasferta, girone, games_df, logo_html_map)
 
-        )
 
 
 
-        _render_formation_card(
 
-            home_team,
+# ==========================================
 
-            away_team,
+# PAGINA SQUADRA + POP-UP DETTAGLIO GIOCATORE
 
-            detail["home_players"],
+# ==========================================
 
-            detail["away_players"],
 
-            logo_html_map,
 
-        )
 
 
-
-    with tab_scouting:
-
-        _render_scouting_tab(home_team, away_team, girone, games_df, logo_html_map)
-
-
-
-    with tab_storico:
-
-        h_col = _render_team_history_column(home_team, games_df, logo_html_map)
-
-        a_col = _render_team_history_column(away_team, games_df, logo_html_map)
-
-        st.markdown(f'<div class="hist-grid">{h_col}{a_col}</div>', unsafe_allow_html=True)
-
-
-
-    with tab_modifica:
-
-        if not st.session_state.get("staff_authenticated"):
-
-            st.info("Per modificare tabellino, quarti o risultato accedi come Staff dalla barra laterale a sinistra.")
-
-        else:
-
-            st.markdown("#### 1. Risultato, Data, Allenatori e Parziali dei Quarti")
-
-            with st.form(f"md_edit_header_{match_id}"):
-
-                c1, c2, c3, c4 = st.columns([1.4, 1.0, 0.8, 0.8])
-
-                with c1:
-
-                    new_data = st.text_input("Data e Ora", value=str(g["Data"]))
-
-                with c2:
-
-                    stato_opts = ["Giocata", "Da giocare", "Rinviata"]
-
-                    idx_s = stato_opts.index(stato) if stato in stato_opts else 1
-
-                    new_stato = st.selectbox("Stato", stato_opts, index=idx_s)
-
-                with c3:
-
-                    new_ph = st.number_input(f"Punti {home_team}", min_value=0, max_value=200, value=p_home, step=1)
-
-                with c4:
-
-                    new_pa = st.number_input(f"Punti {away_team}", min_value=0, max_value=200, value=p_away, step=1)
-
-
-
-                ca1, ca2 = st.columns(2)
-
-                with ca1:
-
-                    new_coach_h = st.text_input(f"Allenatore {home_team}", value=detail["coach_home"])
-
-                with ca2:
-
-                    new_coach_a = st.text_input(f"Allenatore {away_team}", value=detail["coach_away"])
-
-
-
-                st.markdown("**Parziali per Quarto (punti segnati nel singolo periodo)**")
-
-                qh_cols = st.columns(5)
-
-                new_qh = []
-
-                for idx_q in range(4):
-
-                    with qh_cols[idx_q]:
-
-                        new_qh.append(
-
-                            int(
-
-                                st.number_input(
-
-                                    f"Casa Q{idx_q + 1}",
-
-                                    min_value=0,
-
-                                    max_value=80,
-
-                                    value=int(detail["quarters_home"][idx_q]),
-
-                                    step=1,
-
-                                    key=f"qh_{match_id}_{idx_q}",
-
-                                )
-
-                            )
-
-                        )
-
-                with qh_cols[4]:
-
-                    new_oth = int(
-
-                        st.number_input(
-
-                            "Casa OT",
-
-                            min_value=0,
-
-                            max_value=60,
-
-                            value=int(detail["ot_home"]),
-
-                            step=1,
-
-                            key=f"oth_{match_id}",
-
-                        )
-
-                    )
-
-
-
-                qa_cols = st.columns(5)
-
-                new_qa = []
-
-                for idx_q in range(4):
-
-                    with qa_cols[idx_q]:
-
-                        new_qa.append(
-
-                            int(
-
-                                st.number_input(
-
-                                    f"Trasf Q{idx_q + 1}",
-
-                                    min_value=0,
-
-                                    max_value=80,
-
-                                    value=int(detail["quarters_away"][idx_q]),
-
-                                    step=1,
-
-                                    key=f"qa_{match_id}_{idx_q}",
-
-                                )
-
-                            )
-
-                        )
-
-                with qa_cols[4]:
-
-                    new_ota = int(
-
-                        st.number_input(
-
-                            "Trasf OT",
-
-                            min_value=0,
-
-                            max_value=60,
-
-                            value=int(detail["ot_away"]),
-
-                            step=1,
-
-                            key=f"ota_{match_id}",
-
-                        )
-
-                    )
-
-
-
-                save_hdr = st.form_submit_button("💾 Salva Risultato e Quarti", type="primary")
-
-                if save_hdr:
-
-                    ok1, msg1, new_ov = save_game_override_persistent(
-
-                        match_id,
-
-                        {
-
-                            "Data": new_data.strip(),
-
-                            "Stato": new_stato,
-
-                            "Punti_Casa": int(new_ph),
-
-                            "Punti_Trasferta": int(new_pa),
-
-                        },
-
-                    )
-
-                    st.session_state["game_overrides"] = new_ov
-
-                    updated_det = dict(detail)
-
-                    updated_det["coach_home"] = new_coach_h.strip()
-
-                    updated_det["coach_away"] = new_coach_a.strip()
-
-                    updated_det["quarters_home"] = new_qh
-
-                    updated_det["quarters_away"] = new_qa
-
-                    updated_det["ot_home"] = new_oth
-
-                    updated_det["ot_away"] = new_ota
-
-                    ok2, msg2, new_store = save_match_detail_persistent(match_id, updated_det)
-
-                    st.session_state["match_details_store"] = new_store
-
-                    if ok1 and ok2:
-
-                        st.success("Risultato e parziali salvati permanentemente!")
-
-                    else:
-
-                        st.warning(f"{msg1} {msg2}")
-
-                    st.rerun()
-
-
-
-            st.markdown("---")
-
-            st.markdown("#### 2. Tabellini Individuali Giocatori")
-
-            st.caption("Aggiungi o modifica righe direttamente nelle tabelle sottostanti e clicca Salva Tabellini.")
-
-
-
-            cols_order = [
-
-                "NUM", "Giocatore", "PUN", "MIN", "SF", "F_C", "F_S",
-
-                "2PT_R", "2PT_T", "SC", "3PT_R", "3PT_T",
-
-                "TL_R", "TL_T", "RIM_O", "RIM_D", "ST_D", "ST_S",
-
-                "PAL_P", "PAL_R", "ASS", "EFF", "PM",
-
-            ]
-
-
-
-            def _to_editor_df(plist: list[dict]) -> pd.DataFrame:
-
-                if not plist:
-
-                    return pd.DataFrame(columns=cols_order)
-
-                df_p = pd.DataFrame([_normalize_player_row(x) for x in plist])
-
-                return df_p[cols_order]
-
-
-
-            st.markdown(f"**Tabellino {home_team}**")
-
-            ed_home = st.data_editor(
-
-                _to_editor_df(detail["home_players"]),
-
-                num_rows="dynamic",
-
-                use_container_width=True,
-
-                key=f"ed_home_{match_id}",
-
-            )
-
-
-
-            st.markdown(f"**Tabellino {away_team}**")
-
-            ed_away = st.data_editor(
-
-                _to_editor_df(detail["away_players"]),
-
-                num_rows="dynamic",
-
-                use_container_width=True,
-
-                key=f"ed_away_{match_id}",
-
-            )
-
-
-
-            if st.button("💾 Salva Tabellini Giocatori", type="primary", key=f"save_box_{match_id}"):
-
-                def _clean_records(df_ed: pd.DataFrame) -> list[dict]:
-
-                    cleaned = []
-
-                    for rec in df_ed.fillna(0).to_dict(orient="records"):
-
-                        name = str(rec.get("Giocatore", "")).strip()
-
-                        if not name or name == "0":
-
-                            continue
-
-                        cleaned.append(_normalize_player_row(rec))
-
-                    return cleaned
-
-
-
-                latest_det = _get_match_detail(match_id)
-
-                latest_det["home_players"] = _clean_records(ed_home)
-
-                latest_det["away_players"] = _clean_records(ed_away)
-
-                ok_b, msg_b, new_store = save_match_detail_persistent(match_id, latest_det)
-
-                st.session_state["match_details_store"] = new_store
-
-                if ok_b:
-
-                    st.success(msg_b)
-
-                else:
-
-                    st.warning(msg_b)
-
-                st.rerun()
-
-
-
-
-
-def _aggregate_team_player_stats(
+def _collect_player_season_profile(
 
     team_name: str,
 
-    girone: str,
+    player_name: str,
 
     games_df: pd.DataFrame,
 
-) -> list[dict]:
+) -> dict:
 
-    played = games_df[
+    target_clean = re.sub(r"\s*\(N\.?E\.?\)", "", str(player_name or ""), flags=re.IGNORECASE).strip()
 
-        (games_df["Girone"] == girone)
+    team_games = games_df[
 
-        & ((games_df["Casa"] == team_name) | (games_df["Trasferta"] == team_name))
+        (games_df["Casa"] == team_name) | (games_df["Trasferta"] == team_name)
 
-        & (games_df["Stato"].astype(str).str.strip().str.lower() == "giocata")
-
-    ].sort_values(by=["Giornata", "ID_Partita"])
+    ].sort_values(by=["Giornata", "ID_Partita"], ascending=[False, False])
 
 
 
-    agg: dict[str, dict] = {}
+    jersey_num = ""
 
-    for g in played.itertuples(index=False):
+    gp = 0
+
+    ne_count = 0
+
+    starts = 0
+
+    tot_pts = 0
+
+    tot_2pt_r = 0
+
+    tot_2pt_t = 0
+
+    tot_3pt_r = 0
+
+    tot_3pt_t = 0
+
+    tot_tl_r = 0
+
+    tot_tl_t = 0
+
+    tot_rim_o = 0
+
+    tot_rim_d = 0
+
+    tot_ass = 0
+
+    tot_fc = 0
+
+    tot_fs = 0
+
+    tot_pal_p = 0
+
+    tot_pal_r = 0
+
+    tot_st_d = 0
+
+    tot_st_s = 0
+
+    tot_eff = 0
+
+    has_adv = False
+
+    match_logs: list[dict] = []
+
+
+
+    for g in team_games.itertuples(index=False):
 
         gid = str(g.ID_Partita)
+
+        stato = str(g.Stato).strip()
+
+        if stato.lower() != "giocata":
+
+            continue
 
         is_home = str(g.Casa) == team_name
 
         det = _get_match_detail(gid)
 
-        plist = det.get("home_players", []) if is_home else det.get("away_players", [])
+        plist = det["home_players"] if is_home else det["away_players"]
+
+        if _has_advanced_boxscore(plist):
+
+            has_adv = True
 
 
+
+        matched_row = None
 
         for p in plist:
 
-            raw_nm = str(p.get("Giocatore", "")).strip()
+            raw_n = str(p.get("Giocatore", "")).strip()
 
-            if not raw_nm:
+            clean_n = re.sub(r"\s*\(N\.?E\.?\)", "", raw_n, flags=re.IGNORECASE).strip()
 
-                continue
+            if clean_n.lower() == target_clean.lower():
 
-            is_ne = bool(re.search(r"\(N\.?E\.?\)", raw_nm, flags=re.IGNORECASE))
+                matched_row = p
 
-            pts = int(p.get("PUN", 0) or 0)
+                break
 
-            min_f = _parse_minutes_to_float(p.get("MIN", "0"))
 
-            if is_ne and pts == 0 and min_f == 0:
 
-                continue
+        if matched_row is None:
 
+            continue
 
 
-            pk = _norm_player_key(raw_nm)
 
-            disp = _clean_player_display(raw_nm)
+        raw_n = str(matched_row.get("Giocatore", "")).strip()
 
-            num_s = _extract_jersey_number(raw_nm, p.get("NUM"))
+        is_ne = "(N.E.)" in raw_n.upper() or "(NE)" in raw_n.upper()
 
+        p_num = _normalize_jersey_str(matched_row.get("NUM", ""), raw_n)
 
+        if p_num != "" and jersey_num == "":
 
-            rec = agg.setdefault(
+            jersey_num = p_num
 
-                pk,
 
-                {
 
-                    "name": disp,
+        pts = int(matched_row.get("PUN", 0) or 0)
 
-                    "player_key": pk,
+        t2_r = int(matched_row.get("2PT_R", 0) or 0)
 
-                    "num": num_s,
+        t2_t = int(matched_row.get("2PT_T", 0) or 0)
 
-                    "pg": 0,
+        t3_r = int(matched_row.get("3PT_R", 0) or 0)
 
-                    "pts": 0,
+        t3_t = int(matched_row.get("3PT_T", 0) or 0)
 
-                    "min_tot": 0.0,
+        tl_r = int(matched_row.get("TL_R", 0) or 0)
 
-                    "min_g": 0,
+        tl_t = int(matched_row.get("TL_T", 0) or 0)
 
-                    "t2_r": 0,
+        rim_o = int(matched_row.get("RIM_O", 0) or 0)
 
-                    "t2_t": 0,
+        rim_d = int(matched_row.get("RIM_D", 0) or 0)
 
-                    "t3_r": 0,
+        ass = int(matched_row.get("ASS", 0) or 0)
 
-                    "t3_t": 0,
+        fc = int(matched_row.get("F_C", 0) or 0)
 
-                    "tl_r": 0,
+        fs = int(matched_row.get("F_S", 0) or 0)
 
-                    "tl_t": 0,
+        pal_p = int(matched_row.get("PAL_P", 0) or 0)
 
-                    "rim_o": 0,
+        pal_r = int(matched_row.get("PAL_R", 0) or 0)
 
-                    "rim_d": 0,
+        st_d = int(matched_row.get("ST_D", 0) or 0)
 
-                    "ass": 0,
+        st_s = int(matched_row.get("ST_S", 0) or 0)
 
-                    "pal_p": 0,
+        eff = int(matched_row.get("EFF", 0) or 0)
 
-                    "pal_r": 0,
+        pm = int(matched_row.get("PM", 0) or 0)
 
-                    "f_c": 0,
+        min_str = str(matched_row.get("MIN", "0") or "0")
 
-                    "eff": 0,
+        sf = bool(matched_row.get("SF", False))
 
-                    "pm": 0,
 
-                    "has_pm": False,
 
-                    "games": [],
+        if is_ne:
 
-                },
+            ne_count += 1
 
-            )
+        else:
 
-            if num_s and not rec["num"]:
+            gp += 1
 
-                rec["num"] = num_s
+            if sf:
 
-            if len(disp) > len(rec["name"]):
+                starts += 1
 
-                rec["name"] = disp
+            tot_pts += pts
 
+            tot_2pt_r += t2_r
 
+            tot_2pt_t += t2_t
 
-            rec["pg"] += 1
+            tot_3pt_r += t3_r
 
-            rec["pts"] += pts
+            tot_3pt_t += t3_t
 
-            if min_f > 0:
+            tot_tl_r += tl_r
 
-                rec["min_tot"] += min_f
+            tot_tl_t += tl_t
 
-                rec["min_g"] += 1
+            tot_rim_o += rim_o
 
-            rec["t2_r"] += int(p.get("2PT_R", 0) or 0)
+            tot_rim_d += rim_d
 
-            rec["t2_t"] += int(p.get("2PT_T", 0) or 0)
+            tot_ass += ass
 
-            rec["t3_r"] += int(p.get("3PT_R", 0) or 0)
+            tot_fc += fc
 
-            rec["t3_t"] += int(p.get("3PT_T", 0) or 0)
+            tot_fs += fs
 
-            rec["tl_r"] += int(p.get("TL_R", 0) or 0)
+            tot_pal_p += pal_p
 
-            rec["tl_t"] += int(p.get("TL_T", 0) or 0)
+            tot_pal_r += pal_r
 
-            rec["rim_o"] += int(p.get("RIM_O", 0) or 0)
+            tot_st_d += st_d
 
-            rec["rim_d"] += int(p.get("RIM_D", 0) or 0)
+            tot_st_s += st_s
 
-            rec["ass"] += int(p.get("ASS", 0) or 0)
+            tot_eff += eff
 
-            rec["pal_p"] += int(p.get("PAL_P", 0) or 0)
 
-            rec["pal_r"] += int(p.get("PAL_R", 0) or 0)
 
-            rec["f_c"] += int(p.get("F_C", 0) or 0)
+        match_logs.append(
 
-            rec["eff"] += int(p.get("EFF", 0) or 0)
+            {
 
-            pm_val = int(p.get("PM", 0) or 0)
+                "game": g,
 
-            if pm_val != 0:
+                "is_ne": is_ne,
 
-                rec["has_pm"] = True
+                "pts": pts,
 
-            rec["pm"] += pm_val
+                "min": min_str,
 
+                "sf": sf,
 
+                "t2_r": t2_r,
 
-            rec["games"].append(
+                "t2_t": t2_t,
 
-                {
+                "t3_r": t3_r,
 
-                    "game_id": gid,
+                "t3_t": t3_t,
 
-                    "giornata": int(g.Giornata),
+                "tl_r": tl_r,
 
-                    "data": str(g.Data),
+                "tl_t": tl_t,
 
-                    "casa": str(g.Casa),
+                "rim_tot": rim_o + rim_d,
 
-                    "trasferta": str(g.Trasferta),
+                "ass": ass,
 
-                    "p_casa": int(g.Punti_Casa),
+                "fc": fc,
 
-                    "p_trasf": int(g.Punti_Trasferta),
+                "fs": fs,
 
-                    "pts": pts,
+                "eff": eff,
 
-                    "min": str(p.get("MIN", "0")),
+                "pm": pm,
 
-                    "t2_r": int(p.get("2PT_R", 0) or 0),
+            }
 
-                    "t2_t": int(p.get("2PT_T", 0) or 0),
+        )
 
-                    "t3_r": int(p.get("3PT_R", 0) or 0),
 
-                    "t3_t": int(p.get("3PT_T", 0) or 0),
 
-                    "tl_r": int(p.get("TL_R", 0) or 0),
+    ppg = round(tot_pts / gp, 1) if gp > 0 else 0.0
 
-                    "tl_t": int(p.get("TL_T", 0) or 0),
+    rpg = round((tot_rim_o + tot_rim_d) / gp, 1) if gp > 0 else 0.0
 
-                    "rim_tot": int(p.get("RIM_O", 0) or 0) + int(p.get("RIM_D", 0) or 0),
+    apg = round(tot_ass / gp, 1) if gp > 0 else 0.0
 
-                    "ass": int(p.get("ASS", 0) or 0),
+    eff_pg = round(tot_eff / gp, 1) if gp > 0 else 0.0
 
-                    "pm": pm_val,
 
-                }
 
-            )
+    return {
 
+        "name": target_clean,
 
+        "team": team_name,
 
-    out = []
+        "num": jersey_num,
 
-    for rec in agg.values():
+        "gp": gp,
 
-        pg = rec["pg"]
+        "ne_count": ne_count,
 
-        rec["ppg"] = round(rec["pts"] / pg, 1) if pg > 0 else 0.0
+        "starts": starts,
 
-        rec["min_avg"] = round(rec["min_tot"] / rec["min_g"], 1) if rec["min_g"] > 0 else 0.0
+        "tot_pts": tot_pts,
 
-        rec["rpg"] = round((rec["rim_o"] + rec["rim_d"]) / pg, 1) if pg > 0 else 0.0
+        "ppg": ppg,
 
-        rec["apg"] = round(rec["ass"] / pg, 1) if pg > 0 else 0.0
+        "tot_2pt_r": tot_2pt_r,
 
-        rec["pm_avg"] = round(rec["pm"] / pg, 1) if pg > 0 else 0.0
+        "tot_2pt_t": tot_2pt_t,
 
-        out.append(rec)
+        "tot_3pt_r": tot_3pt_r,
 
+        "tot_3pt_t": tot_3pt_t,
 
+        "tot_tl_r": tot_tl_r,
 
-    return sorted(out, key=lambda r: (_jersey_sort_key(r["num"]), -r["pts"], r["name"]))
+        "tot_tl_t": tot_tl_t,
 
+        "tot_rim": tot_rim_o + tot_rim_d,
 
+        "rpg": rpg,
 
+        "tot_ass": tot_ass,
 
+        "apg": apg,
 
-def _render_player_detail_view(
+        "tot_fc": tot_fc,
 
-    player_rec: dict,
+        "tot_fs": tot_fs,
+
+        "tot_pal_p": tot_pal_p,
+
+        "tot_pal_r": tot_pal_r,
+
+        "tot_st_d": tot_st_d,
+
+        "tot_st_s": tot_st_s,
+
+        "tot_eff": tot_eff,
+
+        "eff_pg": eff_pg,
+
+        "has_adv": has_adv,
+
+        "logs": match_logs,
+
+    }
+
+
+
+
+
+@st.dialog("Scheda Statistica Giocatore", width="large")
+
+def _show_player_detail_dialog(
 
     team_name: str,
+
+    player_name: str,
+
+    games_df: pd.DataFrame,
 
     logo_html_map: dict[str, str],
 
 ) -> None:
 
-    if st.button(f"← Torna al Roster di {team_name}"):
+    st.markdown(CALENDAR_CSS + TEAM_PAGE_CSS, unsafe_allow_html=True)
 
-        st.query_params["team"] = team_name
+    prof = _collect_player_season_profile(team_name, player_name, games_df)
+
+
+
+    team_src = logo_html_map.get(f"raw_src::{team_name}", "")
+
+    team_logo_img = f'<img src="{team_src}" alt="" />' if team_src else "🏀"
+
+    num_prefix = f'<span class="pm-jersey-tag">{_format_jersey_display(prof["num"])}</span>' if prof["num"] != "" else ""
+
+
+
+    hero_html = (
+
+        '<div class="pm-hero-card">'
+
+        '<div>'
+
+        f'<div class="pm-name-title">{num_prefix}{html_lib.escape(prof["name"])}</div>'
+
+        f'<div class="pm-team-sub">{team_logo_img}<span>{html_lib.escape(team_name)}</span></div>'
+
+        '</div>'
+
+        f'<div style="text-align:right;font-size:11.5px;font-weight:800;color:#bae6fd;">'
+
+        f'Presenze: <span style="color:#fbbf24;font-size:14px;">{prof["gp"]}</span>'
+
+        f'{f" ({prof[\"ne_count\"]} N.E.)" if prof["ne_count"] > 0 else ""}'
+
+        '</div>'
+
+        '</div>'
+
+    )
+
+    st.markdown(hero_html, unsafe_allow_html=True)
+
+
+
+    if prof["has_adv"]:
+
+        kpi_html = (
+
+            '<div class="pm-kpi-grid">'
+
+            f'<div class="pm-kpi-box"><div class="pm-kpi-lbl">Punti / Partita</div><div class="pm-kpi-val gold">{prof["ppg"]:.1f}</div></div>'
+
+            f'<div class="pm-kpi-box"><div class="pm-kpi-lbl">Punti Totali</div><div class="pm-kpi-val">{prof["tot_pts"]}</div></div>'
+
+            f'<div class="pm-kpi-box"><div class="pm-kpi-lbl">Rimbalzi / Partita</div><div class="pm-kpi-val">{prof["rpg"]:.1f}</div></div>'
+
+            f'<div class="pm-kpi-box"><div class="pm-kpi-lbl">Assist / Partita</div><div class="pm-kpi-val">{prof["apg"]:.1f}</div></div>'
+
+            '</div>'
+
+            '<div class="pm-extra-bar">'
+
+            f'2PT: <b>{prof["tot_2pt_r"]}/{prof["tot_2pt_t"]}</b> ({_pct_str(prof["tot_2pt_r"], prof["tot_2pt_t"])}) &nbsp;•&nbsp; '
+
+            f'3PT: <b>{prof["tot_3pt_r"]}/{prof["tot_3pt_t"]}</b> ({_pct_str(prof["tot_3pt_r"], prof["tot_3pt_t"])}) &nbsp;•&nbsp; '
+
+            f'TL: <b>{prof["tot_tl_r"]}/{prof["tot_tl_t"]}</b> ({_pct_str(prof["tot_tl_r"], prof["tot_tl_t"])}) &nbsp;•&nbsp; '
+
+            f'Falli C/S: <b>{prof["tot_fc"]}/{prof["tot_fs"]}</b> &nbsp;•&nbsp; '
+
+            f'Palle P/R: <b>{prof["tot_pal_p"]}/{prof["tot_pal_r"]}</b> &nbsp;•&nbsp; '
+
+            f'EFF: <b>{prof["tot_eff"]}</b>'
+
+            '</div>'
+
+        )
+
+    else:
+
+        kpi_html = (
+
+            '<div class="pm-kpi-grid">'
+
+            f'<div class="pm-kpi-box"><div class="pm-kpi-lbl">Punti / Partita</div><div class="pm-kpi-val gold">{prof["ppg"]:.1f}</div></div>'
+
+            f'<div class="pm-kpi-box"><div class="pm-kpi-lbl">Punti Totali</div><div class="pm-kpi-val">{prof["tot_pts"]}</div></div>'
+
+            f'<div class="pm-kpi-box"><div class="pm-kpi-lbl">Partite Giocate</div><div class="pm-kpi-val">{prof["gp"]}</div></div>'
+
+            f'<div class="pm-kpi-box"><div class="pm-kpi-lbl">Triple Segnate</div><div class="pm-kpi-val">{prof["tot_3pt_r"]}</div></div>'
+
+            '</div>'
+
+        )
+
+    st.markdown(kpi_html, unsafe_allow_html=True)
+
+
+
+    st.markdown('<div class="pm-hist-section-title">📅 Storico Partite Giocate</div>', unsafe_allow_html=True)
+
+
+
+    if not prof["logs"]:
+
+        st.info("Nessuna partita giocata registrata finora per questo giocatore.")
+
+    else:
+
+        cards_html = []
+
+        for entry in prof["logs"]:
+
+            g = entry["game"]
+
+            gid = quote(str(g.ID_Partita), safe="")
+
+            giornata = int(g.Giornata)
+
+            date_lbl, _ = _format_cal_date_and_time(str(g.Data))
+
+            casa = str(g.Casa)
+
+            trasferta = str(g.Trasferta)
+
+            p_casa = int(g.Punti_Casa)
+
+            p_trasf = int(g.Punti_Trasferta)
+
+            home_src = logo_html_map.get(f"raw_src::{casa}", "")
+
+            away_src = logo_html_map.get(f"raw_src::{trasferta}", "")
+
+            home_logo = f'<img class="cal-side-logo" src="{home_src}" alt="" />' if home_src else "🏀"
+
+            away_logo = f'<img class="cal-side-logo" src="{away_src}" alt="" />' if away_src else "🏀"
+
+
+
+            home_win = p_casa > p_trasf
+
+            away_win = p_trasf > p_casa
+
+            h_name_cls = "cal-side-name win" if home_win else "cal-side-name"
+
+            a_name_cls = "cal-side-name win" if away_win else "cal-side-name"
+
+            h_pts_cls = "cal-pts-win" if home_win else "cal-pts-lose"
+
+            a_pts_cls = "cal-pts-win" if away_win else "cal-pts-lose"
+
+
+
+            if entry["is_ne"]:
+
+                pills_html = '<span class="pm-stat-chip">N.E. (Non Entrato)</span>'
+
+            else:
+
+                pills = [f'<span class="pm-stat-chip pts">{entry["pts"]} PT</span>']
+
+                if str(entry["min"]).strip() not in ("", "0", "0:00", "00:00"):
+
+                    pills.append(f'<span class="pm-stat-chip">MIN {html_lib.escape(entry["min"])}</span>')
+
+                if entry["sf"]:
+
+                    pills.append('<span class="pm-stat-chip" style="color:#4ade80;">Quintetto</span>')
+
+                if entry["t2_t"] > 0 or entry["t2_r"] > 0:
+
+                    pills.append(f'<span class="pm-stat-chip">2PT {entry["t2_r"]}/{entry["t2_t"]}</span>')
+
+                if entry["t3_t"] > 0 or entry["t3_r"] > 0:
+
+                    t3_txt = f"{entry['t3_r']}/{entry['t3_t']}" if entry["t3_t"] > 0 else f"{entry['t3_r']}"
+
+                    pills.append(f'<span class="pm-stat-chip">3PT {t3_txt}</span>')
+
+                if entry["tl_t"] > 0 or entry["tl_r"] > 0:
+
+                    pills.append(f'<span class="pm-stat-chip">TL {entry["tl_r"]}/{entry["tl_t"]}</span>')
+
+                if entry["rim_tot"] > 0:
+
+                    pills.append(f'<span class="pm-stat-chip">RIM {entry["rim_tot"]}</span>')
+
+                if entry["ass"] > 0:
+
+                    pills.append(f'<span class="pm-stat-chip">ASS {entry["ass"]}</span>')
+
+                if entry["fc"] > 0:
+
+                    pills.append(f'<span class="pm-stat-chip">FC {entry["fc"]}</span>')
+
+                if entry["eff"] != 0:
+
+                    pills.append(f'<span class="pm-stat-chip">EFF {entry["eff"]}</span>')
+
+                if entry["pm"] != 0:
+
+                    pills.append(f'<span class="pm-stat-chip">+/- {_format_plus_minus(entry["pm"])}</span>')
+
+                pills_html = "".join(pills)
+
+
+
+            cards_html.append(
+
+                '<div class="pm-game-card">'
+
+                f'<a href="?match={gid}" target="_self" style="text-decoration:none;color:inherit;">'
+
+                '<div class="pm-game-row">'
+
+                '<div class="cal-round-col">'
+
+                f'<div class="cal-round-num">Giornata {giornata}</div>'
+
+                f'<div class="cal-round-date">{html_lib.escape(date_lbl)}</div>'
+
+                '</div>'
+
+                f'<div class="cal-side-home"><span class="{h_name_cls}">{html_lib.escape(casa)}</span>{home_logo}</div>'
+
+                f'<div class="cal-score-box"><div class="cal-score-line"><span class="{h_pts_cls}">{p_casa}</span> <span style="color:#64748b;">-</span> <span class="{a_pts_cls}">{p_trasf}</span></div></div>'
+
+                f'<div class="cal-side-away">{away_logo}<span class="{a_name_cls}">{html_lib.escape(trasferta)}</span></div>'
+
+                '</div></a>'
+
+                '<div class="pm-game-footer">'
+
+                '<span style="font-weight:800;color:#94a3b8;text-transform:uppercase;font-size:10.5px;">Prestazione:</span>'
+
+                f'<div class="pm-stat-pills">{pills_html}</div>'
+
+                '</div>'
+
+                '</div>'
+
+            )
+
+        st.markdown("".join(cards_html), unsafe_allow_html=True)
+
+
+
+    if st.button("Chiudi Scheda Giocatore", key="close_player_dialog_btn", use_container_width=True):
 
         if "player" in st.query_params:
 
@@ -11442,187 +11686,375 @@ def _render_player_detail_view(
 
 
 
-    src = logo_html_map.get(f"raw_src::{team_name}", "")
 
-    img_tag = f'<img src="{src}" alt="" />' if src else "<span>🏀</span>"
 
-    j_disp = _format_jersey_display(player_rec.get("num"), "")
+def _aggregate_team_roster_stats(team_name: str, games_df: pd.DataFrame) -> list[dict]:
 
-    j_tag = f'<span class="pm-jersey-tag">{j_disp}</span>' if j_disp else ""
+    team_games = games_df[
 
+        (
 
+            (games_df["Casa"] == team_name)
 
-    st.markdown(
+            | (games_df["Trasferta"] == team_name)
 
-        f'<div class="pm-hero-card">'
+        )
 
-        f'<div>'
+        & (games_df["Stato"].astype(str).str.strip().str.lower() == "giocata")
 
-        f'<div class="pm-name-title">{j_tag}{html_lib.escape(player_rec["name"])}</div>'
+    ].sort_values(by=["Giornata", "ID_Partita"])
 
-        f'<div class="pm-team-sub">{img_tag}<span>{html_lib.escape(team_name)}</span></div>'
 
-        f'</div>'
 
-        f'<div style="text-align:right;">'
+    agg: dict[str, dict] = {}
 
-        f'<div style="font-size:11px;color:#94a3b8;font-weight:800;text-transform:uppercase;">Gare Disputate</div>'
+    for g in team_games.itertuples(index=False):
 
-        f'<div style="font-size:24px;font-weight:900;color:#fbbf24;">{player_rec["pg"]}</div>'
+        gid = str(g.ID_Partita)
 
-        f'</div>'
+        is_home = str(g.Casa) == team_name
 
-        f'</div>',
+        det = _get_match_detail(gid)
 
-        unsafe_allow_html=True,
+        plist = det["home_players"] if is_home else det["away_players"]
 
-    )
+        for p in plist:
 
+            raw_name = str(p.get("Giocatore", "")).strip()
 
+            if not raw_name:
 
-    min_s = f'{player_rec["min_avg"]:.1f}\'' if player_rec["min_avg"] > 0 else "—"
+                continue
 
-    pm_s = _format_plus_minus(int(round(player_rec["pm_avg"]))) if player_rec["has_pm"] else "—"
+            is_ne = "(N.E.)" in raw_name.upper() or "(NE)" in raw_name.upper()
 
+            clean_name = re.sub(r"\s*\(N\.?E\.?\)", "", raw_name, flags=re.IGNORECASE).strip()
 
+            if not clean_name:
 
-    st.markdown(
+                continue
 
-        f'<div class="pm-kpi-grid">'
 
-        f'<div class="pm-kpi-box"><div class="pm-kpi-lbl">Media Punti</div><div class="pm-kpi-val gold">{player_rec["ppg"]:.1f}</div></div>'
 
-        f'<div class="pm-kpi-box"><div class="pm-kpi-lbl">Punti Totali</div><div class="pm-kpi-val">{player_rec["pts"]}</div></div>'
+            if clean_name not in agg:
 
-        f'<div class="pm-kpi-box"><div class="pm-kpi-lbl">Minuti / Gara</div><div class="pm-kpi-val">{min_s}</div></div>'
+                agg[clean_name] = {
 
-        f'<div class="pm-kpi-box"><div class="pm-kpi-lbl">+/- Medio</div><div class="pm-kpi-val">{pm_s}</div></div>'
+                    "Giocatore": clean_name,
 
-        f'</div>',
+                    "NUM": "",
 
-        unsafe_allow_html=True,
+                    "G": 0,
 
-    )
+                    "NE": 0,
 
+                    "SF": 0,
 
+                    "PUN": 0,
 
-    extra_parts = [
+                    "F_C": 0,
 
-        f"Tiri 2P: {player_rec['t2_r']}/{player_rec['t2_t']} ({_pct_str(player_rec['t2_r'], player_rec['t2_t'])})"
+                    "F_S": 0,
 
-        if player_rec["t2_t"] > 0
+                    "2PT_R": 0,
 
-        else f"Tiri 2P realizzati: {player_rec['t2_r']}",
+                    "2PT_T": 0,
 
-        f"Tiri 3P: {player_rec['t3_r']}/{player_rec['t3_t']} ({_pct_str(player_rec['t3_r'], player_rec['t3_t'])})"
+                    "3PT_R": 0,
 
-        if player_rec["t3_t"] > 0
+                    "3PT_T": 0,
 
-        else f"Tiri 3P realizzati: {player_rec['t3_r']}",
+                    "TL_R": 0,
 
-        f"Tiri Liberi: {player_rec['tl_r']}/{player_rec['tl_t']} ({_pct_str(player_rec['tl_r'], player_rec['tl_t'])})"
+                    "TL_T": 0,
 
-        if player_rec["tl_t"] > 0
+                    "RIM_O": 0,
 
-        else f"Tiri Liberi realizzati: {player_rec['tl_r']}",
+                    "RIM_D": 0,
 
-        f"Rimbalzi/G: {player_rec['rpg']:.1f}",
+                    "ASS": 0,
 
-        f"Assist/G: {player_rec['apg']:.1f}",
+                    "PAL_P": 0,
 
-    ]
+                    "PAL_R": 0,
 
-    st.markdown(f'<div class="pm-extra-bar">{" • ".join(extra_parts)}</div>', unsafe_allow_html=True)
+                    "ST_D": 0,
 
-    st.markdown('<div class="pm-hist-section-title">📅 Storico Partite Giocate</div>', unsafe_allow_html=True)
+                    "ST_S": 0,
 
+                    "EFF": 0,
 
+                }
 
-    for gm in sorted(player_rec["games"], key=lambda x: -x["giornata"]):
 
-        gid = quote(str(gm["game_id"]), safe="")
 
-        chips = [f'<span class="pm-stat-chip pts">{gm["pts"]} PT</span>']
+            rec = agg[clean_name]
 
-        if str(gm["min"]).strip() not in ("", "0", "00:00"):
+            p_num = _normalize_jersey_str(p.get("NUM", ""), raw_name)
 
-            chips.append(f'<span class="pm-stat-chip">MIN {html_lib.escape(str(gm["min"]))}</span>')
+            if p_num != "" and rec["NUM"] == "":
 
-        if gm["t2_r"] or gm["t2_t"]:
+                rec["NUM"] = p_num
 
-            chips.append(f'<span class="pm-stat-chip">2P {gm["t2_r"]}/{gm["t2_t"]}</span>' if gm["t2_t"] else f'<span class="pm-stat-chip">2P {gm["t2_r"]}</span>')
 
-        if gm["t3_r"] or gm["t3_t"]:
 
-            chips.append(f'<span class="pm-stat-chip">3P {gm["t3_r"]}/{gm["t3_t"]}</span>' if gm["t3_t"] else f'<span class="pm-stat-chip">3P {gm["t3_r"]}</span>')
+            if is_ne:
 
-        if gm["tl_r"] or gm["tl_t"]:
+                rec["NE"] += 1
 
-            chips.append(f'<span class="pm-stat-chip">TL {gm["tl_r"]}/{gm["tl_t"]}</span>' if gm["tl_t"] else f'<span class="pm-stat-chip">TL {gm["tl_r"]}</span>')
+            else:
 
-        if gm["rim_tot"]:
+                rec["G"] += 1
 
-            chips.append(f'<span class="pm-stat-chip">RIM {gm["rim_tot"]}</span>')
+                if p.get("SF"):
 
-        if gm["ass"]:
+                    rec["SF"] += 1
 
-            chips.append(f'<span class="pm-stat-chip">ASS {gm["ass"]}</span>')
+                for k in (
 
-        if gm["pm"] != 0:
+                    "PUN", "F_C", "F_S", "2PT_R", "2PT_T",
 
-            chips.append(f'<span class="pm-stat-chip">+/- {_format_plus_minus(gm["pm"])}</span>')
+                    "3PT_R", "3PT_T", "TL_R", "TL_T",
 
+                    "RIM_O", "RIM_D", "ASS", "PAL_P", "PAL_R",
 
+                    "ST_D", "ST_S", "EFF",
+
+                ):
+
+                    rec[k] += int(p.get(k, 0) or 0)
+
+
+
+    def _sort_key(item: dict) -> tuple:
+
+        num_str = _normalize_jersey_str(item.get("NUM", ""))
+
+        if num_str != "":
+
+            return (0, _jersey_sort_key(num_str), item["Giocatore"])
+
+        return (1, 999.0, item["Giocatore"])
+
+
+
+    return sorted(agg.values(), key=_sort_key)
+
+
+
+
+
+def _render_team_roster_stats_table(team_name: str, roster_stats: list[dict]) -> None:
+
+    st.markdown(TEAM_PAGE_CSS, unsafe_allow_html=True)
+
+    if not roster_stats:
 
         st.markdown(
 
-            f'<div class="pm-game-card">'
+            '<div class="tp-stats-card">'
 
-            f'<a href="?match={gid}" target="_self" style="text-decoration:none;color:inherit;">'
+            '<div class="tp-stats-head"><span>📊 Roster &amp; Statistiche Giocatori</span></div>'
 
-            f'<div class="pm-game-row">'
+            '<div style="padding:18px;color:#475569;font-size:13px;font-weight:700;">'
 
-            f'<div style="font-size:11px;font-weight:800;color:#fbbf24;">{gm["giornata"]}ª Giornata<div style="color:#94a3b8;font-size:10px;">{html_lib.escape(gm["data"])}</div></div>'
+            "Nessuna statistica giocatore disponibile al momento per questa squadra."
 
-            f'<div style="text-align:right;font-weight:800;color:#f8fafc;font-size:12px;">{html_lib.escape(gm["casa"])}</div>'
-
-            f'<div style="text-align:center;font-weight:900;color:#fbbf24;font-size:15px;">{gm["p_casa"]} - {gm["p_trasf"]}</div>'
-
-            f'<div style="text-align:left;font-weight:800;color:#f8fafc;font-size:12px;">{html_lib.escape(gm["trasferta"])}</div>'
-
-            f'</div>'
-
-            f'</a>'
-
-            f'<div class="pm-game-footer">'
-
-            f'<div class="pm-stat-pills">{"".join(chips)}</div>'
-
-            f'<a href="?match={gid}" target="_self" style="color:#fbbf24;font-weight:800;text-decoration:none;font-size:11px;">Tabellino gara →</a>'
-
-            f'</div>'
-
-            f'</div>',
+            "</div></div>",
 
             unsafe_allow_html=True,
 
         )
 
+        return
+
+
+
+    has_adv = any(
+
+        (r["2PT_T"] + r["3PT_T"] + r["TL_T"] + r["RIM_O"] + r["RIM_D"] + r["ASS"] + r["F_C"]) > 0
+
+        for r in roster_stats
+
+    )
+
+    team_q = quote(team_name, safe="")
+
+
+
+    rows_html = []
+
+    for r in roster_stats:
+
+        gp = int(r["G"])
+
+        ppg = f"{(r['PUN'] / gp):.1f}" if gp > 0 else "0.0"
+
+        num_disp = _format_jersey_display(r["NUM"])
+
+        gp_disp = f"{gp}" + (f" (+{r['NE']} NE)" if r["NE"] > 0 else "")
+
+        p_q = quote(r["Giocatore"], safe="")
+
+        player_link_html = (
+
+            f'<a class="tp-player-link" href="?team={team_q}&player={p_q}" target="_self">'
+
+            f'{html_lib.escape(r["Giocatore"])}</a>'
+
+        )
+
+        if not has_adv:
+
+            rows_html.append(
+
+                "<tr>"
+
+                f'<td class="num-col">{html_lib.escape(num_disp)}</td>'
+
+                f'<td class="name-col">{player_link_html}</td>'
+
+                f"<td>{gp_disp}</td>"
+
+                f'<td class="pts-col">{r["PUN"]}</td>'
+
+                f"<td><b>{ppg}</b></td>"
+
+                f"<td>{r['3PT_R']}</td>"
+
+                "</tr>"
+
+            )
+
+        else:
+
+            rim_tot = r["RIM_O"] + r["RIM_D"]
+
+            rpg = f"{(rim_tot / gp):.1f}" if gp > 0 else "0.0"
+
+            apg = f"{(r['ASS'] / gp):.1f}" if gp > 0 else "0.0"
+
+            rows_html.append(
+
+                "<tr>"
+
+                f'<td class="num-col">{html_lib.escape(num_disp)}</td>'
+
+                f'<td class="name-col">{player_link_html}</td>'
+
+                f"<td>{gp_disp}</td>"
+
+                f'<td class="pts-col">{r["PUN"]}</td>'
+
+                f"<td><b>{ppg}</b></td>"
+
+                f"<td>{r['2PT_R']}/{r['2PT_T']}</td>"
+
+                f"<td>{r['3PT_R']}/{r['3PT_T']}</td>"
+
+                f"<td>{r['TL_R']}/{r['TL_T']}</td>"
+
+                f"<td>{rim_tot} ({rpg})</td>"
+
+                f"<td>{r['ASS']} ({apg})</td>"
+
+                f"<td>{r['F_C']}</td>"
+
+                f"<td>{r['F_S']}</td>"
+
+                f"<td>{r['EFF']}</td>"
+
+                "</tr>"
+
+            )
+
+
+
+    if not has_adv:
+
+        thead_html = (
+
+            "<tr>"
+
+            "<th>#</th>"
+
+            '<th class="left-col">GIOCATORE (CLICCA PER STORICO)</th>'
+
+            "<th>G</th>"
+
+            '<th class="hi-col">PUN TOT</th>'
+
+            "<th>MEDIA PPG</th>"
+
+            "<th>3PT SEGNATI</th>"
+
+            "</tr>"
+
+        )
+
+    else:
+
+        thead_html = (
+
+            "<tr>"
+
+            "<th>#</th>"
+
+            '<th class="left-col">GIOCATORE (CLICCA PER STORICO)</th>'
+
+            "<th>G</th>"
+
+            '<th class="hi-col">PUN TOT</th>'
+
+            "<th>PPG</th>"
+
+            "<th>2PT R/T</th>"
+
+            "<th>3PT R/T</th>"
+
+            "<th>TL R/T</th>"
+
+            "<th>RIM (RPG)</th>"
+
+            "<th>ASS (APG)</th>"
+
+            "<th>FC</th>"
+
+            "<th>FS</th>"
+
+            "<th>EFF</th>"
+
+            "</tr>"
+
+        )
+
+
+
+    table_html = (
+
+        '<div class="tp-stats-card">'
+
+        f'<div class="tp-stats-head"><span>📊 Roster &amp; Statistiche Giocatori ({len(roster_stats)} atleti)</span>'
+
+        '<span style="font-size:11px;color:#fbbf24;">Clicca sul nome per storico partite • Ordinati per # Maglia</span></div>'
+
+        '<div class="tp-table-wrap"><table class="tp-stats-table">'
+
+        f"<thead>{thead_html}</thead>"
+
+        f"<tbody>{''.join(rows_html)}</tbody>"
+
+        "</table></div></div>"
+
+    )
+
+    st.markdown(table_html, unsafe_allow_html=True)
 
 
 
 
-def render_team_detail_page(
 
-    team_name: str,
-
-    games_df: pd.DataFrame,
-
-    logo_html_map: dict[str, str],
-
-    player_param: str = "",
-
-) -> None:
+def render_team_detail_page(team_name: str, games_df: pd.DataFrame, logo_html_map: dict[str, str]) -> None:
 
     st.markdown(MATCH_DETAIL_CSS + CALENDAR_CSS + TEAM_PAGE_CSS, unsafe_allow_html=True)
 
@@ -11630,9 +12062,9 @@ def render_team_detail_page(
 
     if not girone:
 
-        st.warning("Squadra non trovata.")
+        st.error("Squadra non trovata.")
 
-        if st.button("← Torna alla dashboard"):
+        if st.button("← Torna alle Classifiche"):
 
             st.query_params.clear()
 
@@ -11642,7 +12074,15 @@ def render_team_detail_page(
 
 
 
-    if st.button("← Torna alle Classifiche e Calendario"):
+    selected_player = str(st.query_params.get("player", "")).strip()
+
+    if selected_player:
+
+        _show_player_detail_dialog(team_name, selected_player, games_df, logo_html_map)
+
+
+
+    if st.button("← Torna a Classifiche e Calendario", key="back_from_team"):
 
         st.query_params.clear()
 
@@ -11650,517 +12090,265 @@ def render_team_detail_page(
 
 
 
-    standings = compute_standings(girone, games_df)
+    standings = compute_standings(girone, games_df, apply_manual=True)
 
     pos = next((i for i, r in enumerate(standings, start=1) if r["squadra"] == team_name), 0)
 
-    row_st = next((r for r in standings if r["squadra"] == team_name), None)
+    row_stats = next((r for r in standings if r["squadra"] == team_name), None)
 
 
 
-    hero_logo = logo_html_map.get(f"hero::{team_name}", "")
+    logo_hero = logo_html_map.get(f"hero::{team_name}", '<div class="md-logo-box">🏀</div>')
 
-    pal = _get_team_palette(team_name)
+    hero_html = (
 
-    st.markdown(
+        f'<div class="team-hero">{logo_hero}'
 
-        f'<div class="team-hero">{hero_logo}'
+        f'<div><div class="team-hero-title">{html_lib.escape(team_name)}</div>'
 
-        f'<div><div class="team-hero-title">{team_name}</div>'
+        f'<div class="team-hero-sub">{html_lib.escape(girone)} • {pos}° posto in classifica • {row_stats["pts"] if row_stats else 0} Punti</div>'
 
-        f'<div class="team-hero-sub">{girone} • {pos}° in Classifica • Colori sociali: {pal["label"]}</div></div></div>',
+        f"</div></div>"
 
-        unsafe_allow_html=True,
+    )
+
+    st.markdown(hero_html, unsafe_allow_html=True)
+
+
+
+    if row_stats:
+
+        diff_val = row_stats["diff"]
+
+        diff_str = f"+{diff_val}" if diff_val > 0 else str(diff_val)
+
+        kpi_html = (
+
+            '<div class="kpi-grid">'
+
+            f'<div class="kpi-card"><div class="kpi-label">Giocate</div><div class="kpi-val">{row_stats["p"]}</div></div>'
+
+            f'<div class="kpi-card"><div class="kpi-label">Vinte</div><div class="kpi-val" style="color:#4ade80;">{row_stats["w"]}</div></div>'
+
+            f'<div class="kpi-card"><div class="kpi-label">Perse</div><div class="kpi-val" style="color:#f87171;">{row_stats["l"]}</div></div>'
+
+            f'<div class="kpi-card"><div class="kpi-label">PF / G</div><div class="kpi-val">{row_stats["pf_g"]:.1f}</div></div>'
+
+            f'<div class="kpi-card"><div class="kpi-label">PS / G</div><div class="kpi-val">{row_stats["ps_g"]:.1f}</div></div>'
+
+            f'<div class="kpi-card"><div class="kpi-label">Diff Canestri</div><div class="kpi-val">{diff_str}</div></div>'
+
+            f'<div class="kpi-card"><div class="kpi-label">Casa</div><div class="kpi-val">{row_stats["home_w"]}-{row_stats["home_l"]}</div></div>'
+
+            f'<div class="kpi-card"><div class="kpi-label">Trasferta</div><div class="kpi-val">{row_stats["away_w"]}-{row_stats["away_l"]}</div></div>'
+
+            "</div>"
+
+        )
+
+        st.markdown(kpi_html, unsafe_allow_html=True)
+
+
+
+    st.markdown("#### 👕 Roster & Statistiche Giocatori")
+
+    roster_stats = _aggregate_team_roster_stats(team_name, games_df)
+
+    _render_team_roster_stats_table(team_name, roster_stats)
+
+
+
+    st.markdown("#### 📅 Tutte le Partite della Squadra (Andata e Ritorno)")
+
+    team_games = games_df[
+
+        (games_df["Casa"] == team_name) | (games_df["Trasferta"] == team_name)
+
+    ].sort_values(by=["Giornata", "ID_Partita"])
+
+    _render_calendar_table_block(team_games, logo_html_map)
+
+
+
+
+
+# ==========================================
+
+# TAB SQUADRE (GRIGLIA LOGHI GRANDI 4-4-3)
+
+# ==========================================
+
+
+
+
+
+def _render_team_square_card(
+
+    r: dict,
+
+    pos: int,
+
+    logo_html_map: dict[str, str],
+
+) -> str:
+
+    squadra = str(r["squadra"])
+
+    team_q = quote(squadra, safe="")
+
+    src = logo_html_map.get(f"raw_src::{squadra}", "")
+
+
+
+    watermark_html = f'<img class="ts-watermark" src="{src}" alt="" loading="lazy" />' if src else ""
+
+    logo_inner = f'<img src="{src}" alt="{html_lib.escape(squadra)}" loading="lazy" />' if src else '<span style="font-size:48px;">🏀</span>'
+
+
+
+    diff_val = int(r["diff"])
+
+    diff_str = f"+{diff_val}" if diff_val > 0 else str(diff_val)
+
+    diff_cls = "ts-diff-pos" if diff_val > 0 else ("ts-diff-neg" if diff_val < 0 else "ts-diff-zero")
+
+
+
+    recent = r.get("streak_events", [])[-5:]
+
+    if recent:
+
+        pills = "".join(
+
+            f'<span class="{"ts-mini-w" if ev["res"] == "W" else "ts-mini-l"}">{ev["res"]}</span>'
+
+            for ev in recent
+
+        )
+
+    else:
+
+        pills = '<span class="ts-mini-none">Nessuna gara</span>'
+
+
+
+    return (
+
+        f'<a class="team-tile-link" href="?team={team_q}" target="_self">'
+
+        '<div class="team-square-card">'
+
+        f"{watermark_html}"
+
+        '<div class="ts-top-row">'
+
+        f'<span class="ts-pos-pill">{pos}° Posto</span>'
+
+        f'<span class="ts-pts-pill">{r["pts"]} PT</span>'
+
+        "</div>"
+
+        '<div class="ts-logo-stage">'
+
+        f'<div class="ts-logo-box">{logo_inner}</div>'
+
+        "</div>"
+
+        '<div class="ts-bottom-panel">'
+
+        '<div class="ts-metrics-row">'
+
+        f'<span>Record: <span class="ts-rec-w">{r["w"]}V</span>-<span class="ts-rec-l">{r["l"]}P</span></span>'
+
+        f'<span>Diff: <span class="{diff_cls}">{diff_str}</span></span>'
+
+        "</div>"
+
+        f'<div class="ts-streak-pills">{pills}</div>'
+
+        "</div>"
+
+        "</div>"
+
+        f'<div class="ts-caption-below">{html_lib.escape(squadra)}</div>'
+
+        "</a>"
 
     )
 
 
 
-    if row_st:
 
-        diff_s = f"+{row_st['diff']}" if row_st["diff"] > 0 else str(row_st["diff"])
 
-        st.markdown(
+def render_teams_tab(games_df: pd.DataFrame, logo_html_map: dict[str, str]) -> None:
 
-            f'<div class="kpi-grid">'
+    st.markdown(TEAMS_GRID_CSS, unsafe_allow_html=True)
 
-            f'<div class="kpi-card"><div class="kpi-label">Punti</div><div class="kpi-val">{row_st["pts"]}</div></div>'
+    st.markdown("### 🏟️ Squadre Partecipanti — Serie DR2 Puglia")
 
-            f'<div class="kpi-card"><div class="kpi-label">Gare</div><div class="kpi-val">{row_st["p"]}</div></div>'
+    st.caption(
 
-            f'<div class="kpi-card"><div class="kpi-label">Vinte</div><div class="kpi-val">{row_st["w"]}</div></div>'
+        "Seleziona un girone e clicca sul riquadro di una squadra per aprire la sua scheda completa con statistiche, calendario e andamento."
 
-            f'<div class="kpi-card"><div class="kpi-label">Perse</div><div class="kpi-val">{row_st["l"]}</div></div>'
+    )
 
-            f'<div class="kpi-card"><div class="kpi-label">PF / Gara</div><div class="kpi-val">{row_st["pf_g"]:.1f}</div></div>'
 
-            f'<div class="kpi-card"><div class="kpi-label">PS / Gara</div><div class="kpi-val">{row_st["ps_g"]:.1f}</div></div>'
 
-            f'<div class="kpi-card"><div class="kpi-label">Diff. Punti</div><div class="kpi-val">{diff_s}</div></div>'
+    girone_sel = st.radio(
 
-            f'</div>',
+        "Seleziona il Girone:",
 
-            unsafe_allow_html=True,
+        ["Girone A", "Girone B", "Girone C"],
 
-        )
+        horizontal=True,
 
+        key="teams_tab_girone_radio",
 
+    )
 
-    agg_players = _aggregate_team_player_stats(team_name, girone, games_df)
 
-    if player_param.strip():
 
-        target_pk = _norm_player_key(player_param)
+    standings = compute_standings(girone_sel, games_df, apply_manual=True)
 
-        matched_p = next(
+    if not standings:
 
-            (
-
-                p
-
-                for p in agg_players
-
-                if p["player_key"] == target_pk or p["name"].lower() == player_param.strip().lower()
-
-            ),
-
-            None,
-
-        )
-
-        if matched_p:
-
-            _render_player_detail_view(matched_p, team_name, logo_html_map)
-
-            return
-
-
-
-    tab_roster, tab_cal_sq = st.tabs(["📊 Roster & Statistiche Stagionali", "📅 Calendario & Risultati Squadra"])
-
-
-
-    with tab_roster:
-
-        if not agg_players:
-
-            st.info("Nessun tabellino individuale disponibile per i giocatori di questa squadra.")
-
-        else:
-
-            trs = []
-
-            for p in agg_players:
-
-                j_disp = _format_jersey_display(p.get("num"), "—")
-
-                p_href = f"?team={quote(team_name, safe='')}&player={quote(p['name'], safe='')}"
-
-                min_s = f'{p["min_avg"]:.1f}\'' if p["min_avg"] > 0 else "—"
-
-                t2_s = f'{p["t2_r"]}/{p["t2_t"]}' if p["t2_t"] > 0 else str(p["t2_r"])
-
-                t3_s = f'{p["t3_r"]}/{p["t3_t"]}' if p["t3_t"] > 0 else str(p["t3_r"])
-
-                tl_s = f'{p["tl_r"]}/{p["tl_t"]}' if p["tl_t"] > 0 else str(p["tl_r"])
-
-                pm_s = _format_plus_minus(int(round(p["pm_avg"]))) if p["has_pm"] else "—"
-
-                trs.append(
-
-                    f"<tr>"
-
-                    f'<td class="num-col">{j_disp}</td>'
-
-                    f'<td class="name-col"><a class="tp-player-link" href="{p_href}" target="_self">{html_lib.escape(p["name"])}</a></td>'
-
-                    f"<td>{p['pg']}</td>"
-
-                    f"<td>{min_s}</td>"
-
-                    f'<td class="pts-col">{p["pts"]}</td>'
-
-                    f'<td class="pts-col">{p["ppg"]:.1f}</td>'
-
-                    f"<td>{t2_s}</td>"
-
-                    f"<td>{t3_s}</td>"
-
-                    f"<td>{tl_s}</td>"
-
-                    f"<td>{p['rpg']:.1f}</td>"
-
-                    f"<td>{p['apg']:.1f}</td>"
-
-                    f"<td>{pm_s}</td>"
-
-                    f"</tr>"
-
-                )
-
-            st.markdown(
-
-                f'<div class="tp-stats-card">'
-
-                f'<div class="tp-stats-head"><span>Giocatori a Referto ({len(agg_players)})</span><span>Clicca su un giocatore per lo storico gare</span></div>'
-
-                f'<div class="tp-table-wrap">'
-
-                f'<table class="tp-stats-table">'
-
-                f"<thead><tr>"
-
-                f"<th>#</th><th class='left-col'>Giocatore</th><th>PG</th><th>MIN/G</th>"
-
-                f"<th class='hi-col'>PTS</th><th class='hi-col'>PT/G</th>"
-
-                f"<th>2P</th><th>3P</th><th>TL</th><th>RIM/G</th><th>ASS/G</th><th>+/-</th>"
-
-                f"</tr></thead>"
-
-                f'<tbody>{"".join(trs)}</tbody>'
-
-                f"</table></div></div>",
-
-                unsafe_allow_html=True,
-
-            )
-
-
-
-    with tab_cal_sq:
-
-        t_games = games_df[
-
-            (games_df["Casa"] == team_name) | (games_df["Trasferta"] == team_name)
-
-        ].sort_values(by=["Giornata", "ID_Partita"])
-
-        render_calendar_cards(t_games, logo_html_map)
-
-
-
-
-
-# ==========================================
-
-# CALENDARIO E GRIGLIA SQUADRE
-
-# ==========================================
-
-
-
-
-
-def _split_date_time(raw_dt: str) -> tuple[str, str]:
-
-    tokens = str(raw_dt).strip().split()
-
-    if len(tokens) >= 3:
-
-        return f"{tokens[0]} {tokens[1]}", tokens[2]
-
-    if len(tokens) == 2:
-
-        return tokens[0], tokens[1]
-
-    return raw_dt, ""
-
-
-
-
-
-def _build_calendar_rows_html(df_slice: pd.DataFrame, logo_html_map: dict[str, str]) -> str:
-
-    rows: list[str] = [
-
-        '<div class="cal-board">'
-
-        '<div class="cal-board-head">'
-
-        '<div class="c-left">Giornata &amp; Data</div>'
-
-        '<div class="c-right">Squadra Casa</div>'
-
-        '<div class="c-center">Risultato</div>'
-
-        '<div class="c-left">Squadra Trasferta</div>'
-
-        '</div>'
-
-    ]
-
-    for g in df_slice.itertuples(index=False):
-
-        stato = str(g.Stato).strip()
-
-        is_played = stato.lower() == "giocata"
-
-        p_home = int(g.Punti_Casa)
-
-        p_away = int(g.Punti_Trasferta)
-
-        home_win = is_played and p_home > p_away
-
-        away_win = is_played and p_away > p_home
-
-
-
-        h_name_cls = "win" if home_win else ""
-
-        a_name_cls = "win" if away_win else ""
-
-
-
-        h_src = logo_html_map.get(f"raw_src::{g.Casa}", "")
-
-        a_src = logo_html_map.get(f"raw_src::{g.Trasferta}", "")
-
-        h_logo = f'<img class="cal-side-logo" src="{h_src}" alt="" loading="lazy" />' if h_src else '<div class="cal-side-logo">🏀</div>'
-
-        a_logo = f'<img class="cal-side-logo" src="{a_src}" alt="" loading="lazy" />' if a_src else '<div class="cal-side-logo">🏀</div>'
-
-
-
-        date_str, time_str = _split_date_time(str(g.Data))
-
-        when_label = f"{date_str} • {time_str}" if time_str else date_str
-
-
-
-        if is_played:
-
-            h_pts_cls = "cal-pts-win" if home_win else "cal-pts-lose"
-
-            a_pts_cls = "cal-pts-win" if away_win else "cal-pts-lose"
-
-            score_line = f'<span class="{h_pts_cls}">{p_home}</span> <span style="color:#64748b;">-</span> <span class="{a_pts_cls}">{p_away}</span>'
-
-            state_cls = "done"
-
-            state_txt = "FINALE"
-
-        else:
-
-            score_line = '<span class="cal-pts-vs">VS</span>'
-
-            state_cls = "todo"
-
-            state_txt = stato.upper()
-
-
-
-        gid = quote(str(g.ID_Partita), safe="")
-
-        rows.append(
-
-            f'<a class="cal-row-link" href="?match={gid}" target="_self">'
-
-            f'<div class="cal-row-card">'
-
-            f'<div class="cal-round-col">'
-
-            f'<div class="cal-round-league">DR2 • {g.Girone}</div>'
-
-            f'<div class="cal-round-num">{g.Giornata}ª Giornata</div>'
-
-            f'<div class="cal-round-date">{when_label}</div>'
-
-            f'</div>'
-
-            f'<div class="cal-side-home">'
-
-            f'<span class="cal-side-name {h_name_cls}">{g.Casa}</span>'
-
-            f'{h_logo}'
-
-            f'</div>'
-
-            f'<div class="cal-score-box">'
-
-            f'<div class="cal-score-line">{score_line}</div>'
-
-            f'<div class="cal-state-sub {state_cls}">{state_txt}</div>'
-
-            f'</div>'
-
-            f'<div class="cal-side-away">'
-
-            f'{a_logo}'
-
-            f'<span class="cal-side-name {a_name_cls}">{g.Trasferta}</span>'
-
-            f'</div>'
-
-            f'</div>'
-
-            f'</a>'
-
-        )
-
-    rows.append("</div>")
-
-    return "".join(rows)
-
-
-
-
-
-def render_calendar_cards(df_cal: pd.DataFrame, logo_html_map: dict[str, str]) -> None:
-
-    if df_cal.empty:
-
-        st.info("Nessuna partita corrispondente ai filtri selezionati.")
+        st.info("Nessuna squadra disponibile per questo girone.")
 
         return
 
 
 
-    andata_df = df_cal[df_cal["Giornata"] <= 11].sort_values(by=["Giornata", "ID_Partita"])
+    row1 = standings[:4]
 
-    ritorno_df = df_cal[df_cal["Giornata"] >= 12].sort_values(by=["Giornata", "ID_Partita"])
+    row2 = standings[4:8]
 
+    row3 = standings[8:11]
 
 
-    if not andata_df.empty and not ritorno_df.empty:
 
-        st.markdown('<div class="cal-phase-hdr">📅 Fase Andata (1ª – 11ª Giornata)</div>', unsafe_allow_html=True)
+    html_blocks = []
 
-        st.markdown(_build_calendar_rows_html(andata_df, logo_html_map), unsafe_allow_html=True)
+    if row1:
 
-        st.markdown('<div class="cal-phase-hdr">🔄 Fase Ritorno (12ª – 22ª Giornata)</div>', unsafe_allow_html=True)
+        cards1 = "".join(_render_team_square_card(r, idx, logo_html_map) for idx, r in enumerate(row1, start=1))
 
-        st.markdown(_build_calendar_rows_html(ritorno_df, logo_html_map), unsafe_allow_html=True)
+        html_blocks.append(f'<div class="teams-row-4">{cards1}</div>')
 
-    else:
+    if row2:
 
-        st.markdown(_build_calendar_rows_html(df_cal.sort_values(by=["Giornata", "ID_Partita"]), logo_html_map), unsafe_allow_html=True)
+        cards2 = "".join(_render_team_square_card(r, idx, logo_html_map) for idx, r in enumerate(row2, start=5))
 
+        html_blocks.append(f'<div class="teams-row-4">{cards2}</div>')
 
+    if row3:
 
+        cards3 = "".join(_render_team_square_card(r, idx, logo_html_map) for idx, r in enumerate(row3, start=9))
 
+        html_blocks.append(f'<div class="teams-row-3">{cards3}</div>')
 
-def render_teams_cards_grid(girone: str, games_df: pd.DataFrame, logo_html_map: dict[str, str]) -> None:
 
-    st.markdown(TEAMS_GRID_CSS, unsafe_allow_html=True)
 
-    standings = compute_standings(girone, games_df)
-
-
-
-    def _build_tile(pos: int, r: dict) -> str:
-
-        sq = r["squadra"]
-
-        href = f"?team={quote(sq, safe='')}"
-
-        src = logo_html_map.get(f"raw_src::{sq}", "")
-
-        logo_inner = f'<img src="{src}" alt="{sq}" loading="lazy" />' if src else '<span style="font-size:44px;">🏀</span>'
-
-        watermark = f'<img class="ts-watermark" src="{src}" alt="" />' if src else ""
-
-
-
-        diff_v = int(r["diff"])
-
-        diff_cls = "ts-diff-pos" if diff_v > 0 else ("ts-diff-neg" if diff_v < 0 else "ts-diff-zero")
-
-        diff_str = f"+{diff_v}" if diff_v > 0 else str(diff_v)
-
-
-
-        recent = r["streak_events"][-5:]
-
-        if recent:
-
-            pills = "".join(
-
-                f'<span class="{"ts-mini-w" if ev["res"] == "W" else "ts-mini-l"}">{ev["res"]}</span>'
-
-                for ev in recent
-
-            )
-
-        else:
-
-            pills = '<span class="ts-mini-none">Nessuna gara</span>'
-
-
-
-        return (
-
-            f'<a class="team-tile-link" href="{href}" target="_self">'
-
-            f'<div class="team-square-card">'
-
-            f'{watermark}'
-
-            f'<div class="ts-top-row">'
-
-            f'<span class="ts-pos-pill">{pos}° Posto</span>'
-
-            f'<span class="ts-pts-pill">{r["pts"]} PT</span>'
-
-            f'</div>'
-
-            f'<div class="ts-logo-stage">'
-
-            f'<div class="ts-logo-box">{logo_inner}</div>'
-
-            f'</div>'
-
-            f'<div class="ts-bottom-panel">'
-
-            f'<div class="ts-metrics-row">'
-
-            f'<span><span class="ts-rec-w">{r["w"]}V</span> - <span class="ts-rec-l">{r["l"]}P</span></span>'
-
-            f'<span class="{diff_cls}">Diff {diff_str}</span>'
-
-            f'</div>'
-
-            f'<div class="ts-streak-pills">{pills}</div>'
-
-            f'</div>'
-
-            f'</div>'
-
-            f'<div class="ts-caption-below">{sq}</div>'
-
-            f'</a>'
-
-        )
-
-
-
-    rows_chunks = [standings[0:4], standings[4:8], standings[8:11]]
-
-    html_parts: list[str] = []
-
-    pos_counter = 1
-
-    for grp in rows_chunks:
-
-        if not grp:
-
-            continue
-
-        grid_cls = "teams-row-4" if len(grp) == 4 else "teams-row-3"
-
-        html_parts.append(f'<div class="{grid_cls}">')
-
-        for r in grp:
-
-            html_parts.append(_build_tile(pos_counter, r))
-
-            pos_counter += 1
-
-        html_parts.append("</div>")
-
-
-
-    st.markdown("".join(html_parts), unsafe_allow_html=True)
+    st.markdown("".join(html_blocks), unsafe_allow_html=True)
 
 
 
@@ -12168,7 +12356,893 @@ def render_teams_cards_grid(girone: str, games_df: pd.DataFrame, logo_html_map: 
 
 # ==========================================
 
-# APPLICAZIONE PRINCIPALE
+# AREA STAFF (MODIFICA RISULTATI + TABELLINO)
+
+# ==========================================
+
+
+
+
+
+def _players_list_to_editor_df(players: list[dict]) -> pd.DataFrame:
+
+    cols = [
+
+        "NUM", "Giocatore", "PUN", "MIN", "SF", "F_C", "F_S",
+
+        "2PT_R", "2PT_T", "SC", "3PT_R", "3PT_T",
+
+        "TL_R", "TL_T", "RIM_O", "RIM_D", "ST_D", "ST_S",
+
+        "PAL_P", "PAL_R", "ASS", "EFF", "PM",
+
+    ]
+
+    if not players:
+
+        return pd.DataFrame(columns=cols)
+
+    rows = []
+
+    for p in players:
+
+        rows.append({c: p.get(c, "" if c in ("Giocatore", "NUM") else ("0" if c == "MIN" else (False if c == "SF" else 0))) for c in cols})
+
+    return pd.DataFrame(rows, columns=cols)
+
+
+
+
+
+def _editor_df_to_players_list(df_ed: pd.DataFrame) -> list[dict]:
+
+    out = []
+
+    if df_ed is None or df_ed.empty:
+
+        return out
+
+    for _, row in df_ed.iterrows():
+
+        raw_name = row.get("Giocatore", "")
+
+        if raw_name is None or (isinstance(raw_name, float) and pd.isna(raw_name)):
+
+            continue
+
+        name = str(raw_name).strip()
+
+        if not name or name.lower() == "nan":
+
+            continue
+
+        num_str = _extract_jersey_number(name, row.get("NUM", ""))
+
+        cleaned_name = re.sub(r"^\s*#?(?:00|\d{1,2})\s+", "", name).strip() or name
+
+        min_raw = row.get("MIN", "0")
+
+        min_str = "0" if (min_raw is None or (isinstance(min_raw, float) and pd.isna(min_raw)) or str(min_raw).strip() == "") else str(min_raw).strip()
+
+
+
+        def _int_val(col_name: str) -> int:
+
+            v = row.get(col_name, 0)
+
+            if v is None or (isinstance(v, float) and pd.isna(v)) or str(v).strip() == "":
+
+                return 0
+
+            try:
+
+                return int(float(v))
+
+            except Exception:
+
+                return 0
+
+
+
+        out.append(
+
+            _p_row(
+
+                giocatore=cleaned_name,
+
+                numero=num_str,
+
+                pts=_int_val("PUN"),
+
+                minuti=min_str,
+
+                sf=bool(row.get("SF", False)) if not (isinstance(row.get("SF", False), float) and pd.isna(row.get("SF", False))) else False,
+
+                falli_c=_int_val("F_C"),
+
+                falli_s=_int_val("F_S"),
+
+                t2_r=_int_val("2PT_R"),
+
+                t2_t=_int_val("2PT_T"),
+
+                sc=_int_val("SC"),
+
+                t3_r=_int_val("3PT_R"),
+
+                t3_t=_int_val("3PT_T"),
+
+                tl_r=_int_val("TL_R"),
+
+                tl_t=_int_val("TL_T"),
+
+                rim_o=_int_val("RIM_O"),
+
+                rim_d=_int_val("RIM_D"),
+
+                st_d=_int_val("ST_D"),
+
+                st_s=_int_val("ST_S"),
+
+                pal_p=_int_val("PAL_P"),
+
+                pal_r=_int_val("PAL_R"),
+
+                ass=_int_val("ASS"),
+
+                eff=_int_val("EFF"),
+
+                plus_minus=_int_val("PM"),
+
+            )
+
+        )
+
+    return out
+
+
+
+
+
+def _get_player_column_config() -> dict:
+
+    return {
+
+        "NUM": st.column_config.TextColumn("# Maglia", width="small", help="Numero di maglia (es. 0, 00, 7, 23)"),
+
+        "Giocatore": st.column_config.TextColumn("Giocatore", width="medium"),
+
+        "PUN": st.column_config.NumberColumn("PUN", min_value=0, max_value=100, step=1),
+
+        "MIN": st.column_config.TextColumn("MIN", width="small"),
+
+        "SF": st.column_config.CheckboxColumn("SF", help="Quintetto Base"),
+
+        "F_C": st.column_config.NumberColumn("FC", min_value=0, max_value=5, step=1),
+
+        "F_S": st.column_config.NumberColumn("FS", min_value=0, max_value=20, step=1),
+
+        "2PT_R": st.column_config.NumberColumn("2PT R", min_value=0, max_value=50, step=1),
+
+        "2PT_T": st.column_config.NumberColumn("2PT T", min_value=0, max_value=50, step=1),
+
+        "SC": st.column_config.NumberColumn("SC", min_value=0, max_value=20, step=1),
+
+        "3PT_R": st.column_config.NumberColumn("3PT R", min_value=0, max_value=30, step=1),
+
+        "3PT_T": st.column_config.NumberColumn("3PT T", min_value=0, max_value=30, step=1),
+
+        "TL_R": st.column_config.NumberColumn("TL R", min_value=0, max_value=30, step=1),
+
+        "TL_T": st.column_config.NumberColumn("TL T", min_value=0, max_value=30, step=1),
+
+        "RIM_O": st.column_config.NumberColumn("RIM O", min_value=0, max_value=30, step=1),
+
+        "RIM_D": st.column_config.NumberColumn("RIM D", min_value=0, max_value=30, step=1),
+
+        "ST_D": st.column_config.NumberColumn("ST D", min_value=0, max_value=15, step=1),
+
+        "ST_S": st.column_config.NumberColumn("ST S", min_value=0, max_value=15, step=1),
+
+        "PAL_P": st.column_config.NumberColumn("PAL P", min_value=0, max_value=20, step=1),
+
+        "PAL_R": st.column_config.NumberColumn("PAL R", min_value=0, max_value=20, step=1),
+
+        "ASS": st.column_config.NumberColumn("ASS", min_value=0, max_value=30, step=1),
+
+        "EFF": st.column_config.NumberColumn("EFF", min_value=-30, max_value=80, step=1),
+
+        "PM": st.column_config.NumberColumn("+/-", min_value=-60, max_value=60, step=1),
+
+    }
+
+
+
+
+
+def _roster_from_previous_games(team_name: str, exclude_match_id: str, games_df: pd.DataFrame) -> list[dict]:
+
+    team_games = games_df[
+
+        ((games_df["Casa"] == team_name) | (games_df["Trasferta"] == team_name))
+
+        & (games_df["ID_Partita"] != exclude_match_id)
+
+    ].sort_values(by=["Giornata", "ID_Partita"], ascending=[False, False])
+
+
+
+    seen_names: set[str] = set()
+
+    roster: list[dict] = []
+
+    for g in team_games.itertuples(index=False):
+
+        gid = str(g.ID_Partita)
+
+        det = _get_match_detail(gid)
+
+        plist = det["home_players"] if str(g.Casa) == team_name else det["away_players"]
+
+        for p in plist:
+
+            raw_n = str(p.get("Giocatore", "")).strip()
+
+            clean_n = re.sub(r"\s*\(N\.?E\.?\)", "", raw_n, flags=re.IGNORECASE).strip()
+
+            if not clean_n or clean_n in seen_names:
+
+                continue
+
+            seen_names.add(clean_n)
+
+            p_num = _normalize_jersey_str(p.get("NUM", ""), raw_n)
+
+            roster.append(_p_row(giocatore=clean_n, numero=p_num, pts=0))
+
+
+
+    def _sort_key(item: dict) -> tuple:
+
+        num_str = _normalize_jersey_str(item.get("NUM", ""))
+
+        if num_str != "":
+
+            return (0, _jersey_sort_key(num_str), item["Giocatore"])
+
+        return (1, 999.0, item["Giocatore"])
+
+
+
+    return sorted(roster, key=_sort_key)
+
+
+
+
+
+def _sync_roster_numbers_across_team_matches(
+
+    team_name: str,
+
+    players_with_numbers: list[dict],
+
+    games_df: pd.DataFrame,
+
+) -> tuple[int, bool, str]:
+
+    num_map: dict[str, str] = {}
+
+    for p in players_with_numbers:
+
+        clean_n = re.sub(r"\s*\(N\.?E\.?\)", "", str(p.get("Giocatore", "")), flags=re.IGNORECASE).strip()
+
+        j_num = _normalize_jersey_str(p.get("NUM", ""), clean_n)
+
+        if clean_n and j_num != "":
+
+            num_map[clean_n.lower()] = j_num
+
+
+
+    if not num_map:
+
+        return 0, True, "Nessun numero da sincronizzare."
+
+
+
+    store = st.session_state.get("match_details_store")
+
+    if not isinstance(store, dict):
+
+        store = load_match_details_store()
+
+
+
+    team_games = games_df[
+
+        (games_df["Casa"] == team_name) | (games_df["Trasferta"] == team_name)
+
+    ]
+
+
+
+    updated_matches = 0
+
+    for g in team_games.itertuples(index=False):
+
+        gid = str(g.ID_Partita)
+
+        det = _get_match_detail(gid)
+
+        is_home = str(g.Casa) == team_name
+
+        side_key = "home_players" if is_home else "away_players"
+
+        plist = det.get(side_key, [])
+
+        if not plist:
+
+            continue
+
+
+
+        changed = False
+
+        new_plist = []
+
+        for p in plist:
+
+            p_copy = dict(p)
+
+            clean_n = re.sub(r"\s*\(N\.?E\.?\)", "", str(p_copy.get("Giocatore", "")), flags=re.IGNORECASE).strip()
+
+            if clean_n.lower() in num_map:
+
+                target_num = num_map[clean_n.lower()]
+
+                if _normalize_jersey_str(p_copy.get("NUM", "")) != target_num:
+
+                    p_copy["NUM"] = target_num
+
+                    changed = True
+
+            new_plist.append(p_copy)
+
+
+
+        if changed:
+
+            det[side_key] = new_plist
+
+            store[gid] = det
+
+            updated_matches += 1
+
+
+
+    if updated_matches > 0:
+
+        st.session_state["match_details_store"] = store
+
+        LOCAL_DETAILS_FILE.write_text(
+
+            json.dumps(store, indent=2, ensure_ascii=False) + "\n",
+
+            encoding="utf-8",
+
+        )
+
+        cfg = _get_github_config()
+
+        ok, msg = _github_put_json_file(
+
+            cfg,
+
+            DETAILS_PATH,
+
+            store,
+
+            f"Sincronizza numeri maglia {team_name}",
+
+        )
+
+        return updated_matches, ok, msg
+
+
+
+    return 0, True, "Numeri già allineati su tutte le gare."
+
+
+
+
+
+def render_staff_sidebar(games_df: pd.DataFrame) -> None:
+
+    st.sidebar.markdown("## 🔐 Area Staff")
+
+    st.sidebar.caption("Accesso riservato per aggiornare risultati, tabellini e riordinare manualmente le classifiche.")
+
+
+
+    if "staff_authenticated" not in st.session_state:
+
+        st.session_state["staff_authenticated"] = False
+
+
+
+    if not st.session_state["staff_authenticated"]:
+
+        pwd = st.sidebar.text_input("Password Staff", type="password", key="staff_pwd_input")
+
+        if st.sidebar.button("Accedi", use_container_width=True):
+
+            if pwd == STAFF_PASSWORD:
+
+                st.session_state["staff_authenticated"] = True
+
+                st.rerun()
+
+            else:
+
+                st.sidebar.error("Password errata.")
+
+        return
+
+
+
+    st.sidebar.success("Accesso Staff attivo")
+
+    st.sidebar.info("💡 Nella scheda **Classifiche** ora trovi anche il pulsante **✋ Riordina Classifica** per trascinare le squadre.")
+
+    if st.sidebar.button("Esci da Area Staff", use_container_width=True):
+
+        st.session_state["staff_authenticated"] = False
+
+        st.rerun()
+
+
+
+    st.sidebar.divider()
+
+    st.sidebar.markdown("### ✏️ Modifica Partita e Tabellino")
+
+
+
+    girone_edit = st.sidebar.selectbox(
+
+        "Seleziona Girone",
+
+        ["Girone A", "Girone B", "Girone C"],
+
+        key="staff_girone_sel",
+
+    )
+
+
+
+    df_g = games_df[games_df["Girone"] == girone_edit].sort_values(by=["Giornata", "ID_Partita"])
+
+    giornate = sorted(df_g["Giornata"].unique().tolist())
+
+    giornata_edit = st.sidebar.selectbox(
+
+        "Seleziona Giornata",
+
+        giornate,
+
+        format_func=lambda x: f"Giornata {x}",
+
+        key="staff_giornata_sel",
+
+    )
+
+
+
+    df_day = df_g[df_g["Giornata"] == giornata_edit]
+
+    match_options = {
+
+        row["ID_Partita"]: f"{row['Casa']} vs {row['Trasferta']}"
+
+        for _, row in df_day.iterrows()
+
+    }
+
+    selected_id = st.sidebar.selectbox(
+
+        "Seleziona Partita",
+
+        options=list(match_options.keys()),
+
+        format_func=lambda mid: match_options[mid],
+
+        key="staff_match_sel",
+
+    )
+
+
+
+    if st.sidebar.button("📂 Apri Editor Completo Tabellino", type="primary", use_container_width=True):
+
+        st.session_state["staff_modal_match_id"] = selected_id
+
+        st.rerun()
+
+
+
+    row_sel = df_day[df_day["ID_Partita"] == selected_id].iloc[0]
+
+    with st.sidebar.form(key=f"quick_form_{selected_id}"):
+
+        st.markdown(f"**{row_sel['Casa']}** vs **{row_sel['Trasferta']}**")
+
+        new_data = st.text_input("Data e Ora", value=str(row_sel["Data"]))
+
+        stato_options = ["Da giocare", "Giocata"]
+
+        curr_stato = str(row_sel["Stato"]).strip()
+
+        stato_idx = stato_options.index(curr_stato) if curr_stato in stato_options else 0
+
+        new_stato = st.selectbox("Stato Partita", stato_options, index=stato_idx)
+
+        c1, c2 = st.columns(2)
+
+        with c1:
+
+            new_p_casa = st.number_input("Punti Casa", min_value=0, max_value=200, value=int(row_sel["Punti_Casa"]), step=1)
+
+        with c2:
+
+            new_p_trasf = st.number_input("Punti Trasf.", min_value=0, max_value=200, value=int(row_sel["Punti_Trasferta"]), step=1)
+
+
+
+        if st.form_submit_button("💾 Salva Risultato Rapido", use_container_width=True):
+
+            payload = {
+
+                "Data": new_data.strip(),
+
+                "Stato": new_stato,
+
+                "Punti_Casa": int(new_p_casa),
+
+                "Punti_Trasferta": int(new_p_trasf),
+
+            }
+
+            ok, msg, updated_overrides = save_game_override_persistent(selected_id, payload)
+
+            st.session_state["game_overrides"] = updated_overrides
+
+            if ok:
+
+                st.sidebar.success(msg)
+
+            else:
+
+                st.sidebar.warning(msg)
+
+            st.rerun()
+
+
+
+
+
+def render_staff_full_editor_panel(match_id: str, games_df: pd.DataFrame) -> None:
+
+    sub = games_df[games_df["ID_Partita"] == match_id]
+
+    if sub.empty:
+
+        return
+
+    g = sub.iloc[0]
+
+    casa = str(g["Casa"])
+
+    trasferta = str(g["Trasferta"])
+
+    detail = _get_match_detail(match_id)
+
+
+
+    with st.container(border=True):
+
+        top_c1, top_c2 = st.columns([4, 1])
+
+        with top_c1:
+
+            st.markdown(f"### 🛠️ Editor Completo Gara: **{casa}** vs **{trasferta}** (`{match_id}`)")
+
+        with top_c2:
+
+            if st.button("❌ Chiudi Editor", use_container_width=True):
+
+                del st.session_state["staff_modal_match_id"]
+
+                st.rerun()
+
+
+
+        st.markdown("#### 1. Risultato Finale e Parziali Quarti")
+
+        r1, r2, r3, r4 = st.columns([1.4, 1.1, 1, 1])
+
+        with r1:
+
+            ed_data = st.text_input("Data e Ora", value=str(g["Data"]), key=f"ed_data_{match_id}")
+
+        with r2:
+
+            stato_opts = ["Da giocare", "Giocata"]
+
+            curr_st = str(g["Stato"]).strip()
+
+            ed_stato = st.selectbox("Stato", stato_opts, index=stato_opts.index(curr_st) if curr_st in stato_opts else 0, key=f"ed_stato_{match_id}")
+
+        with r3:
+
+            ed_pc = st.number_input(f"Totale {casa}", min_value=0, max_value=200, value=int(g["Punti_Casa"]), step=1, key=f"ed_pc_{match_id}")
+
+        with r4:
+
+            ed_pt = st.number_input(f"Totale {trasferta}", min_value=0, max_value=200, value=int(g["Punti_Trasferta"]), step=1, key=f"ed_pt_{match_id}")
+
+
+
+        qh_cols = st.columns(5)
+
+        qh_vals = []
+
+        for idx in range(4):
+
+            with qh_cols[idx]:
+
+                qh_vals.append(
+
+                    st.number_input(f"Q{idx+1} Casa", min_value=0, max_value=80, value=int(detail["quarters_home"][idx]), step=1, key=f"qh_{idx}_{match_id}")
+
+                )
+
+        with qh_cols[4]:
+
+            ot_h_val = st.number_input("OT Casa", min_value=0, max_value=60, value=int(detail["ot_home"]), step=1, key=f"oth_{match_id}")
+
+
+
+        qa_cols = st.columns(5)
+
+        qa_vals = []
+
+        for idx in range(4):
+
+            with qa_cols[idx]:
+
+                qa_vals.append(
+
+                    st.number_input(f"Q{idx+1} Trasf.", min_value=0, max_value=80, value=int(detail["quarters_away"][idx]), step=1, key=f"qa_{idx}_{match_id}")
+
+                )
+
+        with qa_cols[4]:
+
+            ot_a_val = st.number_input("OT Trasf.", min_value=0, max_value=60, value=int(detail["ot_away"]), step=1, key=f"ota_{match_id}")
+
+
+
+        st.markdown("#### 2. Allenatori e Tabellini Giocatori")
+
+        c_coach1, c_coach2 = st.columns(2)
+
+        with c_coach1:
+
+            ed_coach_h = st.text_input(f"Coach {casa}", value=detail["coach_home"], key=f"ch_{match_id}")
+
+        with c_coach2:
+
+            ed_coach_a = st.text_input(f"Coach {trasferta}", value=detail["coach_away"], key=f"ca_{match_id}")
+
+
+
+        # --- TABELLINO CASA ---
+
+        hc_title, hc_btn1, hc_btn2 = st.columns([2.2, 1.2, 1.3])
+
+        with hc_title:
+
+            st.markdown(f"**Tabellino {casa}**")
+
+        with hc_btn1:
+
+            if st.button(f"📥 Carica Roster Stagionale", key=f"load_r_h_{match_id}", use_container_width=True):
+
+                loaded_h = _roster_from_previous_games(casa, match_id, games_df)
+
+                if loaded_h:
+
+                    st.session_state[f"prefill_hp_{match_id}"] = loaded_h
+
+                    st.success(f"Caricati {len(loaded_h)} giocatori con numeri maglia!")
+
+                    st.rerun()
+
+                else:
+
+                    st.warning("Nessun roster precedente trovato per questa squadra.")
+
+        with hc_btn2:
+
+            if st.button(f"🔄 Applica Numeri a Tutte le Gare", key=f"sync_num_h_{match_id}", use_container_width=True):
+
+                curr_list_h = st.session_state.get(f"prefill_hp_{match_id}", detail["home_players"])
+
+                cnt, ok_s, msg_s = _sync_roster_numbers_across_team_matches(casa, curr_list_h, games_df)
+
+                if cnt > 0:
+
+                    st.success(f"Numeri sincronizzati su {cnt} partite!")
+
+                else:
+
+                    st.info(msg_s)
+
+
+
+        base_hp_list = st.session_state.get(f"prefill_hp_{match_id}", detail["home_players"])
+
+        df_hp_init = _players_list_to_editor_df(base_hp_list)
+
+        edited_hp_df = st.data_editor(
+
+            df_hp_init,
+
+            num_rows="dynamic",
+
+            use_container_width=True,
+
+            key=f"ed_hp_{match_id}",
+
+            column_config=_get_player_column_config(),
+
+        )
+
+
+
+        # --- TABELLINO TRASFERTA ---
+
+        ac_title, ac_btn1, ac_btn2 = st.columns([2.2, 1.2, 1.3])
+
+        with ac_title:
+
+            st.markdown(f"**Tabellino {trasferta}**")
+
+        with ac_btn1:
+
+            if st.button(f"📥 Carica Roster Stagionale", key=f"load_r_a_{match_id}", use_container_width=True):
+
+                loaded_a = _roster_from_previous_games(trasferta, match_id, games_df)
+
+                if loaded_a:
+
+                    st.session_state[f"prefill_ap_{match_id}"] = loaded_a
+
+                    st.success(f"Caricati {len(loaded_a)} giocatori con numeri maglia!")
+
+                    st.rerun()
+
+                else:
+
+                    st.warning("Nessun roster precedente trovato per questa squadra.")
+
+        with ac_btn2:
+
+            if st.button(f"🔄 Applica Numeri a Tutte le Gare", key=f"sync_num_a_{match_id}", use_container_width=True):
+
+                curr_list_a = st.session_state.get(f"prefill_ap_{match_id}", detail["away_players"])
+
+                cnt, ok_s, msg_s = _sync_roster_numbers_across_team_matches(trasferta, curr_list_a, games_df)
+
+                if cnt > 0:
+
+                    st.success(f"Numeri sincronizzati su {cnt} partite!")
+
+                else:
+
+                    st.info(msg_s)
+
+
+
+        base_ap_list = st.session_state.get(f"prefill_ap_{match_id}", detail["away_players"])
+
+        df_ap_init = _players_list_to_editor_df(base_ap_list)
+
+        edited_ap_df = st.data_editor(
+
+            df_ap_init,
+
+            num_rows="dynamic",
+
+            use_container_width=True,
+
+            key=f"ed_ap_{match_id}",
+
+            column_config=_get_player_column_config(),
+
+        )
+
+
+
+        if st.button("💾 SALVA TUTTO SU GITHUB (RISULTATO, QUARTI E TABELLINI)", type="primary", use_container_width=True):
+
+            game_payload = {
+
+                "Data": ed_data.strip(),
+
+                "Stato": ed_stato,
+
+                "Punti_Casa": int(ed_pc),
+
+                "Punti_Trasferta": int(ed_pt),
+
+            }
+
+            hp_saved = _editor_df_to_players_list(edited_hp_df)
+
+            ap_saved = _editor_df_to_players_list(edited_ap_df)
+
+            detail_payload = {
+
+                "coach_home": ed_coach_h.strip(),
+
+                "coach_away": ed_coach_a.strip(),
+
+                "quarters_home": [int(v) for v in qh_vals],
+
+                "quarters_away": [int(v) for v in qa_vals],
+
+                "ot_home": int(ot_h_val),
+
+                "ot_away": int(ot_a_val),
+
+                "home_players": hp_saved,
+
+                "away_players": ap_saved,
+
+            }
+
+            ok1, msg1, updated_ov = save_game_override_persistent(match_id, game_payload)
+
+            ok2, msg2, updated_det = save_match_detail_persistent(match_id, detail_payload)
+
+            st.session_state["game_overrides"] = updated_ov
+
+            st.session_state["match_details_store"] = updated_det
+
+            st.session_state[f"prefill_hp_{match_id}"] = hp_saved
+
+            st.session_state[f"prefill_ap_{match_id}"] = ap_saved
+
+
+
+            if ok1 and ok2:
+
+                st.success("Risultato, parziali e tabellini salvati in modo permanente su GitHub!")
+
+            else:
+
+                st.warning(f"{msg1} | {msg2}")
+
+            st.rerun()
+
+
+
+
+
+# ==========================================
+
+# MAIN APP
 
 # ==========================================
 
@@ -12178,21 +13252,7 @@ def render_teams_cards_grid(girone: str, games_df: pd.DataFrame, logo_html_map: 
 
 def main() -> None:
 
-    st.markdown(GLOBAL_UI_CSS, unsafe_allow_html=True)
-
-
-
-    if "staff_authenticated" not in st.session_state:
-
-        st.session_state["staff_authenticated"] = False
-
-    if "match_details_store" not in st.session_state:
-
-        st.session_state["match_details_store"] = load_match_details_store()
-
-    if "standings_order_store" not in st.session_state:
-
-        st.session_state["standings_order_store"] = load_standings_order_store()
+    st.markdown(GLOBAL_UI_CSS + STANDINGS_CSS + CALENDAR_CSS, unsafe_allow_html=True)
 
 
 
@@ -12202,53 +13262,23 @@ def main() -> None:
 
 
 
-    with st.sidebar:
-
-        st.markdown("### 🏀 DR2 Puglia 2026/27")
-
-        st.caption(f"Focus: **{OUR_TEAM}**")
-
-        st.markdown("---")
-
-        st.markdown("#### 🔒 Area Staff")
-
-        if not st.session_state["staff_authenticated"]:
-
-            pwd = st.text_input("Password Staff", type="password", key="staff_pwd_input")
-
-            if st.button("Accedi", use_container_width=True):
-
-                if pwd == STAFF_PASSWORD:
-
-                    st.session_state["staff_authenticated"] = True
-
-                    st.rerun()
-
-                else:
-
-                    st.error("Password non corretta.")
-
-        else:
-
-            st.success("Modalità Staff attiva")
-
-            if st.button("Esci", use_container_width=True):
-
-                st.session_state["staff_authenticated"] = False
-
-                st.rerun()
+    render_staff_sidebar(games_df)
 
 
 
     st.markdown(
 
-        '<div class="topbar-card">'
+        f"""
 
-        '<div class="topbar-title">🏀 Campionato DR2 Puglia 2026/2027 — Classifiche &amp; Calendario</div>'
+        <div class="topbar-card">
 
-        '<div class="topbar-sub">Gironi A, B e C • Classifica Avulsa 3ª Posto • Tabellini Ufficiali &amp; Scouting</div>'
+            <div class="topbar-title">🏀 Serie DR2 Puglia — Classifiche, Calendario e Statistiche</div>
 
-        '</div>',
+            <div class="topbar-sub">Stagione 2026/2027 • Focus: {OUR_TEAM} ({HIGHLIGHT_TEAM})</div>
+
+        </div>
+
+        """,
 
         unsafe_allow_html=True,
 
@@ -12256,225 +13286,83 @@ def main() -> None:
 
 
 
-    qp = st.query_params
+    if st.session_state.get("staff_authenticated") and st.session_state.get("staff_modal_match_id"):
 
-    match_param = str(qp.get("match", "")).strip()
-
-    team_param = str(qp.get("team", "")).strip()
-
-    player_param = str(qp.get("player", "")).strip()
+        render_staff_full_editor_panel(str(st.session_state["staff_modal_match_id"]), games_df)
 
 
 
-    if match_param:
+    selected_match = str(st.query_params.get("match", "")).strip()
 
-        render_match_detail_page(match_param, games_df, logo_html_map)
-
-        return
+    selected_team = str(st.query_params.get("team", "")).strip()
 
 
 
-    if team_param:
+    if selected_match:
 
-        render_team_detail_page(team_param, games_df, logo_html_map, player_param=player_param)
+        render_match_detail_page(selected_match, games_df, logo_html_map)
 
         return
 
 
 
-    st.markdown(STANDINGS_CSS + CALENDAR_CSS, unsafe_allow_html=True)
+    if selected_team:
+
+        render_team_detail_page(selected_team, games_df, logo_html_map)
+
+        return
 
 
 
-    tab_a, tab_b, tab_c, tab_3rd, tab_cal, tab_sq = st.tabs(
+    tab_classifiche, tab_marcatori, tab_calendario, tab_squadre = st.tabs(
 
-        [
-
-            "🏆 Girone A",
-
-            "🏆 Girone B",
-
-            "🏆 Girone C",
-
-            "⚖️ Classifica 3ª Posto",
-
-            "📅 Calendario",
-
-            "🛡️ Squadre",
-
-        ]
+        ["🏆 Classifiche", "🔥 Classifica Marcatori", "📅 Calendario Completo", "🏟️ Squadre"]
 
     )
 
 
 
-    with tab_a:
+    with tab_classifiche:
 
-        sub_cl_a, sub_sc_a = st.tabs(["📊 Classifica Squadre", "🏀 Classifica Marcatori"])
+        g_tabs = st.tabs(["Girone A", "Girone B", "Girone C", "🏅 Classifica Migliori Terze"])
 
-        with sub_cl_a:
+        with g_tabs[0]:
 
-            render_standings_board(
+            render_standings_board("Girone A", compute_standings("Girone A", games_df), logo_html_map, games_df=games_df)
 
-                "Girone A",
+        with g_tabs[1]:
 
-                compute_standings("Girone A", games_df),
+            render_standings_board("Girone B", compute_standings("Girone B", games_df), logo_html_map, games_df=games_df)
 
-                logo_html_map,
+        with g_tabs[2]:
 
-                games_df=games_df,
+            render_standings_board("Girone C", compute_standings("Girone C", games_df), logo_html_map, games_df=games_df)
 
-            )
+        with g_tabs[3]:
 
-        with sub_sc_a:
+            st.markdown("#### 🏅 Raffronto Migliori Terze Classificate (Accesso ai Play-Off)")
 
-            render_scorers_board("Girone A", games_df, logo_html_map)
+            st.caption("La migliore 3ª classificata tra i tre gironi accede direttamente ai Play-Off Promozione.")
 
+            render_thirds_board(compute_thirds_standings(games_df), logo_html_map)
 
 
-    with tab_b:
 
-        sub_cl_b, sub_sc_b = st.tabs(["📊 Classifica Squadre", "🏀 Classifica Marcatori"])
+    with tab_marcatori:
 
-        with sub_cl_b:
+        render_top_scorers_tab(games_df, logo_html_map)
 
-            render_standings_board(
 
-                "Girone B",
 
-                compute_standings("Girone B", games_df),
+    with tab_calendario:
 
-                logo_html_map,
+        render_calendar_tab(games_df, logo_html_map)
 
-                games_df=games_df,
 
-            )
 
-        with sub_sc_b:
+    with tab_squadre:
 
-            render_scorers_board("Girone B", games_df, logo_html_map)
-
-
-
-    with tab_c:
-
-        sub_cl_c, sub_sc_c = st.tabs(["📊 Classifica Squadre", "🏀 Classifica Marcatori"])
-
-        with sub_cl_c:
-
-            render_standings_board(
-
-                "Girone C",
-
-                compute_standings("Girone C", games_df),
-
-                logo_html_map,
-
-                games_df=games_df,
-
-            )
-
-        with sub_sc_c:
-
-            render_scorers_board("Girone C", games_df, logo_html_map)
-
-
-
-    with tab_3rd:
-
-        st.markdown("#### Confronto Miglior 3ª Classificata (Accesso ai Playoff)")
-
-        st.caption("La 1ª classificata di questa graduatoria accede direttamente ai Playoff; le altre due disputano i Playout.")
-
-        render_thirds_board(compute_thirds_standings(games_df), logo_html_map)
-
-
-
-    with tab_cal:
-
-        all_gironi = ["Girone A", "Girone B", "Girone C"]
-
-        all_giornate = sorted(games_df["Giornata"].unique().tolist())
-
-
-
-        f1, f2, f3, f4 = st.columns([1.1, 1.3, 1.0, 1.0])
-
-        with f1:
-
-            sel_gironi = st.multiselect("Girone", all_gironi, default=["Girone A"], key="cal_gironi")
-
-        active_gironi = sel_gironi if sel_gironi else all_gironi
-
-        teams_pool = sorted(
-
-            {
-
-                t["squadra"]
-
-                for g in active_gironi
-
-                for t in GIRONI_TEAMS.get(g, [])
-
-            }
-
-        )
-
-        with f2:
-
-            sel_teams = st.multiselect("Squadra", teams_pool, default=[], key="cal_teams")
-
-        with f3:
-
-            sel_giornate = st.multiselect("Giornata", all_giornate, default=[], key="cal_giornate")
-
-        with f4:
-
-            sel_stati = st.multiselect("Stato", ["Giocata", "Da giocare", "Rinviata"], default=[], key="cal_stati")
-
-
-
-        df_f = games_df[games_df["Girone"].isin(active_gironi)].copy()
-
-        if sel_teams:
-
-            df_f = df_f[df_f["Casa"].isin(sel_teams) | df_f["Trasferta"].isin(sel_teams)]
-
-        if sel_giornate:
-
-            df_f = df_f[df_f["Giornata"].isin(sel_giornate)]
-
-        if sel_stati:
-
-            df_f = df_f[df_f["Stato"].isin(sel_stati)]
-
-
-
-        st.markdown(
-
-            f'<div class="cal-filter-banner">'
-
-            f'<div><div class="cal-filter-title">📅 Calendario Ufficiale DR2 Puglia</div>'
-
-            f'<div class="cal-filter-sub">Clicca su qualsiasi incontro per aprire tabellino, quarti e scouting pre-gara</div></div>'
-
-            f'<div class="cal-filter-pills"><div class="cal-pill">Gare visualizzate: <span>{len(df_f)}</span></div></div>'
-
-            f'</div>',
-
-            unsafe_allow_html=True,
-
-        )
-
-        render_calendar_cards(df_f, logo_html_map)
-
-
-
-    with tab_sq:
-
-        sq_girone = st.selectbox("Seleziona Girone", ["Girone A", "Girone B", "Girone C"], key="sq_girone_sel")
-
-        render_teams_cards_grid(sq_girone, games_df, logo_html_map)
+        render_teams_tab(games_df, logo_html_map)
 
 
 
