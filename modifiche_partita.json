@@ -118,5 +118,11 @@
     "Stato": "Giocata",
     "Punti_Casa": 80,
     "Punti_Trasferta": 66
+  },
+  "B05_2130": {
+    "Data": "Gio 03/12/2026 20:30",
+    "Stato": "Giocata",
+    "Punti_Casa": 82,
+    "Punti_Trasferta": 60
   }
 }
