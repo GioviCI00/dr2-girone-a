@@ -11460,7 +11460,7 @@ def _show_player_detail_dialog(
 
         f'Presenze: <span style="color:#fbbf24;font-size:14px;">{prof["gp"]}</span>'
 
-        f'{f" ({prof[\"ne_count\"]} N.E.)" if prof["ne_count"] > 0 else ""}'
+        f'{f" ({prof[\'ne_count\']} N.E.)" if prof["ne_count"] > 0 else ""}'
 
         '</div>'
 
