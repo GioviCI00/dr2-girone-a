@@ -1,3 +1,16 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
 import base64
 import html as html_lib
 import json
@@ -11,6 +24,11 @@ from urllib.request import Request, urlopen
 import pandas as pd
 import streamlit as st
 
+try:
+    from streamlit_sortables import sort_items as _sort_items
+except ImportError:
+    _sort_items = None
+
 st.set_page_config(
     page_title="DR2 Puglia — Classifiche e Calendario",
     page_icon="🏀",
@@ -21,7 +39,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-11-28-v25-scorers-leaderboard"
+DATA_VERSION = "2026-12-03-v26-manual-standings-order"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -36,8 +54,10 @@ GITHUB_RAW_BASE = os.environ.get(
 
 OVERRIDES_PATH = "modifiche_partita.json"
 DETAILS_PATH = "dettagli_partite.json"
+STANDINGS_ORDER_PATH = "ordine_classifiche.json"
 LOCAL_OVERRIDES_FILE = Path(OVERRIDES_PATH)
 LOCAL_DETAILS_FILE = Path(DETAILS_PATH)
+LOCAL_STANDINGS_ORDER_FILE = Path(STANDINGS_ORDER_PATH)
 
 GIRONI_TEAMS: dict[str, list[dict[str, str]]] = {
     "Girone A": [
@@ -3311,6 +3331,132 @@ def _compute_quarter_differentials_by_team(girone: str, games_df: pd.DataFrame) 
     return q_stats
 
 
+def load_standings_orders() -> dict[str, list[str]]:
+    """Carica gli ordinamenti manuali dei gironi da GitHub o dal file locale."""
+    cfg = _get_github_config()
+    if cfg["token"]:
+        try:
+            data, _ = _github_get_json_file(cfg, STANDINGS_ORDER_PATH)
+            LOCAL_STANDINGS_ORDER_FILE.write_text(
+                json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+            return {
+                str(k): [str(x) for x in v]
+                for k, v in data.items() if isinstance(v, list)
+            }
+        except Exception:
+            pass
+
+    if LOCAL_STANDINGS_ORDER_FILE.is_file():
+        try:
+            data = json.loads(LOCAL_STANDINGS_ORDER_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return {
+                    str(k): [str(x) for x in v]
+                    for k, v in data.items() if isinstance(v, list)
+                }
+        except Exception:
+            pass
+    return {}
+
+
+def save_standings_orders(orders: dict[str, list[str]]) -> tuple[bool, str]:
+    """Salva l'ordine manuale in locale e, se configurato, su GitHub."""
+    clean = {
+        str(k): [str(x) for x in v]
+        for k, v in orders.items() if isinstance(v, list)
+    }
+    LOCAL_STANDINGS_ORDER_FILE.write_text(
+        json.dumps(clean, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8"
+    )
+    cfg = _get_github_config()
+    if not cfg["token"]:
+        return False, "Ordine salvato solo in questa installazione: configura GITHUB_TOKEN per sincronizzarlo su GitHub."
+    return _github_put_json_file(
+        cfg, STANDINGS_ORDER_PATH, clean, "Aggiorna ordine manuale classifiche"
+    )
+
+
+def _apply_manual_standings_order(girone: str, rows: list[dict]) -> list[dict]:
+    """Applica l'ordine manuale senza alterare statistiche o risultati."""
+    orders = st.session_state.get("standings_orders")
+    if not isinstance(orders, dict):
+        orders = {}
+    requested = orders.get(girone, [])
+    if not requested:
+        return rows
+    by_team = {str(r["squadra"]): r for r in rows}
+    ordered = [by_team[name] for name in requested if name in by_team]
+    used = {str(r["squadra"]) for r in ordered}
+    ordered.extend(r for r in rows if str(r["squadra"]) not in used)
+    return ordered
+
+
+def _render_standings_order_editor(girone: str, rows: list[dict]) -> None:
+    """Pannello staff per riordinare la classifica con trascinamento."""
+    with st.expander("🛠️ Modifica manualmente l'ordine della classifica", expanded=False):
+        if not st.session_state.get("staff_authenticated", False):
+            st.caption("Funzione riservata allo staff.")
+            password = st.text_input(
+                "Password staff", type="password", key=f"standings_order_password_{girone}"
+            )
+            if st.button("Sblocca riordino", key=f"unlock_standings_order_{girone}"):
+                if password == STAFF_PASSWORD:
+                    st.session_state["staff_authenticated"] = True
+                    st.success("Modifica sbloccata.")
+                    st.rerun()
+                else:
+                    st.error("Password non corretta.")
+            return
+
+        if _sort_items is None:
+            st.error(
+                "Per attivare il drag & drop installa la dipendenza: "
+                "`pip install streamlit-sortables` (aggiungila anche a requirements.txt)."
+            )
+            return
+
+        st.caption(
+            "Trascina le squadre nella posizione desiderata. "
+            "L'ordine manuale modifica solo il posizionamento, non i dati statistici."
+        )
+        current_names = [str(r["squadra"]) for r in rows]
+        saved_orders = st.session_state.get("standings_orders", {})
+        initial_names = saved_orders.get(girone) or current_names
+        initial_names = [n for n in initial_names if n in current_names]
+        initial_names += [n for n in current_names if n not in initial_names]
+
+        edited_names = _sort_items(
+            initial_names, direction="vertical", key=f"drag_standings_{girone}"
+        )
+        col_save, col_reset = st.columns(2)
+        with col_save:
+            if st.button("💾 Salva nuovo ordine", key=f"save_standings_order_{girone}", use_container_width=True):
+                if isinstance(edited_names, list) and set(edited_names) == set(current_names):
+                    orders = dict(st.session_state.get("standings_orders", {}))
+                    orders[girone] = edited_names
+                    st.session_state["standings_orders"] = orders
+                    ok, message = save_standings_orders(orders)
+                    if ok:
+                        st.success(message)
+                    else:
+                        st.warning(message)
+                    st.rerun()
+                else:
+                    st.error("Ordine non valido: tutte le squadre devono essere presenti una sola volta.")
+        with col_reset:
+            if st.button("↩️ Ripristina ordine automatico", key=f"reset_standings_order_{girone}", use_container_width=True):
+                orders = dict(st.session_state.get("standings_orders", {}))
+                orders.pop(girone, None)
+                st.session_state["standings_orders"] = orders
+                ok, message = save_standings_orders(orders)
+                if ok:
+                    st.success("Ordine automatico ripristinato.")
+                else:
+                    st.warning(message)
+                st.rerun()
+
+
 def compute_standings(girone: str, games_df: pd.DataFrame) -> list[dict]:
     teams = GIRONI_TEAMS.get(girone, [])
     stats: dict[str, dict] = {
@@ -6508,3 +6654,8 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+Col protrarsi di questa conversazione, ChatGPT potrebbe non ricordare alcuni dettagli emersi in precedenza nella chat. Fai l'upgrade per avere più contesto in ogni conversazione.
+
+
+
+
