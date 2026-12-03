@@ -1,16 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
 import base64
 import html as html_lib
 import json
@@ -6654,8 +6641,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-Col protrarsi di questa conversazione, ChatGPT potrebbe non ricordare alcuni dettagli emersi in precedenza nella chat. Fai l'upgrade per avere più contesto in ogni conversazione.
-
-
-
-
