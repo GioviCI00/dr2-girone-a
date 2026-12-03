@@ -1,6 +1,7 @@
 import base64
 import html as html_lib
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -26,7 +27,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-03-v26-manual-standings-order"
+DATA_VERSION = "2026-12-03-v27-dr2-power-rating"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -3444,6 +3445,307 @@ def _render_standings_order_editor(girone: str, rows: list[dict]) -> None:
                 st.rerun()
 
 
+
+# ==========================================
+# DR2 POWER RATING — ELO ADATTATO AL BASKET
+# ==========================================
+
+DR2_RATING_INITIAL = 1500.0
+DR2_RATING_K = 24.0
+DR2_HOME_ADVANTAGE = 50.0
+DR2_RATING_SCALE = 400.0
+
+
+def _dr2_expected_home(rating_home: float, rating_away: float) -> float:
+    """Probabilità attesa di vittoria della squadra di casa."""
+    exponent = (rating_home + DR2_HOME_ADVANTAGE - rating_away) / DR2_RATING_SCALE
+    exponent = max(-8.0, min(8.0, exponent))
+    return 1.0 / (1.0 + (10.0 ** (-exponent)))
+
+
+def _dr2_margin_multiplier(points_home: int, points_away: int) -> float:
+    """Correttivo contenuto per il margine: massimo +25%."""
+    margin = abs(int(points_home) - int(points_away))
+    return 1.0 + min(0.25, math.log1p(margin) / 20.0)
+
+
+def dr2_rating_stars(rating: float) -> int:
+    """Converte il Rating individuale in una scala da 1 a 5 stelle."""
+    value = float(rating)
+    if value < 1350:
+        return 1
+    if value < 1450:
+        return 2
+    if value < 1550:
+        return 3
+    if value < 1650:
+        return 4
+    return 5
+
+
+def _dr2_stars_text(stars: int) -> str:
+    return ("★" * max(0, min(5, int(stars)))) + ("☆" * (5 - max(0, min(5, int(stars)))))
+
+
+def compute_dr2_power_ratings(games_df: pd.DataFrame) -> dict:
+    """
+    Ricalcola l'intero storico dai risultati correnti.
+    Le partite della stessa giornata usano tutte i Rating a inizio giornata:
+    l'ordine di inserimento dei risultati non influenza gli aggiornamenti.
+    """
+    teams_by_group = {
+        group: [item["squadra"] for item in team_items]
+        for group, team_items in GIRONI_TEAMS.items()
+    }
+    ratings = {
+        team: DR2_RATING_INITIAL
+        for team_list in teams_by_group.values()
+        for team in team_list
+    }
+    history = {
+        team: [{"giornata": 0, "rating": DR2_RATING_INITIAL}]
+        for team in ratings
+    }
+    last_delta = {team: 0.0 for team in ratings}
+    played_count = {team: 0 for team in ratings}
+
+    if games_df is None or games_df.empty:
+        return {
+            "ratings": ratings, "history": history,
+            "last_delta": last_delta, "played_count": played_count,
+            "rounds_played": 0,
+        }
+
+    required = {"Girone", "Giornata", "Casa", "Trasferta", "Punti_Casa", "Punti_Trasferta", "Stato"}
+    if not required.issubset(set(games_df.columns)):
+        return {
+            "ratings": ratings, "history": history,
+            "last_delta": last_delta, "played_count": played_count,
+            "rounds_played": 0,
+        }
+
+    played = games_df[
+        games_df["Stato"].astype(str).str.strip().str.casefold().eq("giocata")
+    ].copy()
+    if played.empty:
+        return {
+            "ratings": ratings, "history": history,
+            "last_delta": last_delta, "played_count": played_count,
+            "rounds_played": 0,
+        }
+
+    played["_round"] = pd.to_numeric(played["Giornata"], errors="coerce")
+    played["_home_score"] = pd.to_numeric(played["Punti_Casa"], errors="coerce")
+    played["_away_score"] = pd.to_numeric(played["Punti_Trasferta"], errors="coerce")
+    played = played.dropna(subset=["_round", "_home_score", "_away_score"])
+    played = played[
+        (played["_home_score"] >= 0)
+        & (played["_away_score"] >= 0)
+        & (played["_home_score"] != played["_away_score"])
+    ]
+    played = played.sort_values(
+        by=["_round", "Girone", "Casa", "Trasferta"], kind="stable"
+    )
+
+    rounds = sorted(int(x) for x in played["_round"].unique())
+    for round_no in rounds:
+        round_games = played[played["_round"] == round_no]
+        round_start_ratings = ratings.copy()
+        round_deltas = {team: 0.0 for team in ratings}
+        round_played = {team: 0 for team in ratings}
+
+        for _, game in round_games.iterrows():
+            group = str(game["Girone"])
+            home = str(game["Casa"]).strip()
+            away = str(game["Trasferta"]).strip()
+            if home not in ratings or away not in ratings:
+                continue
+            if home not in teams_by_group.get(group, []) or away not in teams_by_group.get(group, []):
+                continue
+
+            score_home = int(game["_home_score"])
+            score_away = int(game["_away_score"])
+            expected_home = _dr2_expected_home(
+                round_start_ratings[home], round_start_ratings[away]
+            )
+            actual_home = 1.0 if score_home > score_away else 0.0
+            multiplier = _dr2_margin_multiplier(score_home, score_away)
+            change = DR2_RATING_K * multiplier * (actual_home - expected_home)
+
+            round_deltas[home] += change
+            round_deltas[away] -= change
+            round_played[home] += 1
+            round_played[away] += 1
+
+        for team, delta in round_deltas.items():
+            if round_played[team]:
+                ratings[team] = round_start_ratings[team] + delta
+                last_delta[team] = delta
+                played_count[team] += round_played[team]
+                history[team].append({
+                    "giornata": round_no,
+                    "rating": round(ratings[team], 1),
+                })
+
+    return {
+        "ratings": {team: round(value, 1) for team, value in ratings.items()},
+        "history": history,
+        "last_delta": {team: round(value, 1) for team, value in last_delta.items()},
+        "played_count": played_count,
+        "rounds_played": len(rounds),
+    }
+
+
+def _dr2_group_difficulty(rows: list[dict], rating_data: dict) -> dict:
+    """
+    Indice provvisorio di difficoltà competitiva interna.
+    Non misura la qualità assoluta del girone: misura quanto è aperta
+    la corsa alle posizioni alte sulla base dei Rating delle squadre attive.
+    """
+    ratings = rating_data.get("ratings", {})
+    active = [r for r in rows if int(r.get("p", 0)) > 0]
+    active.sort(
+        key=lambda r: (
+            -int(r.get("pts", 0)),
+            -int(r.get("diff", 0)),
+            -int(r.get("pf", 0)),
+            str(r.get("squadra", "")),
+        )
+    )
+    contenders = active[1:5]
+    if len(contenders) < 2:
+        return {"score": None, "stars": None, "label": "Dati ancora insufficienti"}
+
+    contender_ratings = [
+        float(ratings.get(r["squadra"], DR2_RATING_INITIAL))
+        for r in contenders
+    ]
+    spread = max(contender_ratings) - min(contender_ratings)
+    spread_score = max(0.0, 100.0 - min(250.0, spread) / 2.5)
+
+    second_rating = float(ratings.get(active[1]["squadra"], DR2_RATING_INITIAL))
+    fifth_rating = float(ratings.get(active[min(4, len(active) - 1)]["squadra"], DR2_RATING_INITIAL))
+    gap_score = max(0.0, 100.0 - min(250.0, abs(second_rating - fifth_rating)) / 2.5)
+
+    close_teams = sum(
+        1 for r in active
+        if abs(float(ratings.get(r["squadra"], DR2_RATING_INITIAL)) - second_rating) <= 100
+    )
+    density_score = min(100.0, close_teams / 4.0 * 100.0)
+
+    score = round(0.45 * spread_score + 0.35 * gap_score + 0.20 * density_score)
+    stars = max(1, min(5, int(math.ceil(score / 20.0))))
+    return {
+        "score": score,
+        "stars": stars,
+        "label": "Corsa playoff equilibrata" if score >= 60 else "Gerarchie relativamente definite",
+        "active_teams": len(active),
+    }
+
+
+def _render_dr2_power_rating(girone: str, rows: list[dict], games_df: pd.DataFrame) -> None:
+    """Mostra Rating, stelle, variazioni e andamento storico del girone."""
+    rating_data = compute_dr2_power_ratings(games_df)
+    ratings = rating_data["ratings"]
+    deltas = rating_data["last_delta"]
+    history = rating_data["history"]
+    played_count = rating_data["played_count"]
+
+    st.markdown("#### 🏀 DR2 Power Rating")
+    st.caption(
+        "Rating Elo adattato al basket • Base 1.500 • K=24 • Vantaggio casa=50 • "
+        "aggiornamento simultaneo per giornata. Le stelle descrivono il Rating, non la posizione in classifica."
+    )
+
+    difficulty = _dr2_group_difficulty(rows, rating_data)
+    col_strength, col_difficulty, col_rounds = st.columns(3)
+    with col_strength:
+        st.metric("Forza tecnica assoluta del girone", "N/D")
+        st.caption("In attesa di partite intergirone: i gironi sono ancora statisticamente scollegati.")
+    with col_difficulty:
+        if difficulty["score"] is None:
+            st.metric("Difficoltà competitiva", "N/D")
+            st.caption(difficulty["label"])
+        else:
+            st.metric(
+                "Difficoltà competitiva",
+                f'{difficulty["score"]}/100',
+                f'{_dr2_stars_text(difficulty["stars"])}',
+            )
+            st.caption(difficulty["label"] + " • indice provvisorio")
+    with col_rounds:
+        st.metric("Giornate con risultati", rating_data["rounds_played"])
+        st.caption("Il Rating viene ricostruito dai tabellini salvati.")
+
+    st.caption(
+        "Indice difficoltà: 45% equilibrio dei Rating tra le squadre in zona playoff, "
+        "35% distanza tra 2ª e 5ª in termini di Rating, 20% numero di squadre entro "
+        "100 punti Rating dalla 2ª. Le stelle vanno da 1 (corsa meno equilibrata) a 5 "
+        "(corsa molto equilibrata); il dato è provvisorio soprattutto nelle prime giornate."
+    )
+    st.info(
+        "Con i soli incontri interni, ogni girone resta su una scala relativa autonoma: "
+        "la media dei Rating rimane 1.500. Per questo non assegno ancora un punteggio "
+        "di forza tecnica confrontabile tra Gironi A, B e C. I Rating delle squadre "
+        "sono utili nel proprio girone, ma il confronto tra migliori terze è provvisorio "
+        "finché non saranno disponibili incroci intergirone."
+    )
+
+    rating_rows = []
+    # Ordine sportivo della tabella indipendente dal riordino manuale della classifica.
+    ordered = sorted(
+        rows,
+        key=lambda r: (
+            -int(r.get("pts", 0)),
+            -int(r.get("diff", 0)),
+            -int(r.get("pf", 0)),
+            str(r.get("squadra", "")),
+        ),
+    )
+    for position, row in enumerate(ordered, start=1):
+        team = str(row["squadra"])
+        value = float(ratings.get(team, DR2_RATING_INITIAL))
+        delta = float(deltas.get(team, 0.0))
+        rating_rows.append({
+            "Pos.": position,
+            "Squadra": team,
+            "Rating": value,
+            "Stelle": _dr2_stars_text(dr2_rating_stars(value)),
+            "Δ ultima giornata": f"{delta:+.1f}" if played_count.get(team, 0) else "—",
+            "Gare": int(played_count.get(team, 0)),
+        })
+
+    if rating_rows:
+        st.dataframe(
+            pd.DataFrame(rating_rows),
+            hide_index=True,
+            use_container_width=True,
+            column_config={
+                "Rating": st.column_config.NumberColumn(format="%.1f"),
+            },
+        )
+
+    selected_team = st.selectbox(
+        "Andamento Rating della squadra",
+        [str(r["squadra"]) for r in ordered],
+        key=f"dr2_rating_team_{girone}",
+    )
+    selected_history = history.get(selected_team, [])
+    if len(selected_history) > 1:
+        chart = pd.DataFrame(selected_history).rename(
+            columns={"giornata": "Giornata", "rating": "Rating"}
+        ).set_index("Giornata")
+        st.line_chart(chart, use_container_width=True, height=220)
+    else:
+        st.caption("Lo storico apparirà dopo che la squadra avrà disputato almeno una partita valida.")
+
+    st.caption(
+        "Scala stelle squadre: <1.350 = ★ · 1.350–1.449 = ★★ · "
+        "1.450–1.549 = ★★★ · 1.550–1.649 = ★★★★ · ≥1.650 = ★★★★★. "
+        "La difficoltà competitiva è un indice interno provvisorio, non una previsione matematica della qualificazione."
+    )
+
+
 def compute_standings(girone: str, games_df: pd.DataFrame) -> list[dict]:
     teams = GIRONI_TEAMS.get(girone, [])
     stats: dict[str, dict] = {
@@ -3546,7 +3848,7 @@ def compute_standings(girone: str, games_df: pd.DataFrame) -> list[dict]:
     for pts_val in sorted(by_pts.keys(), reverse=True):
         ordered_rows.extend(_rank_tied_group(by_pts[pts_val], played_tuples))
 
-    return ordered_rows
+    return _apply_manual_standings_order(girone, ordered_rows)
 
 
 def compute_thirds_standings(games_df: pd.DataFrame) -> list[dict]:
@@ -3568,6 +3870,9 @@ def _render_league_level_panel(
         if not rows or sum(r["p"] for r in rows) == 0:
             st.info("Dati insufficienti per elaborare l'analisi tecnica del girone.")
             return
+
+        if games_df is not None:
+            _render_dr2_power_rating(girone, rows, games_df)
 
         df_lvl = pd.DataFrame(rows)
         tot_games = int(df_lvl["p"].sum() // 2)
@@ -3764,6 +4069,7 @@ def render_standings(
     best_third = thirds_board[0] if thirds_board else None
 
     st.subheader(f"Classifica — {girone}")
+    _render_standings_order_editor(girone, rows)
     st.caption("Clicca sul nome di una squadra per aprire la scheda squadra oppure passa sul quadratino W/L per i dettagli gara.")
 
     html = [
@@ -3836,11 +4142,19 @@ def render_standings(
 
     if thirds_board:
         st.subheader("Mini-Classifica Terze Classificate (Migliore Terza ai Play-off)")
+        st.caption(
+            "* Rating indicativo: i gironi non sono ancora collegati da partite intergirone, "
+            "quindi i valori non costituiscono ancora un confronto assoluto affidabile. "
+            "La qualificazione ufficiale continua a seguire i criteri della classifica."
+        )
+        third_rating_map = (
+            compute_dr2_power_ratings(games_df)["ratings"] if games_df is not None else {}
+        )
         t_html = [
             '<div class="board-box">',
             '<div class="board-head board-head-thirds">'
             '<div>#</div><div>LOGO</div><div class="left">TERZA CLASSIFICATA</div>'
-            '<div>P</div><div>W</div><div>L</div><div>DIFF</div><div>STREAK</div><div>PTS</div>'
+            '<div>P</div><div>W</div><div>L</div><div>DIFF</div><div>RATING*</div><div>STREAK</div><div>PTS</div>'
             '</div>',
         ]
         for idx, t in enumerate(thirds_board, start=1):
@@ -3865,6 +4179,7 @@ def render_standings(
                 f'<div class="b-val">{t["w"]}</div>'
                 f'<div class="b-val">{t["l"]}</div>'
                 f'<div class="b-val">{diff_str}</div>'
+                f'<div class="b-val">{third_rating_map.get(t["squadra"], DR2_RATING_INITIAL):.1f}</div>'
                 f'<div style="text-align:center;">{streak_html}</div>'
                 f'<div class="b-pts">{t["pts"]}</div>'
                 '</div>'
@@ -6580,6 +6895,9 @@ def render_staff_sidebar(games_df: pd.DataFrame) -> None:
 def main() -> None:
     st.markdown(GLOBAL_UI_CSS, unsafe_allow_html=True)
 
+    if "standings_orders" not in st.session_state:
+        st.session_state["standings_orders"] = load_standings_orders()
+
     if "match_details_store" not in st.session_state:
         st.session_state["match_details_store"] = load_match_details_store()
 
@@ -6641,3 +6959,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+
