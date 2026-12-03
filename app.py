@@ -1,7 +1,6 @@
 import base64
 import html as html_lib
 import json
-import streamlit.components.v1 as components
 import os
 import re
 from pathlib import Path
