@@ -1362,7 +1362,8 @@ a.streak-link {
     margin-left: 6px;
 }
 .board-head-thirds, .board-row-thirds {
-    grid-template-columns: 52px 52px 1fr 50px 50px 50px 66px 156px 62px !important;
+    grid-template-columns: 46px 46px minmax(180px, 1.3fr) 42px 42px 42px 58px 74px 142px 54px !important;
+    min-width: 780px;
 }
 .board-row.row-highlight-team {
     background: linear-gradient(90deg, rgba(29, 78, 216, 0.34) 0%, rgba(15, 28, 48, 0.94) 100%);
