@@ -1112,6 +1112,107 @@ section[data-testid="stSidebar"] {
 """
 
 STANDINGS_CSS = """
+/* Tabella DR2 Power Rating */
+.pr-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: linear-gradient(180deg, #0b1627 0%, #0e1d33 100%);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 14px;
+    margin: 12px 0 18px 0;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+table.pr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    color: #f1f5f9;
+    min-width: 640px;
+}
+table.pr-table th {
+    background: #132540;
+    color: #fbbf24;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 11px 12px;
+    text-align: center;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+table.pr-table th.left { text-align: left; }
+table.pr-table td {
+    padding: 9px 12px;
+    text-align: center;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    font-weight: 700;
+}
+table.pr-table tr:hover td {
+    background: rgba(30, 58, 95, 0.45);
+}
+table.pr-table tr.pr-highlight td {
+    background: rgba(29, 78, 216, 0.24);
+}
+table.pr-table td.pr-team {
+    text-align: left;
+    font-weight: 800;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+table.pr-table td.pr-team img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 6px;
+    padding: 2px;
+}
+.pr-val-badge {
+    display: inline-block;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: #fbbf24;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 7px;
+    font-size: 13.5px;
+}
+.pr-stars {
+    color: #fbbf24;
+    letter-spacing: 1.5px;
+    font-size: 14px;
+}
+.pr-delta-pos {
+    display: inline-block;
+    min-width: 56px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(22, 163, 74, 0.22);
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    color: #4ade80;
+    font-weight: 900;
+}
+.pr-delta-neg {
+    display: inline-block;
+    min-width: 56px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(220, 38, 38, 0.22);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #f87171;
+    font-weight: 900;
+}
+.pr-delta-zero {
+    display: inline-block;
+    min-width: 56px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(148, 163, 184, 0.16);
+    color: #94a3b8;
+    font-weight: 800;
+}
 <style>
 .board-box {
     background: linear-gradient(180deg, #0b192c 0%, #0f2440 100%);
