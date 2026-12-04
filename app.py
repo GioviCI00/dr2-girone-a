@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 
 import pandas as pd
 import streamlit as st
+import altair as alt
 
 try:
     from streamlit_sortables import sort_items as _sort_items
