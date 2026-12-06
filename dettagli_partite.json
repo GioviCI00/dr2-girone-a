@@ -7417,7 +7417,7 @@
     "home_players": [
       {
         "Giocatore": "Pietro Rinaldi",
-        "NUM": 8,
+        "NUM": "8",
         "PUN": 11,
         "MIN": "33:19",
         "SF": true,
@@ -7437,12 +7437,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Antonio Santoro",
-        "NUM": 0,
+        "NUM": "0",
         "PUN": 8,
         "MIN": "20:02",
         "SF": true,
@@ -7462,12 +7462,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
-        "Giocatore": "Maksym Pysmenytski",
-        "NUM": 13,
+        "Giocatore": "Maksym Pysmenytskyi",
+        "NUM": "13",
         "PUN": 6,
         "MIN": "25:36",
         "SF": false,
@@ -7487,12 +7487,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Antonio Pio Marano",
-        "NUM": 24,
+        "NUM": "24",
         "PUN": 5,
         "MIN": "28:26",
         "SF": true,
@@ -7512,12 +7512,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Francesco Tricarico",
-        "NUM": 4,
+        "NUM": "4",
         "PUN": 4,
         "MIN": "35:20",
         "SF": true,
@@ -7537,12 +7537,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Nadir Khelfat",
-        "NUM": 7,
+        "NUM": "7",
         "PUN": 4,
         "MIN": "11:22",
         "SF": false,
@@ -7562,12 +7562,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Pierluigi Carpinelli",
-        "NUM": 31,
+        "NUM": "31",
         "PUN": 3,
         "MIN": "05:51",
         "SF": true,
@@ -7587,12 +7587,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Marco Girolamo Daniello",
-        "NUM": 1,
+        "NUM": "1",
         "PUN": 3,
         "MIN": "06:41",
         "SF": false,
@@ -7612,12 +7612,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Simone Pepe",
-        "NUM": 32,
+        "NUM": "32",
         "PUN": 3,
         "MIN": "03:31",
         "SF": false,
@@ -7637,12 +7637,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Michele Maria Rizzi",
-        "NUM": 20,
+        "NUM": "20",
         "PUN": 2,
         "MIN": "04:40",
         "SF": false,
@@ -7662,12 +7662,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Ruggero Russo",
-        "NUM": 5,
+        "NUM": "5",
         "PUN": 0,
         "MIN": "07:24",
         "SF": false,
@@ -7687,12 +7687,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Walter Pasquale Russo",
-        "NUM": 69,
+        "NUM": "69",
         "PUN": 0,
         "MIN": "17:48",
         "SF": false,
@@ -7712,14 +7712,14 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       }
     ],
     "away_players": [
       {
         "Giocatore": "Marco D'Imperio",
-        "NUM": 2,
+        "NUM": "2",
         "PUN": 27,
         "MIN": "33:48",
         "SF": true,
@@ -7739,12 +7739,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Giovanni Lavacca",
-        "NUM": 9,
+        "NUM": "9",
         "PUN": 12,
         "MIN": "29:31",
         "SF": true,
@@ -7764,12 +7764,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Luca Lovero",
-        "NUM": 20,
+        "NUM": "20",
         "PUN": 7,
         "MIN": "30:15",
         "SF": true,
@@ -7789,12 +7789,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Carmine Berardi",
-        "NUM": 17,
+        "NUM": "17",
         "PUN": 5,
         "MIN": "25:07",
         "SF": false,
@@ -7814,12 +7814,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Alessandro Eremita",
-        "NUM": 13,
+        "NUM": "13",
         "PUN": 5,
         "MIN": "30:31",
         "SF": true,
@@ -7839,12 +7839,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Roberto Ricci",
-        "NUM": 18,
+        "NUM": "18",
         "PUN": 2,
         "MIN": "14:10",
         "SF": false,
@@ -7864,12 +7864,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Cataldo Iannone",
-        "NUM": 16,
+        "NUM": "16",
         "PUN": 1,
         "MIN": "08:45",
         "SF": false,
@@ -7889,12 +7889,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Luca Basile",
-        "NUM": 19,
+        "NUM": "19",
         "PUN": 0,
         "MIN": "03:23",
         "SF": false,
@@ -7914,12 +7914,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Nicola Maldera",
-        "NUM": 1,
+        "NUM": "1",
         "PUN": 0,
         "MIN": "24:30",
         "SF": true,
@@ -7939,12 +7939,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Jacopo Francesco Turturo",
-        "NUM": 3,
+        "NUM": "3",
         "PUN": 0,
         "MIN": "0",
         "SF": false,
@@ -7964,12 +7964,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Alessandro Cannillo",
-        "NUM": 34,
+        "NUM": "34",
         "PUN": 0,
         "MIN": "0",
         "SF": false,
@@ -7989,12 +7989,12 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       },
       {
         "Giocatore": "Giuseppe Di Terlizzi",
-        "NUM": 24,
+        "NUM": "24",
         "PUN": 0,
         "MIN": "0",
         "SF": false,
@@ -8014,11 +8014,10 @@
         "PAL_P": 0,
         "PAL_R": 0,
         "ASS": 0,
-        "VAL": 0,
-        "OER": 0.0
+        "EFF": 0,
+        "PM": 0
       }
-    ],
-    "notes": ""
+    ]
   },
   "A02_1875": {
     "coach_home": "Antionello Panzarino",
