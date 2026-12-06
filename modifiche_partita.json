@@ -124,5 +124,11 @@
     "Stato": "Giocata",
     "Punti_Casa": 82,
     "Punti_Trasferta": 60
+  },
+  "A02_1874": {
+    "Data": "Dom 15/11/2026 19:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 49,
+    "Punti_Trasferta": 59
   }
 }
