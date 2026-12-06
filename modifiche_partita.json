@@ -130,5 +130,11 @@
     "Stato": "Giocata",
     "Punti_Casa": 49,
     "Punti_Trasferta": 59
+  },
+  "A01_1868": {
+    "Data": "Dom 08/11/2026 18:30",
+    "Stato": "Giocata",
+    "Punti_Casa": 50,
+    "Punti_Trasferta": 76
   }
 }
