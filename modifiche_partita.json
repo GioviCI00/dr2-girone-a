@@ -166,5 +166,11 @@
     "Stato": "Giocata",
     "Punti_Casa": 58,
     "Punti_Trasferta": 69
+  },
+  "C05_2243": {
+    "Data": "Sab 05/12/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 83,
+    "Punti_Trasferta": 94
   }
 }
