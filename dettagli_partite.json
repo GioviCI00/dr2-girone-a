@@ -11358,5 +11358,25 @@
     "ot_away": 0,
     "home_players": [],
     "away_players": []
+  },
+  "A05_1887": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      19,
+      16,
+      20,
+      11
+    ],
+    "quarters_away": [
+      16,
+      23,
+      14,
+      21
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": []
   }
 }
