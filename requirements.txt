@@ -1,3 +1,8 @@
 streamlit
 pandas
 streamlit-sortables
+Pillow
+pytesseract
+PyMuPDF
+opencv-python-headless
+numpy
