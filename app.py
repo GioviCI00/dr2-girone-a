@@ -27,7 +27,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v30-dr2-analytics-ui"
+DATA_VERSION = "2026-12-09-v31-team-cards"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -90,44 +90,83 @@ GIRONI_TEAMS: dict[str, list[dict[str, str]]] = {
 }
 
 TEAM_COLORS: dict[str, dict[str, str]] = {
+    # Ordine del comunicato FIP: colore SECONDARIO - colore PRINCIPALE.
+    # Per le divise monocromatiche, il secondario tecnico è un neutro UI (non ufficiale).
     # Girone A
-    "AGS DIL. TORITTO": {"label": "Bianco - Blu", "primary": "#f8fafc", "secondary": "#1d4ed8", "text": "#0f172a"},
-    "ASD VI.G.OR BASKET SAN SEVERO": {"label": "Bianco - Rosso", "primary": "#f8fafc", "secondary": "#dc2626", "text": "#0f172a"},
-    "POLISPORTIVA ORSA CAPURSO SSD ARL": {"label": "Nero - Arancione", "primary": "#111827", "secondary": "#f97316", "text": "#ffffff"},
-    "ASD POL. BASKET BITRITTO": {"label": "Bianco - Verde", "primary": "#f8fafc", "secondary": "#16a34a", "text": "#0f172a"},
-    "GINNASTICA ANGIULLI BARI": {"label": "Azzurro - Bianco", "primary": "#0284c7", "secondary": "#f8fafc", "text": "#ffffff"},
-    "ASD MAGIC BARI": {"label": "Bianco", "primary": "#f8fafc", "secondary": "#334155", "text": "#0f172a"},
-    "ECOFAN CERIGNOLA MEDITERRANEA 92": {"label": "Bianco - Azzurro", "primary": "#f8fafc", "secondary": "#0284c7", "text": "#0f172a"},
-    "POL. DIL. NUOVA MATTEOTTI CORATO": {"label": "Bianco - Blu", "primary": "#f8fafc", "secondary": "#1d4ed8", "text": "#0f172a"},
-    "FORTITUDO BASKET APRICENA": {"label": "Bianco - Blu", "primary": "#f8fafc", "secondary": "#1d4ed8", "text": "#0f172a"},
-    "PALLACANESTRO OLIMPIA CORATO": {"label": "Bianco - Rosso", "primary": "#f8fafc", "secondary": "#dc2626", "text": "#0f172a"},
-    "ASD VIRTUS FOGGIA": {"label": "Bianco - Azzurro", "primary": "#f8fafc", "secondary": "#0284c7", "text": "#0f172a"},
+    'ASD MAGIC BARI': {"label": "Bianco", "primary": "#f8fafc", "secondary": "#334155", "text": "#0f172a"},
+    'ASD POL. BASKET BITRITTO': {"label": "Bianco - Verde", "primary": "#16a34a", "secondary": "#f8fafc", "text": "#ffffff"},
+    'ASD VI.G.OR BASKET SAN SEVERO': {"label": "Bianco - Rosso", "primary": "#dc2626", "secondary": "#f8fafc", "text": "#ffffff"},
+    'ASD VIRTUS FOGGIA': {"label": "Bianco - Azzurro", "primary": "#0284c7", "secondary": "#f8fafc", "text": "#ffffff"},
+    'ECOFAN CERIGNOLA MEDITERRANEA 92': {"label": "Bianco - Azzurro", "primary": "#0284c7", "secondary": "#f8fafc", "text": "#ffffff"},
+    'FORTITUDO BASKET APRICENA': {"label": "Bianco - Blu", "primary": "#0033a0", "secondary": "#f8fafc", "text": "#ffffff"},
+    'GINNASTICA ANGIULLI BARI': {"label": "Azzurro - Bianco", "primary": "#f8fafc", "secondary": "#0284c7", "text": "#0f172a"},
+    'PALLACANESTRO OLIMPIA CORATO': {"label": "Bianco - Rosso", "primary": "#dc2626", "secondary": "#f8fafc", "text": "#ffffff"},
+    'POL. DIL. NUOVA MATTEOTTI CORATO': {"label": "Bianco - Blu", "primary": "#0033a0", "secondary": "#f8fafc", "text": "#ffffff"},
+    'POLISPORTIVA ORSA CAPURSO SSD ARL': {"label": "Nero - Arancione", "primary": "#f97316", "secondary": "#111827", "text": "#ffffff"},
+    'AGS DIL. TORITTO': {"label": "Bianco - Blu", "primary": "#0033a0", "secondary": "#f8fafc", "text": "#ffffff"},
     # Girone B
-    "ASD SCUOLA BASKET MARTINESE": {"label": "Bianco - Verde", "primary": "#f8fafc", "secondary": "#16a34a", "text": "#0f172a"},
-    "POL. OLYMPIA CLUB RUTIGLIANO": {"label": "Granata - Bianco", "primary": "#881337", "secondary": "#f8fafc", "text": "#ffffff"},
-    "ASD DREAM BASKET ALTAMURA": {"label": "Bianco", "primary": "#f8fafc", "secondary": "#334155", "text": "#0f172a"},
-    "ASD MESSAPICA BASKET CEGLIE": {"label": "Giallo - Blu", "primary": "#facc15", "secondary": "#1d4ed8", "text": "#0f172a"},
-    "ASD MURGIA BASKET SANTERAMO": {"label": "Bianco - Azzurro", "primary": "#f8fafc", "secondary": "#0284c7", "text": "#0f172a"},
-    "ASD ATLETICA BASKET PUTIGNANO": {"label": "Arancione - Nero", "primary": "#ea580c", "secondary": "#111827", "text": "#ffffff"},
-    "MASSERIA SEMERARO NEW SPORTING MOTTOLA": {"label": "Blu - Giallo", "primary": "#1d4ed8", "secondary": "#facc15", "text": "#ffffff"},
-    "SUPPORT_O TARANTO": {"label": "Bianco - Blu", "primary": "#f8fafc", "secondary": "#1d4ed8", "text": "#0f172a"},
-    "ASD CLUB GIGANTI CISTERNINO": {"label": "Giallo - Blu", "primary": "#facc15", "secondary": "#1d4ed8", "text": "#0f172a"},
-    "DOMITI LA PINTA BASKET PULSANO": {"label": "Blu - Bianco", "primary": "#1d4ed8", "secondary": "#f8fafc", "text": "#ffffff"},
-    "ASD BASKET FASANO": {"label": "Bianco - Azzurro", "primary": "#f8fafc", "secondary": "#0284c7", "text": "#0f172a"},
+    'ASD ATLETICA BASKET PUTIGNANO': {"label": "Arancione - Nero", "primary": "#111827", "secondary": "#f97316", "text": "#ffffff"},
+    'ASD BASKET FASANO': {"label": "Bianco - Azzurro", "primary": "#0284c7", "secondary": "#f8fafc", "text": "#ffffff"},
+    'ASD CLUB GIGANTI CISTERNINO': {"label": "Giallo - Blu", "primary": "#0033a0", "secondary": "#facc15", "text": "#ffffff"},
+    'ASD DREAM BASKET ALTAMURA': {"label": "Bianco", "primary": "#f8fafc", "secondary": "#334155", "text": "#0f172a"},
+    'ASD MESSAPICA BASKET CEGLIE': {"label": "Giallo - Blu", "primary": "#0033a0", "secondary": "#facc15", "text": "#ffffff"},
+    'ASD MURGIA BASKET SANTERAMO': {"label": "Bianco - Azzurro", "primary": "#0284c7", "secondary": "#f8fafc", "text": "#ffffff"},
+    'ASD SCUOLA BASKET MARTINESE': {"label": "Bianco - Verde", "primary": "#16a34a", "secondary": "#f8fafc", "text": "#ffffff"},
+    'DOMITI LA PINTA BASKET PULSANO': {"label": "Blu - Bianco", "primary": "#f8fafc", "secondary": "#0033a0", "text": "#0f172a"},
+    'MASSERIA SEMERARO NEW SPORTING MOTTOLA': {"label": "Blu - Giallo", "primary": "#facc15", "secondary": "#0033a0", "text": "#0f172a"},
+    'POL. OLYMPIA CLUB RUTIGLIANO': {"label": "Granata - Bianco", "primary": "#f8fafc", "secondary": "#881337", "text": "#0f172a"},
+    'SUPPORT_O TARANTO': {"label": "Bianco - Blu", "primary": "#0033a0", "secondary": "#f8fafc", "text": "#ffffff"},
     # Girone C
-    "ASD ASSI BASKET BRINDISI": {"label": "Rosso - Bianco", "primary": "#dc2626", "secondary": "#f8fafc", "text": "#ffffff"},
-    "ALL STAR BASKET FRANCAVILLA": {"label": "Bianco - Arancione", "primary": "#f8fafc", "secondary": "#ea580c", "text": "#0f172a"},
-    "ASD NEW BASKET CARMIANO": {"label": "Rosso - Blu", "primary": "#dc2626", "secondary": "#1d4ed8", "text": "#ffffff"},
-    "ASD BASKET TRICASE": {"label": "Verde - Bianco", "primary": "#16a34a", "secondary": "#f8fafc", "text": "#ffffff"},
-    "A.POL.DIL.AURORA BRINDISI": {"label": "Giallo - Blu", "primary": "#facc15", "secondary": "#1d4ed8", "text": "#0f172a"},
-    "AZ DISINFESTAZIONI SRL VIRTUS BRINDISI": {"label": "Giallo - Nero", "primary": "#facc15", "secondary": "#111827", "text": "#0f172a"},
-    "ASD MAGIC GALATINA": {"label": "Bianco", "primary": "#f8fafc", "secondary": "#334155", "text": "#0f172a"},
-    "ASD BELLFIKA MESAGNE": {"label": "Blu - Bianco", "primary": "#1d4ed8", "secondary": "#f8fafc", "text": "#ffffff"},
-    "DIERRE ARREDAMENTI CALIMERA BASKET": {"label": "Giallo - Blu", "primary": "#facc15", "secondary": "#1d4ed8", "text": "#0f172a"},
-    "ASD POLISPORTIVA MANDURIA": {"label": "Verde - Nero", "primary": "#16a34a", "secondary": "#111827", "text": "#ffffff"},
-    "SENSI PALLACANESTRO LUPA LECCE": {"label": "Rosso - Giallo", "primary": "#dc2626", "secondary": "#facc15", "text": "#ffffff"},
+    'A.POL.DIL.AURORA BRINDISI': {"label": "Giallo - Blu", "primary": "#0033a0", "secondary": "#facc15", "text": "#ffffff"},
+    'ALL STAR BASKET FRANCAVILLA': {"label": "Bianco - Arancione", "primary": "#f97316", "secondary": "#f8fafc", "text": "#ffffff"},
+    'ASD ASSI BASKET BRINDISI': {"label": "Rosso - Bianco", "primary": "#f8fafc", "secondary": "#dc2626", "text": "#0f172a"},
+    'ASD BASKET TRICASE': {"label": "Verde - Bianco", "primary": "#f8fafc", "secondary": "#16a34a", "text": "#0f172a"},
+    'ASD BELLFIKA MESAGNE': {"label": "Blu - Bianco", "primary": "#f8fafc", "secondary": "#0033a0", "text": "#0f172a"},
+    'ASD MAGIC GALATINA': {"label": "Bianco", "primary": "#f8fafc", "secondary": "#334155", "text": "#0f172a"},
+    'ASD NEW BASKET CARMIANO': {"label": "Rosso - Blu", "primary": "#0033a0", "secondary": "#dc2626", "text": "#ffffff"},
+    'ASD POLISPORTIVA MANDURIA': {"label": "Verde - Nero", "primary": "#111827", "secondary": "#16a34a", "text": "#ffffff"},
+    'AZ DISINFESTAZIONI SRL VIRTUS BRINDISI': {"label": "Giallo - Nero", "primary": "#111827", "secondary": "#facc15", "text": "#ffffff"},
+    'DIERRE ARREDAMENTI CALIMERA BASKET': {"label": "Giallo - Blu", "primary": "#0033a0", "secondary": "#facc15", "text": "#ffffff"},
+    'SENSI PALLACANESTRO LUPA LECCE': {"label": "Rosso - Giallo", "primary": "#facc15", "secondary": "#dc2626", "text": "#0f172a"},
 }
 
+TEAM_FIP_INFO: dict[str, dict[str, str]] = {
+    # Città, impianto e codice società dal C.U. FIP n. 94 del 02/11/2026.
+    # Gli impianti sono quelli indicati nel comunicato, non verifiche live di disponibilità.
+    'AGS DIL. TORITTO': {"city": "Toritto", "arena": "PALAZZETTO dello SPORT - TORITTO", "fip_code": "006364"},
+    'ASD VI.G.OR BASKET SAN SEVERO': {"city": "San Severo", "arena": "PAL.TO FALCONE BORSELLINO", "fip_code": "050654"},
+    'POLISPORTIVA ORSA CAPURSO SSD ARL': {"city": "Capurso", "arena": "PALAPADOVANO", "fip_code": "054868"},
+    'ASD POL. BASKET BITRITTO': {"city": "Bitritto", "arena": "Officine dello Sport", "fip_code": "026423"},
+    'GINNASTICA ANGIULLI BARI': {"city": "Bari", "arena": "PALESTRA ''PIERLUIGI LASALA''", "fip_code": "000884"},
+    'ASD MAGIC BARI': {"city": "Bari", "arena": "PALESTRA VERGA", "fip_code": "050444"},
+    'ECOFAN CERIGNOLA MEDITERRANEA 92': {"city": "Cerignola", "arena": "PALAFAMILA \"SALVATORE TATARELLA\"", "fip_code": "076910"},
+    'POL. DIL. NUOVA MATTEOTTI CORATO': {"city": "Corato", "arena": "TENSOSTATICO", "fip_code": "052141"},
+    'FORTITUDO BASKET APRICENA': {"city": "Apricena", "arena": "PALAZZETTO \"PROF. PASQUALE FRANCHINO\"", "fip_code": "055346"},
+    'PALLACANESTRO OLIMPIA CORATO': {"city": "Corato", "arena": "PALALOSITO CORATO", "fip_code": "055938"},
+    'ASD VIRTUS FOGGIA': {"city": "Foggia", "arena": "PALAZZETTO RUSSO", "fip_code": "051722"},
+    'ASD SCUOLA BASKET MARTINESE': {"city": "Martina Franca", "arena": "I.T.I.S MAJORANA", "fip_code": "052249"},
+    'POL. OLYMPIA CLUB RUTIGLIANO': {"city": "Rutigliano", "arena": "TENSOSTATICO", "fip_code": "010022"},
+    'ASD DREAM BASKET ALTAMURA': {"city": "Altamura", "arena": "CUPOLA", "fip_code": "056425"},
+    'ASD MESSAPICA BASKET CEGLIE': {"city": "Ceglie Messapica", "arena": "PALASPORT 2006 CEGLIE", "fip_code": "055922"},
+    'ASD MURGIA BASKET SANTERAMO': {"city": "Santeramo in Colle", "arena": "PALAZZETTO VITULLI", "fip_code": "040036"},
+    'ASD ATLETICA BASKET PUTIGNANO': {"city": "Putignano", "arena": "PALAZZETTO", "fip_code": "051644"},
+    'MASSERIA SEMERARO NEW SPORTING MOTTOLA': {"city": "Mottola", "arena": "IISS ALBERT EINSTEIN", "fip_code": "055981"},
+    'SUPPORT_O TARANTO': {"city": "Taranto", "arena": "Ist. Professionale \"Archimede\"", "fip_code": "055541"},
+    'ASD CLUB GIGANTI CISTERNINO': {"city": "Cisternino", "arena": "PALAZZETTO DELLO SPORT", "fip_code": "008428"},
+    'DOMITI LA PINTA BASKET PULSANO': {"city": "Pulsano", "arena": "Struttura Geodetica", "fip_code": "052638"},
+    'ASD BASKET FASANO': {"city": "Fasano", "arena": "TENSOSTATICO FASANO", "fip_code": "039454"},
+    'ASD ASSI BASKET BRINDISI': {"city": "Brindisi", "arena": "PALAZZETTO F. MELFI", "fip_code": "008447"},
+    'ALL STAR BASKET FRANCAVILLA': {"city": "Francavilla Fontana", "arena": "PALESTRA 'S.FRANCESCO'", "fip_code": "052391"},
+    'ASD NEW BASKET CARMIANO': {"city": "Carmiano", "arena": "Palazzetto dello Sport", "fip_code": "052663"},
+    'ASD BASKET TRICASE': {"city": "Tricase", "arena": "Palestra Istituto \"G.Comi\"", "fip_code": "056233"},
+    'A.POL.DIL.AURORA BRINDISI': {"city": "Brindisi", "arena": "TENSOSTATICO 'A. MARRA'", "fip_code": "050995"},
+    'AZ DISINFESTAZIONI SRL VIRTUS BRINDISI': {"city": "Brindisi", "arena": "TENSOSTATICO S. ANGELO", "fip_code": "054721"},
+    'ASD MAGIC GALATINA': {"city": "Galatina", "arena": "PALAZZETTO 'F.PANICO'", "fip_code": "041721"},
+    'ASD BELLFIKA MESAGNE': {"city": "Mesagne", "arena": "PALAZZETTO dello SPORT - MESAGNE", "fip_code": "056173"},
+    'DIERRE ARREDAMENTI CALIMERA BASKET': {"city": "Calimera", "arena": "PALESTRONE CALIMERA", "fip_code": "055666"},
+    'ASD POLISPORTIVA MANDURIA': {"city": "Manduria", "arena": "PALESTRA S.M.S. 'E. FERMI'", "fip_code": "056504"},
+    'SENSI PALLACANESTRO LUPA LECCE': {"city": "Lecce", "arena": "PALAZZETTO 'G.VENTURA'", "fip_code": "044702"},
+}
 
 def _hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
     h = hex_color.strip().lstrip("#")
@@ -1965,213 +2004,90 @@ a.cal-row-link {
 
 TEAMS_GRID_CSS = """
 <style>
-.teams-row-4 {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-    margin-bottom: 24px;
+/* DR2 · Team Cards 2.0 — dark, readable, responsive, sourced from FIP club colors. */
+.tc31-intro {
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px; padding:16px 19px; margin:4px 0 16px;
+    border:1px solid rgba(148,163,184,.22); border-radius:17px;
+    background:linear-gradient(112deg,rgba(37,99,235,.16),rgba(15,23,42,.96));
 }
-.teams-row-3 {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-    max-width: 76%;
-    margin: 0 auto 26px auto;
+.tc31-intro-title {font-size:20px; font-weight:900; letter-spacing:-.4px; color:#f8fafc;}
+.tc31-intro-sub {font-size:12px; color:#b5c5da; margin-top:4px;line-height:1.55;}
+.tc31-intro-count {font-size:13px;font-weight:850; white-space:nowrap; color:#e0e7ff;
+    background:rgba(15,23,42,.86); border:1px solid rgba(148,163,184,.25);border-radius:100px;padding:8px 12px;}
+.tc31-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch;margin:6px 0 22px;}
+.tc31-link {display:block;text-decoration:none!important;color:inherit!important;height:100%; min-width:0;}
+.tc31-card {
+    position:relative;overflow:hidden;height:100%;min-height:278px;
+    border:1px solid rgba(148,163,184,.26);border-radius:18px;
+    background:var(--card-bg,#101e34);
+    box-shadow:0 6px 24px rgba(2,6,23,.22);
+    padding:17px 17px 13px;
+    display:flex;flex-direction:column;gap:12px;
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
 }
-@media (max-width: 1100px) {
-    .teams-row-4, .teams-row-3 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        max-width: 100%;
-    }
+.tc31-card:before {content:"";position:absolute;inset:0 auto 0 0;width:5px;
+    background:linear-gradient(180deg,var(--club-primary) 0%,var(--club-secondary) 100%);}
+.tc31-card:after {content:"";position:absolute;right:-60px;top:-125px;width:230px;height:230px;border-radius:50%;
+    background:var(--club-glow);filter:blur(16px);opacity:.48;pointer-events:none;}
+.tc31-link:hover .tc31-card,.tc31-link:focus-visible .tc31-card {
+    transform:translateY(-3px);border-color:var(--club-border);
+    box-shadow:0 16px 30px rgba(2,6,23,.4);
 }
-@media (max-width: 580px) {
-    .teams-row-4, .teams-row-3 {
-        grid-template-columns: 1fr;
-        max-width: 100%;
-    }
+.tc31-top,.tc31-identity,.tc31-metrics,.tc31-rating,.tc31-footer {position:relative;z-index:1;}
+.tc31-top {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.tc31-rank {font-size:10px;font-weight:900;letter-spacing:.6px;color:#cbd5e1;
+    background:rgba(15,23,42,.83);border:1px solid rgba(148,163,184,.22);
+    padding:5px 9px;border-radius:9px;white-space:nowrap;}
+.tc31-rank strong {font-size:14px;color:#f8fafc;}
+.tc31-girone {font-size:10px;font-weight:900;letter-spacing:.8px;color:#9eb8d8;white-space:nowrap;}
+.tc31-identity {display:flex;align-items:center;gap:13px;min-height:76px;}
+.tc31-logo {width:75px;height:75px;flex-shrink:0;border-radius:15px;background:#fff;padding:7px;
+    border:1px solid rgba(255,255,255,.55);box-shadow:0 6px 20px rgba(0,0,0,.2);
+    display:flex;align-items:center;justify-content:center;}
+.tc31-logo img {width:100%;height:100%;max-height:100%;object-fit:contain;}
+.tc31-logo-placeholder {font-size:31px;}
+.tc31-name-box {min-width:0;flex:1;}
+.tc31-name {font-size:14px;font-weight:900;color:#f8fafc;line-height:1.25;overflow-wrap:anywhere;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.tc31-city {font-size:11px;color:#c0ccda;margin-top:6px;display:flex;align-items:center;gap:6px;line-height:1.3;}
+.tc31-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+.tc31-metric {text-align:center;min-width:0;padding:9px 5px 8px;
+    background:rgba(6,15,28,.58);border:1px solid rgba(148,163,184,.18);border-radius:10px;}
+.tc31-label {font-size:9px;letter-spacing:.65px;font-weight:850;color:#9fb0c6;text-transform:uppercase;white-space:nowrap;}
+.tc31-value {font-size:20px;font-weight:950;color:#fff;line-height:1.25;margin-top:3px;font-variant-numeric:tabular-nums;}
+.tc31-green {color:#4ade80!important;}.tc31-red {color:#fb7185!important;}.tc31-neutral {color:#cbd5e1!important;}
+.tc31-rating {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;
+    background:rgba(3,10,23,.56);border:1px solid rgba(148,163,184,.2);border-radius:11px;}
+.tc31-rating-caption {font-size:10px;letter-spacing:.25px;color:#bac7da;font-weight:800;}
+.tc31-rating-num {font-size:18px;font-weight:950;color:#fff;font-variant-numeric:tabular-nums;line-height:1.3;}
+.tc31-rating-delta {font-size:10px;font-weight:850;margin-left:4px;}
+.tc31-stars {font-size:15px;font-weight:900;letter-spacing:1px;color:#fbbf24;white-space:nowrap;text-align:right;}
+.tc31-stars-caption {font-size:9px;color:#9fb0c6;text-align:right;margin-top:3px;}
+.tc31-footer {margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding-top:11px;border-top:1px solid rgba(148,163,184,.17);}
+.tc31-form {display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.tc31-form-label {font-size:10px;font-weight:800;color:#9fb0c6;margin-right:2px;white-space:nowrap;}
+.tc31-form-chip {display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;
+    width:22px;height:22px;border-radius:7px;}
+.tc31-win {background:rgba(22,163,74,.22);color:#86efac;border:1px solid rgba(34,197,94,.35);}
+.tc31-loss {background:rgba(220,38,38,.22);color:#fda4af;border:1px solid rgba(248,113,113,.38);}
+.tc31-empty {font-size:10px;color:#94a3b8;}
+.tc31-more {font-size:10px;font-weight:900;letter-spacing:.15px;color:#dbeafe;white-space:nowrap;}
+.tc31-swatch {display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid rgba(226,232,240,.55);vertical-align:middle;}
+@media (max-width:1160px) {.tc31-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:690px) {
+    .tc31-grid{grid-template-columns:1fr;gap:12px;}
+    .tc31-card{min-height:255px;padding:14px 14px 12px;gap:10px;}
+    .tc31-intro{padding:14px 13px;gap:8px;}
+    .tc31-intro-title{font-size:17px;}
+    .tc31-intro-count{font-size:11px;padding:6px 9px;}
+    .tc31-logo{width:63px;height:63px;border-radius:12px;}
+    .tc31-name{font-size:13px;}
+    .tc31-metric{padding:8px 4px;}
+    .tc31-value{font-size:18px;}
 }
-a.team-tile-link {
-    text-decoration: none !important;
-    color: inherit !important;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-.team-square-card {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    background: radial-gradient(circle at 50% 34%, rgba(37, 99, 235, 0.34) 0%, rgba(13, 29, 52, 0.96) 58%, #091323 100%);
-    border: 1.5px solid rgba(148, 163, 184, 0.3);
-    border-radius: 20px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    text-align: center;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-}
-.team-square-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, #1d4ed8 0%, #fbbf24 50%, #1d4ed8 100%);
-    opacity: 0.75;
-}
-a.team-tile-link:hover .team-square-card {
-    transform: translateY(-6px);
-    border-color: #fbbf24;
-    background: radial-gradient(circle at 50% 34%, rgba(251, 191, 36, 0.25) 0%, rgba(18, 40, 71, 0.98) 60%, #0b172a 100%);
-    box-shadow: 0 16px 34px rgba(251, 191, 36, 0.24);
-}
-.ts-watermark {
-    position: absolute;
-    top: 42%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(1.85);
-    width: 75%;
-    height: 75%;
-    object-fit: contain;
-    opacity: 0.06;
-    pointer-events: none;
-    filter: grayscale(30%);
-    z-index: 0;
-}
-.ts-top-row {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11.5px;
-    font-weight: 900;
-    z-index: 2;
-}
-.ts-pos-pill {
-    background: rgba(251, 191, 36, 0.2);
-    color: #fbbf24;
-    border: 1px solid rgba(251, 191, 36, 0.5);
-    border-radius: 999px;
-    padding: 3px 10px;
-}
-.ts-pts-pill {
-    background: rgba(15, 23, 42, 0.88);
-    color: #bae6fd;
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    border-radius: 999px;
-    padding: 3px 10px;
-}
-.ts-logo-stage {
-    flex: 1;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 0;
-    z-index: 2;
-}
-.ts-logo-box {
-    width: 118px;
-    height: 118px;
-    background: #ffffff;
-    border-radius: 22px;
-    padding: 9px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2.5px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42), 0 0 0 5px rgba(255, 255, 255, 0.08);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-a.team-tile-link:hover .ts-logo-box {
-    transform: scale(1.06);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 0 5px rgba(251, 191, 36, 0.28);
-}
-.ts-logo-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-.ts-bottom-panel {
-    width: 100%;
-    background: rgba(8, 14, 24, 0.84);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 12px;
-    padding: 8px 10px;
-    z-index: 2;
-    backdrop-filter: blur(4px);
-}
-.ts-metrics-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11.5px;
-    font-weight: 800;
-    color: #e2e8f0;
-    margin-bottom: 6px;
-}
-.ts-rec-w { color: #4ade80; font-weight: 900; }
-.ts-rec-l { color: #f87171; font-weight: 900; }
-.ts-diff-pos { color: #4ade80; font-weight: 900; }
-.ts-diff-neg { color: #f87171; font-weight: 900; }
-.ts-diff-zero { color: #94a3b8; font-weight: 800; }
-.ts-streak-pills {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-}
-.ts-mini-w {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 5px;
-    font-size: 10.5px;
-    font-weight: 900;
-    background: #16a34a;
-    color: #ffffff;
-    border: 1px solid #22c55e;
-}
-.ts-mini-l {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 5px;
-    font-size: 10.5px;
-    font-weight: 900;
-    background: #dc2626;
-    color: #ffffff;
-    border: 1px solid #ef4444;
-}
-.ts-mini-none {
-    font-size: 10.5px;
-    color: #94a3b8;
-    font-weight: 700;
-}
-.ts-caption-below {
-    margin-top: 10px;
-    font-size: 13px;
-    font-weight: 900;
-    color: #f8fafc;
-    text-align: center;
-    text-transform: uppercase;
-    line-height: 1.25;
-    letter-spacing: 0.2px;
-    transition: color 0.15s ease;
-}
-a.team-tile-link:hover .ts-caption-below {
-    color: #fbbf24;
-}
+@media (prefers-reduced-motion:reduce) {.tc31-link:hover .tc31-card{transform:none;}.tc31-card{transition:none;}}
 </style>
 """
 
@@ -4401,90 +4317,153 @@ def render_standings(
         st.markdown("".join(t_html), unsafe_allow_html=True)
 
 
+def _tc31_recent_score(events: list[dict]) -> int:
+    """Ordine deterministico della forma recente (finestra massima 5 partite)."""
+    recent = events[-5:]
+    wins = sum(1 for event in recent if event.get("res") == "W")
+    # A parità di vittorie, pesano maggiormente le gare più recenti.
+    recency = sum(2 ** idx for idx, event in enumerate(recent) if event.get("res") == "W")
+    return wins * 100 + recency
+
+
 def render_teams_grid(girone: str, games_df: pd.DataFrame, logo_html_map: dict[str, str]) -> None:
+    """Anteprime v31 — riepilogo sportivo, colori FIP e navigazione senza nuove dipendenze."""
     st.markdown(TEAMS_GRID_CSS, unsafe_allow_html=True)
-    st.subheader(f"Squadre — {girone}")
-    st.caption("Clicca su uno dei riquadri squadra per aprire la scheda completa con statistiche, calendario e tabellini.")
+    standings = compute_standings(girone, games_df)
+    positions = {r["squadra"]: i for i, r in enumerate(standings, start=1)}
+    stats = {r["squadra"]: r for r in standings}
+    rating_data = compute_dr2_power_ratings(games_df)
+    rating_map = rating_data.get("ratings", {})
+    rating_delta = rating_data.get("last_delta", {})
+    rating_games = rating_data.get("played_count", {})
 
-    board = compute_standings(girone, games_df)
-    pos_map = {r["squadra"]: idx for idx, r in enumerate(board, start=1)}
-    stats_map = {r["squadra"]: r for r in board}
-    teams_list = sorted(GIRONI_TEAMS.get(girone, []), key=lambda x: x["squadra"])
+    options = list(GIRONI_TEAMS.get(girone, []))
+    st.markdown(
+        '<div class="tc31-intro">'
+        '<div><div class="tc31-intro-title">🏀 Team Directory <span style="color:#94a3b8;">/</span> '
+        f'{html_lib.escape(girone)}</div>'
+        '<div class="tc31-intro-sub">Posizioni, rendimento e Power Rating · apri una squadra per analisi, roster e calendario.</div></div>'
+        f'<div class="tc31-intro-count">{len(options)} SQUADRE</div>'
+        '</div>', unsafe_allow_html=True,
+    )
 
-    row_slices = [
-        ("teams-row-4", teams_list[0:4]),
-        ("teams-row-4", teams_list[4:8]),
-        ("teams-row-3", teams_list[8:11]),
-    ]
+    col_search, col_sort = st.columns([1.6, 1])
+    with col_search:
+        query = st.text_input(
+            "Cerca squadra o città", placeholder="Nome squadra o città…",
+            key=f"tc31_search_{girone}",
+        ).strip().casefold()
+    with col_sort:
+        ordering = st.selectbox(
+            "Ordina le squadre", options=[
+                "Posizione in classifica", "Power Rating", "Forma recente",
+                "Differenziale", "Miglior attacco", "Miglior difesa", "Ordine alfabetico",
+            ], key=f"tc31_sort_{girone}",
+        )
 
-    for row_cls, chunk in row_slices:
-        if not chunk:
-            continue
-        cards_html = [f'<div class="{row_cls}">']
-        for item in chunk:
-            sq = item["squadra"]
-            sq_enc = quote(sq, safe="")
-            st_row = stats_map.get(sq, {"pts": 0, "p": 0, "w": 0, "l": 0, "diff": 0, "streak_events": []})
-            pos_val = pos_map.get(sq, "-")
-            pts_val = int(st_row.get("pts", 0))
-            p_val = int(st_row.get("p", 0))
-            w_val = int(st_row.get("w", 0))
-            l_val = int(st_row.get("l", 0))
-            diff_val = int(st_row.get("diff", 0))
-            if diff_val > 0:
-                diff_html = f'<span class="ts-diff-pos">+{diff_val}</span>'
-            elif diff_val < 0:
-                diff_html = f'<span class="ts-diff-neg">{diff_val}</span>'
-            else:
-                diff_html = '<span class="ts-diff-zero">0</span>'
+    if query:
+        options = [item for item in options if (
+            query in item["squadra"].casefold()
+            or query in TEAM_FIP_INFO.get(item["squadra"], {}).get("city", "").casefold()
+        )]
+    def sort_key(item: dict):
+        name = item["squadra"]
+        record = stats.get(name, {})
+        rating = float(rating_map.get(name, DR2_RATING_INITIAL))
+        rank = positions.get(name, 999)
+        if ordering == "Power Rating":
+            return (-rating, rank, name)
+        if ordering == "Forma recente":
+            return (-_tc31_recent_score(record.get("streak_events", [])), rank, name)
+        if ordering == "Differenziale":
+            return (-int(record.get("diff", 0)), rank, name)
+        if ordering == "Miglior attacco":
+            return (-float(record.get("pf_g", 0)), rank, name)
+        if ordering == "Miglior difesa":
+            # PS/G basso è preferibile, se sono state disputate gare.
+            return (int(record.get("p", 0)) == 0, float(record.get("ps_g", 0)), rank, name)
+        if ordering == "Ordine alfabetico":
+            return (name,)
+        return (rank, name)
+    options.sort(key=sort_key)
 
-            logo_src = logo_html_map.get(f"raw_src::{sq}", "")
-            watermark_html = f'<img class="ts-watermark" src="{logo_src}" alt="" />' if logo_src else ""
-            logo_inner = (
-                f'<img src="{logo_src}" alt="{sq}" loading="lazy" />'
-                if logo_src
-                else '<span style="font-size:48px;">🏀</span>'
-            )
+    if not options:
+        st.info("Nessuna squadra trovata. Modifica il filtro di ricerca.")
+        return
 
-            events = st_row.get("streak_events", [])[-5:]
-            if events:
-                pills = "".join(
-                    f'<span class="{"ts-mini-w" if e["res"] == "W" else "ts-mini-l"}">{e["res"]}</span>'
-                    for e in events
-                )
-            else:
-                pills = '<span class="ts-mini-none">Nessuna gara giocata</span>'
-
-            sq_pal = _get_team_palette(sq)
-            sq_card_style = (
-                f'style="background:radial-gradient(circle at 50% 34%, {_rgba(sq_pal["rich_main"], 0.38)} 0%, rgba(13, 29, 52, 0.96) 58%, #091323 100%);'
-                f'border-color:{_rgba(sq_pal["visible_main"], 0.45)};"'
-            )
-
-            cards_html.append(
-                f'<a class="team-tile-link" href="?team={sq_enc}" target="_self">'
-                f'<div class="team-square-card" {sq_card_style}>'
-                f'{watermark_html}'
-                f'<div class="ts-top-row">'
-                f'<span class="ts-pos-pill">#{pos_val} CLASSIFICA</span>'
-                f'<span class="ts-pts-pill">{pts_val} PT</span>'
-                f'</div>'
-                f'<div class="ts-logo-stage">'
-                f'<div class="ts-logo-box">{logo_inner}</div>'
-                f'</div>'
-                f'<div class="ts-bottom-panel">'
-                f'<div class="ts-metrics-row">'
-                f'<span>{p_val}G • <span class="ts-rec-w">{w_val}V</span> - <span class="ts-rec-l">{l_val}P</span></span>'
-                f'<span>DIFF {diff_html}</span>'
-                f'</div>'
-                f'<div class="ts-streak-pills">{pills}</div>'
-                f'</div>'
-                f'</div>'
-                f'<div class="ts-caption-below">{sq}</div>'
-                f'</a>'
-            )
-        cards_html.append("</div>")
-        st.markdown("".join(cards_html), unsafe_allow_html=True)
+    cards = ['<div class="tc31-grid">']
+    for item in options:
+        name = str(item["squadra"])
+        safe_name = html_lib.escape(name)
+        url_name = quote(name, safe="")
+        rec = stats.get(name, {})
+        pos = positions.get(name, "—")
+        pts = int(rec.get("pts", 0))
+        wins = int(rec.get("w", 0))
+        losses = int(rec.get("l", 0))
+        diff = int(rec.get("diff", 0))
+        diff_text = f"{diff:+d}" if diff else "0"
+        diff_cls = "tc31-green" if diff > 0 else "tc31-red" if diff < 0 else "tc31-neutral"
+        rating = float(rating_map.get(name, DR2_RATING_INITIAL))
+        delta = float(rating_delta.get(name, 0.0))
+        count = int(rating_games.get(name, 0))
+        delta_str = f"{delta:+.1f}" if count else "—"
+        delta_cls = "tc31-green" if delta > 0 else "tc31-red" if delta < 0 else "tc31-neutral"
+        stars = html_lib.escape(_dr2_stars_text(dr2_rating_stars(rating)))
+        city = html_lib.escape(TEAM_FIP_INFO.get(name, {}).get("city", ""))
+        palette = _get_team_palette(name)
+        main, second = palette["primary"], palette["secondary"]
+        # Sfondi scuri neutri, gradiente identitario e fascia con il colore principale reale.
+        cssvars = (
+            f'--club-primary:{main};--club-secondary:{second};'
+            f'--club-border:{_rgba(palette["visible_main"], 0.75)};'
+            f'--club-glow:{_rgba(palette["rich_main"], 0.55)};'
+            f'--card-bg:linear-gradient(145deg,{_rgba(palette["rich_main"],0.28)} 0%,#13223a 46%,#0b172a 100%);'
+        )
+        source = str(logo_html_map.get(f"raw_src::{name}", ""))
+        # logo_html_map is sourced from club assets; escape attribute-sensitive characters.
+        img = (f'<img src="{html_lib.escape(source, quote=True)}" alt="Logo {safe_name}" loading="lazy">'
+               if source else '<span class="tc31-logo-placeholder">🏀</span>')
+        events = rec.get("streak_events", [])[-5:]
+        last_results = ''.join(
+            f'<span class="tc31-form-chip {"tc31-win" if event.get("res")=="W" else "tc31-loss"}">'
+            f'{"V" if event.get("res")=="W" else "S"}</span>' for event in events
+        ) if events else '<span class="tc31-empty">Nessuna gara</span>'
+        cards.append(
+            f'<a class="tc31-link" href="?team={url_name}" target="_self" aria-label="Apri la scheda {safe_name}">'
+            f'<article class="tc31-card" style="{cssvars}">'
+            '<div class="tc31-top">'
+            f'<span class="tc31-rank"><strong>#{pos}</strong> IN CLASSIFICA</span>'
+            f'<span class="tc31-girone">{html_lib.escape(girone.upper())}</span>'
+            '</div>'
+            '<div class="tc31-identity">'
+            f'<div class="tc31-logo">{img}</div>'
+            '<div class="tc31-name-box">'
+            f'<div class="tc31-name">{safe_name}</div>'
+            f'<div class="tc31-city">⌖ {city}</div>'
+            '</div></div>'
+            '<div class="tc31-metrics">'
+            f'<div class="tc31-metric"><div class="tc31-label">Punti</div><div class="tc31-value">{pts}</div></div>'
+            f'<div class="tc31-metric"><div class="tc31-label">Vittorie / Perse</div><div class="tc31-value">{wins}<span style="color:#94a3b8;">–</span>{losses}</div></div>'
+            f'<div class="tc31-metric"><div class="tc31-label">Diff. punti</div><div class="tc31-value {diff_cls}">{diff_text}</div></div>'
+            '</div>'
+            '<div class="tc31-rating">'
+            '<div><div class="tc31-rating-caption">POWER RATING · NEL GIRONE</div>'
+            f'<div class="tc31-rating-num">{rating:,.1f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
+            + f'<span class="tc31-rating-delta {delta_cls}">{delta_str.replace(".", ",")}</span></div></div>'
+            f'<div><div class="tc31-stars">{stars}</div><div class="tc31-stars-caption">Valutazione Elo</div></div>'
+            '</div>'
+            '<div class="tc31-footer"><div class="tc31-form">'
+            f'<span class="tc31-form-label">ULTIME 5</span>{last_results}</div>'
+            '<span class="tc31-more">APRI SCHEDA ↗</span></div>'
+            '</article></a>'
+        )
+    cards.append('</div>')
+    st.markdown(''.join(cards), unsafe_allow_html=True)
+    st.caption(
+        "Il Rating misura il rendimento relativo all'interno del girone: non permette ancora "
+        "di confrontare in modo assoluto squadre di gironi diversi. Colori e città dal C.U. FIP n. 94 del 02/11/2026."
+    )
 
 
 def build_round_html(
@@ -6508,7 +6487,8 @@ def render_team_detail_page(
         f'border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;color:#f8fafc;">'
         f'<span style="width:10px;height:10px;border-radius:50%;background:{team_pal["primary"]};border:1px solid #94a3b8;"></span>'
         f'<span style="width:10px;height:10px;border-radius:50%;background:{team_pal["secondary"]};border:1px solid #94a3b8;"></span>'
-        f'Colori sociali: {team_pal["label"]}</span>'
+        f'Principale / secondario: {html_lib.escape(team_pal["label"].split(" - ")[-1])} / '
+        f'{html_lib.escape(team_pal["label"].split(" - ")[0]) if " - " in team_pal["label"] else "—"}</span>'
     )
 
     hero_html = (
@@ -6516,7 +6496,11 @@ def render_team_detail_page(
         f'{logo_tag}'
         '<div>'
         f'<div class="team-hero-title">{team_name}</div>'
-        f'<div class="team-hero-sub">{girone} • Posizione in classifica: {pos}° posto</div>'
+        f'<div class="team-hero-sub">{girone} • Posizione in classifica: {pos}° posto'
+        f' • {html_lib.escape(TEAM_FIP_INFO.get(team_name, {}).get("city", ""))}</div>'
+        f'<div class="team-hero-sub" style="margin-top:5px;font-size:11px;opacity:.82;">'
+        f'Campo indicato da FIP (02/11/2026): '
+        f'{html_lib.escape(TEAM_FIP_INFO.get(team_name, {}).get("arena", "—"))}</div>'
         f'{colors_pill}'
         f'<div style="margin-top:8px;">{streak_html}</div>'
         '</div>'
