@@ -1,3 +1,5 @@
 streamlit
 pandas
 streamlit-sortables
+Pillow
+pytesseract
