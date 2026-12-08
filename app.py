@@ -6,7 +6,10 @@ import os
 import re
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import quote
+from urllib.parse import quote, unquote_plus
+from urllib.error import URLError
+import unicodedata
+import mimetypes
 from urllib.request import Request, urlopen
 
 import pandas as pd
@@ -27,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v31-team-cards"
+DATA_VERSION = "2026-12-09-v31-1-team-cards-fix"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -2017,6 +2020,8 @@ TEAMS_GRID_CSS = """
     background:rgba(15,23,42,.86); border:1px solid rgba(148,163,184,.25);border-radius:100px;padding:8px 12px;}
 .tc31-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch;margin:6px 0 22px;}
 .tc31-link {display:block;text-decoration:none!important;color:inherit!important;height:100%; min-width:0;}
+.tc31-card {margin-bottom:8px;}
+[data-testid="stColumn"] .stButton button[kind="secondary"] {border-color:rgba(96,165,250,.45);font-weight:800;}
 .tc31-card {
     position:relative;overflow:hidden;height:100%;min-height:278px;
     border:1px solid rgba(148,163,184,.26);border-radius:18px;
@@ -2030,7 +2035,7 @@ TEAMS_GRID_CSS = """
     background:linear-gradient(180deg,var(--club-primary) 0%,var(--club-secondary) 100%);}
 .tc31-card:after {content:"";position:absolute;right:-60px;top:-125px;width:230px;height:230px;border-radius:50%;
     background:var(--club-glow);filter:blur(16px);opacity:.48;pointer-events:none;}
-.tc31-link:hover .tc31-card,.tc31-link:focus-visible .tc31-card {
+.tc31-card:hover,.tc31-link:hover .tc31-card,.tc31-link:focus-visible .tc31-card {
     transform:translateY(-3px);border-color:var(--club-border);
     box-shadow:0 16px 30px rgba(2,6,23,.4);
 }
@@ -3240,12 +3245,32 @@ def build_team_logo_html_map(github_base: str) -> dict[str, str]:
     return mapping
 
 
-def _find_team_girone(team_name: str) -> str | None:
-    for g_name, items in GIRONI_TEAMS.items():
-        for item in items:
-            if item["squadra"] == team_name:
-                return g_name
+def _resolve_team_name(team_name: str) -> str | None:
+    """Risoluzione sicura e tollerante per link codificati/doppiamente codificati."""
+    raw = str(team_name or "")
+    alternatives = [raw]
+    for _ in range(2):
+        raw = unquote_plus(raw)
+        alternatives.append(raw)
+    all_names = [str(x["squadra"]) for group in GIRONI_TEAMS.values() for x in group]
+    for candidate in alternatives:
+        candidate = unicodedata.normalize("NFKC", html_lib.unescape(candidate)).strip()
+        candidate = re.sub(r"\s+", " ", candidate).casefold()
+        for original in all_names:
+            if re.sub(r"\s+", " ", unicodedata.normalize("NFKC", original)).casefold() == candidate:
+                return original
     return None
+
+
+def _find_team_girone(team_name: str) -> str | None:
+    canonical = _resolve_team_name(team_name)
+    if canonical is None:
+        return None
+    for g_name, items in GIRONI_TEAMS.items():
+        if any(item["squadra"] == canonical for item in items):
+            return g_name
+    return None
+
 
 
 def _format_tooltip_data(g) -> dict[str, str]:
@@ -4317,6 +4342,118 @@ def render_standings(
         st.markdown("".join(t_html), unsafe_allow_html=True)
 
 
+@st.cache_data(show_spinner=False, ttl=3600)
+def _tc31_github_logo_paths(owner: str, repo: str, branch: str, token: str) -> dict[str, str]:
+    """Trova gli asset anche se sono in sottocartelle o hanno maiuscole diverse."""
+    import urllib.request
+    url = (f"https://api.github.com/repos/{quote(owner, safe='')}/"
+           f"{quote(repo, safe='')}/git/trees/{quote(branch, safe='')}?recursive=1")
+    headers = {"User-Agent": "DR2-Puglia-Logo-Loader", "Accept": "application/vnd.github+json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=5) as response:
+            payload = json.loads(response.read(4_000_000).decode("utf-8"))
+        paths = {}
+        for entry in payload.get("tree", []):
+            if entry.get("type") != "blob":
+                continue
+            path = str(entry.get("path", ""))
+            if path.lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".gif")):
+                # Prefer exact root-name file, then an asset subdirectory.
+                paths.setdefault(Path(path).name.casefold(), path)
+                if path.count("/") == 0:
+                    paths[Path(path).name.casefold()] = path
+        return paths
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def _tc31_local_logo_bytes(logo_filename: str) -> bytes | None:
+    """Cerca prima i file fisicamente presenti nel repository Streamlit."""
+    wanted = Path(logo_filename).name.casefold()
+    for folder in (Path("."), Path("loghi"), Path("logos"), Path("assets"), Path("images"), Path("img")):
+        try:
+            if not folder.is_dir():
+                continue
+            for child in folder.iterdir():
+                if child.is_file() and child.name.casefold() == wanted and child.stat().st_size <= 4_000_000:
+                    return child.read_bytes()
+        except OSError:
+            continue
+    return None
+
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def _tc31_download_logo_image(
+    logo_filename: str, github_base: str, owner: str, repo: str, branch: str, token: str
+) -> tuple[bytes, str] | None:
+    """Recupera il logo sul server, senza esporre il token GitHub nel browser."""
+    import urllib.request
+    suffix = Path(logo_filename).suffix.lower()
+    mime = mimetypes.guess_type(logo_filename)[0] or "image/png"
+    if not mime.startswith("image/"):
+        return None
+    local = _tc31_local_logo_bytes(logo_filename)
+    if local:
+        return local, mime
+
+    base = github_base.strip().rstrip("/")
+    tree = _tc31_github_logo_paths(owner, repo, branch, token)
+    path = tree.get(Path(logo_filename).name.casefold(), logo_filename)
+    # Download dal repository (autenticato se privato), con fallback al raw pubblico.
+    candidates = [("api", path)] if token else []
+    if base:
+        candidates.append(("raw", f"{base}/{quote(path, safe='/._-')}"))
+    elif owner and repo:
+        candidates.append(("raw", f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{quote(path, safe='/._-')}"))
+    for kind, target in candidates:
+        if kind == "api":
+            url = (f"https://api.github.com/repos/{quote(owner, safe='')}/{quote(repo, safe='')}"
+                   f"/contents/{quote(target, safe='/')}?ref={quote(branch, safe='')}")
+            headers = {"User-Agent": "DR2-Puglia-Logo-Loader", "Accept": "application/vnd.github+json",
+                       "Authorization": f"Bearer {token}"}
+        else:
+            url, headers = target, {"User-Agent": "DR2-Puglia-Logo-Loader"}
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=5) as response:
+                payload = response.read(5_000_000)
+                content_type = response.headers.get("Content-Type", "")
+            if kind == "api" and "json" in content_type:
+                api_data = json.loads(payload.decode("utf-8"))
+                if api_data.get("encoding") == "base64":
+                    payload = base64.b64decode(api_data.get("content", ""))
+            # Sigle file PNG, JPEG, GIF o WEBP (evita HTML/404 nel tag IMG).
+            signatures = (b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF87a", b"GIF89a", b"RIFF")
+            if payload.startswith(signatures) and len(payload) <= 4_000_000:
+                if payload.startswith(b"\xff\xd8\xff"):
+                    return payload, "image/jpeg"
+                if payload.startswith(b"RIFF"):
+                    return payload, "image/webp"
+                if payload.startswith((b"GIF87a", b"GIF89a")):
+                    return payload, "image/gif"
+                return payload, "image/png"
+        except (OSError, ValueError, TypeError, KeyError):
+            continue
+    return None
+
+
+def _tc31_logo_source(name: str, cfg: dict[str, str], github_base: str) -> str:
+    """Restituisce un'immagine inline affidabile oppure stringa vuota (placeholder)."""
+    logo_filename = next((item["logo"] for v in GIRONI_TEAMS.values() for item in v
+                          if item["squadra"] == name), "")
+    if not logo_filename:
+        return ""
+    resolved = _tc31_download_logo_image(
+        logo_filename, github_base, cfg["owner"], cfg["repo"], cfg["branch"], cfg["token"]
+    )
+    if resolved:
+        data, mime = resolved
+        return f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
+    return ""
+
+
 def _tc31_recent_score(events: list[dict]) -> int:
     """Ordine deterministico della forma recente (finestra massima 5 partite)."""
     recent = events[-5:]
@@ -4337,6 +4474,7 @@ def render_teams_grid(girone: str, games_df: pd.DataFrame, logo_html_map: dict[s
     rating_delta = rating_data.get("last_delta", {})
     rating_games = rating_data.get("played_count", {})
 
+    logo_config = _get_github_config()
     options = list(GIRONI_TEAMS.get(girone, []))
     st.markdown(
         '<div class="tc31-intro">'
@@ -4391,79 +4529,88 @@ def render_teams_grid(girone: str, games_df: pd.DataFrame, logo_html_map: dict[s
         st.info("Nessuna squadra trovata. Modifica il filtro di ricerca.")
         return
 
-    cards = ['<div class="tc31-grid">']
-    for item in options:
-        name = str(item["squadra"])
-        safe_name = html_lib.escape(name)
-        url_name = quote(name, safe="")
-        rec = stats.get(name, {})
-        pos = positions.get(name, "—")
-        pts = int(rec.get("pts", 0))
-        wins = int(rec.get("w", 0))
-        losses = int(rec.get("l", 0))
-        diff = int(rec.get("diff", 0))
-        diff_text = f"{diff:+d}" if diff else "0"
-        diff_cls = "tc31-green" if diff > 0 else "tc31-red" if diff < 0 else "tc31-neutral"
-        rating = float(rating_map.get(name, DR2_RATING_INITIAL))
-        delta = float(rating_delta.get(name, 0.0))
-        count = int(rating_games.get(name, 0))
-        delta_str = f"{delta:+.1f}" if count else "—"
-        delta_cls = "tc31-green" if delta > 0 else "tc31-red" if delta < 0 else "tc31-neutral"
-        stars = html_lib.escape(_dr2_stars_text(dr2_rating_stars(rating)))
-        city = html_lib.escape(TEAM_FIP_INFO.get(name, {}).get("city", ""))
-        palette = _get_team_palette(name)
-        main, second = palette["primary"], palette["secondary"]
-        # Sfondi scuri neutri, gradiente identitario e fascia con il colore principale reale.
-        cssvars = (
-            f'--club-primary:{main};--club-secondary:{second};'
-            f'--club-border:{_rgba(palette["visible_main"], 0.75)};'
-            f'--club-glow:{_rgba(palette["rich_main"], 0.55)};'
-            f'--card-bg:linear-gradient(145deg,{_rgba(palette["rich_main"],0.28)} 0%,#13223a 46%,#0b172a 100%);'
-        )
-        source = str(logo_html_map.get(f"raw_src::{name}", ""))
-        # logo_html_map is sourced from club assets; escape attribute-sensitive characters.
-        img = (f'<img src="{html_lib.escape(source, quote=True)}" alt="Logo {safe_name}" loading="lazy">'
-               if source else '<span class="tc31-logo-placeholder">🏀</span>')
-        events = rec.get("streak_events", [])[-5:]
-        last_results = ''.join(
-            f'<span class="tc31-form-chip {"tc31-win" if event.get("res")=="W" else "tc31-loss"}">'
-            f'{"V" if event.get("res")=="W" else "S"}</span>' for event in events
-        ) if events else '<span class="tc31-empty">Nessuna gara</span>'
-        cards.append(
-            f'<a class="tc31-link" href="?team={url_name}" target="_self" aria-label="Apri la scheda {safe_name}">'
-            f'<article class="tc31-card" style="{cssvars}">'
-            '<div class="tc31-top">'
-            f'<span class="tc31-rank"><strong>#{pos}</strong> IN CLASSIFICA</span>'
-            f'<span class="tc31-girone">{html_lib.escape(girone.upper())}</span>'
-            '</div>'
-            '<div class="tc31-identity">'
-            f'<div class="tc31-logo">{img}</div>'
-            '<div class="tc31-name-box">'
-            f'<div class="tc31-name">{safe_name}</div>'
-            f'<div class="tc31-city">⌖ {city}</div>'
-            '</div></div>'
-            '<div class="tc31-metrics">'
-            f'<div class="tc31-metric"><div class="tc31-label">Punti</div><div class="tc31-value">{pts}</div></div>'
-            f'<div class="tc31-metric"><div class="tc31-label">Vittorie / Perse</div><div class="tc31-value">{wins}<span style="color:#94a3b8;">–</span>{losses}</div></div>'
-            f'<div class="tc31-metric"><div class="tc31-label">Diff. punti</div><div class="tc31-value {diff_cls}">{diff_text}</div></div>'
-            '</div>'
-            '<div class="tc31-rating">'
-            '<div><div class="tc31-rating-caption">POWER RATING · NEL GIRONE</div>'
-            f'<div class="tc31-rating-num">{rating:,.1f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
-            + f'<span class="tc31-rating-delta {delta_cls}">{delta_str.replace(".", ",")}</span></div></div>'
-            f'<div><div class="tc31-stars">{stars}</div><div class="tc31-stars-caption">Valutazione Elo</div></div>'
-            '</div>'
-            '<div class="tc31-footer"><div class="tc31-form">'
-            f'<span class="tc31-form-label">ULTIME 5</span>{last_results}</div>'
-            '<span class="tc31-more">APRI SCHEDA ↗</span></div>'
-            '</article></a>'
-        )
-    cards.append('</div>')
-    st.markdown(''.join(cards), unsafe_allow_html=True)
+    # I pulsanti nativi garantiscono la navigazione anche su Streamlit Cloud.
+    for row_start in range(0, len(options), 3):
+        card_columns = st.columns(3, gap="small")
+        for col_index, item in enumerate(options[row_start:row_start + 3]):
+            with card_columns[col_index]:
+                _tc31_render_team_card(item, girone, stats, positions, rating_map, rating_delta, rating_games, logo_config)
+
     st.caption(
         "Il Rating misura il rendimento relativo all'interno del girone: non permette ancora "
         "di confrontare in modo assoluto squadre di gironi diversi. Colori e città dal C.U. FIP n. 94 del 02/11/2026."
     )
+
+
+def _tc31_render_team_card(item, girone, stats, positions, rating_map, rating_delta, rating_games, logo_config):
+    name = str(item["squadra"])
+    safe_name = html_lib.escape(name)
+    rec = stats.get(name, {})
+    pos = positions.get(name, "—")
+    pts = int(rec.get("pts", 0))
+    wins = int(rec.get("w", 0))
+    losses = int(rec.get("l", 0))
+    diff = int(rec.get("diff", 0))
+    diff_text = f"{diff:+d}" if diff else "0"
+    diff_cls = "tc31-green" if diff > 0 else "tc31-red" if diff < 0 else "tc31-neutral"
+    rating = float(rating_map.get(name, DR2_RATING_INITIAL))
+    delta = float(rating_delta.get(name, 0.0))
+    count = int(rating_games.get(name, 0))
+    delta_str = f"{delta:+.1f}" if count else "—"
+    delta_cls = "tc31-green" if delta > 0 else "tc31-red" if delta < 0 else "tc31-neutral"
+    stars = html_lib.escape(_dr2_stars_text(dr2_rating_stars(rating)))
+    city = html_lib.escape(TEAM_FIP_INFO.get(name, {}).get("city", ""))
+    palette = _get_team_palette(name)
+    main, second = palette["primary"], palette["secondary"]
+    # Sfondi scuri neutri, gradiente identitario e fascia con il colore principale reale.
+    cssvars = (
+        f'--club-primary:{main};--club-secondary:{second};'
+        f'--club-border:{_rgba(palette["visible_main"], 0.75)};'
+        f'--club-glow:{_rgba(palette["rich_main"], 0.55)};'
+        f'--card-bg:linear-gradient(145deg,{_rgba(palette["rich_main"],0.28)} 0%,#13223a 46%,#0b172a 100%);'
+    )
+    source = _tc31_logo_source(name, logo_config, GITHUB_RAW_BASE)
+    # Il logo viene caricato sul server; non viene passato alcun token al browser.
+    img = (f'<img src="{html_lib.escape(source, quote=True)}" alt="Logo {safe_name}" loading="lazy">'
+           if source else '<span class="tc31-logo-placeholder">🏀</span>')
+    events = rec.get("streak_events", [])[-5:]
+    last_results = ''.join(
+        f'<span class="tc31-form-chip {"tc31-win" if event.get("res")=="W" else "tc31-loss"}">'
+        f'{"V" if event.get("res")=="W" else "S"}</span>' for event in events
+    ) if events else '<span class="tc31-empty">Nessuna gara</span>'
+    card_html = (
+        ''
+        f'<article class="tc31-card" style="{cssvars}">'
+        '<div class="tc31-top">'
+        f'<span class="tc31-rank"><strong>#{pos}</strong> IN CLASSIFICA</span>'
+        f'<span class="tc31-girone">{html_lib.escape(girone.upper())}</span>'
+        '</div>'
+        '<div class="tc31-identity">'
+        f'<div class="tc31-logo">{img}</div>'
+        '<div class="tc31-name-box">'
+        f'<div class="tc31-name">{safe_name}</div>'
+        f'<div class="tc31-city">⌖ {city}</div>'
+        '</div></div>'
+        '<div class="tc31-metrics">'
+        f'<div class="tc31-metric"><div class="tc31-label">Punti</div><div class="tc31-value">{pts}</div></div>'
+        f'<div class="tc31-metric"><div class="tc31-label">Vittorie / Perse</div><div class="tc31-value">{wins}<span style="color:#94a3b8;">–</span>{losses}</div></div>'
+        f'<div class="tc31-metric"><div class="tc31-label">Diff. punti</div><div class="tc31-value {diff_cls}">{diff_text}</div></div>'
+        '</div>'
+        '<div class="tc31-rating">'
+        '<div><div class="tc31-rating-caption">POWER RATING · NEL GIRONE</div>'
+        f'<div class="tc31-rating-num">{rating:,.1f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
+        + f'<span class="tc31-rating-delta {delta_cls}">{delta_str.replace(".", ",")}</span></div></div>'
+        f'<div><div class="tc31-stars">{stars}</div><div class="tc31-stars-caption">Valutazione Elo</div></div>'
+        '</div>'
+        '<div class="tc31-footer"><div class="tc31-form">'
+        f'<span class="tc31-form-label">ULTIME 5</span>{last_results}</div>'
+        '<span class="tc31-more">SCHEDA COMPLETA ↓</span></div>'
+        '</article>'
+    )
+    st.markdown(card_html, unsafe_allow_html=True)
+    if st.button("Apri scheda squadra", key=f"tc31_open_{girone}_{name}", use_container_width=True):
+        st.query_params["team"] = name
+        st.rerun()
 
 
 def build_round_html(
@@ -6450,6 +6597,7 @@ def render_team_detail_page(
 ) -> None:
     st.markdown(MATCH_DETAIL_CSS, unsafe_allow_html=True)
     st.markdown(TEAM_PAGE_CSS, unsafe_allow_html=True)
+    team_name = _resolve_team_name(team_name) or team_name
     girone = _find_team_girone(team_name)
     if not girone:
         st.error("Squadra non trovata.")
@@ -7156,6 +7304,8 @@ def main() -> None:
 
     match_param = str(st.query_params.get("match", "") or "").strip()
     team_param = str(st.query_params.get("team", "") or "").strip()
+    if team_param:
+        team_param = _resolve_team_name(team_param) or team_param
     player_param = str(st.query_params.get("player", "") or "").strip()
 
     if match_param:
