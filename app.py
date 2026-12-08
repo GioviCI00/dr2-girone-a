@@ -27,7 +27,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-08-v29-dr2-import-center"
+DATA_VERSION = "2026-12-09-v30-dr2-analytics-ui"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -1362,7 +1362,11 @@ a.streak-link {
     margin-left: 6px;
 }
 .board-head-thirds, .board-row-thirds {
-    grid-template-columns: 52px 52px 1fr 50px 50px 50px 66px 156px 62px !important;
+    /* 10 colonne reali: POS, LOGO, SQUADRA, P, W, L, DIFF, RATING, STREAK, PTS */
+    grid-template-columns: 40px 46px minmax(210px, 1fr) 40px 40px 40px 62px 83px 145px 54px !important;
+    min-width: 910px;
+    gap: 8px;
+    align-items: center;
 }
 .board-row.row-highlight-team {
     background: linear-gradient(90deg, rgba(29, 78, 216, 0.34) 0%, rgba(15, 28, 48, 0.94) 100%);
@@ -1597,6 +1601,127 @@ a.scorer-team-link:hover {
     color: #cbd5e1;
     font-weight: 800;
 }
+
+/* DR2 Puglia v30 — dashboard statistiche e mini-classifica delle migliori terze */
+.board-box.thirds-board {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 14px;
+    border-color: rgba(96, 165, 250, .28);
+    background: linear-gradient(150deg, #0b182c, #0f2441);
+}
+.board-head-thirds {
+    border-bottom: 1px solid rgba(148, 163, 184, .25);
+    padding: 12px 12px 13px;
+    color: #a9bfdc;
+    font-size: 10px;
+    letter-spacing: .8px;
+    font-weight: 850;
+    text-transform: uppercase;
+}
+.board-row-thirds {
+    padding: 11px 12px;
+    min-height: 73px;
+    border: 1px solid rgba(148, 163, 184, .15);
+    border-radius: 12px;
+    background: rgba(16, 33, 57, .92);
+    transition: background .2s ease, border-color .2s ease;
+}
+.board-row-thirds.row-qual {
+    border-left: 4px solid #34d399;
+    background: linear-gradient(90deg, rgba(16, 185, 129, .1), rgba(16, 33, 57, .94) 45%);
+}
+.board-row-thirds.row-out { border-left: 4px solid rgba(148, 163, 184, .38); }
+.board-row-thirds > div { min-width: 0; }
+.board-row-thirds .b-pts { color: #fbbf24; font-size: 18px; font-variant-numeric: tabular-nums; }
+.board-row-thirds .b-val { font-size: 13px; font-variant-numeric: tabular-nums; }
+.board-row-thirds .b-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.board-row-thirds .b-sub .badge-ok,
+.board-row-thirds .b-sub .badge-no { margin: 0 0 0 4px; }
+.board-row-thirds .streak-track { min-width: 118px; }
+.thirds-header {
+    margin: 18px 0 12px; padding: 16px 18px;
+    border: 1px solid rgba(148, 163, 184, .22);
+    border-radius: 14px;
+    background: linear-gradient(110deg, #122845 0%, #0c182b 100%);
+}
+.thirds-header-kicker { color: #38bdf8; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 1.5px; font-weight: 900; margin-bottom: 4px; }
+.thirds-header-title { color: #f8fafc; font-size: 17px; font-weight: 900; line-height: 1.3; }
+.thirds-header-sub { color: #a9bfdc; font-size: 12px; margin-top: 5px; }
+.thirds-scroll-hint { color: #94a3b8; font-size: 11px; margin: -5px 0 11px; }
+
+.lvl-hero { position: relative; overflow: hidden; background: linear-gradient(112deg, #112d54 0%, #0b1c34 58%, #12253d 100%);
+    border: 1px solid rgba(96,165,250,.31); border-radius: 16px; padding: 20px 22px; margin: 8px 0 18px;
+}
+.lvl-hero::after { content: ''; pointer-events: none; position: absolute; width: 185px; height: 185px;
+    border-radius: 50%; right: -85px; top: -105px; border: 30px solid rgba(56,189,248,.09); }
+.lvl-hero-kicker { color: #7dd3fc; font-weight: 850; letter-spacing: 1.5px; font-size: 10px; text-transform: uppercase; }
+.lvl-hero-title { color: #ffffff; font-size: clamp(18px, 2.5vw, 23px); font-weight: 950; margin: 5px 0 4px; }
+.lvl-hero-sub { color: #b7c9e2; font-size: 12px; max-width: 750px; line-height: 1.65; }
+.lvl-dashboard-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
+.lvl-dashboard-card { background: linear-gradient(160deg, #132943 0%, #0b182b 100%);
+    border: 1px solid rgba(148,163,184,.22); border-radius: 14px; padding: 17px 18px; min-width: 0; }
+.lvl-dashboard-card.gold { border-top: 3px solid #fbbf24; }
+.lvl-dashboard-card.cyan { border-top: 3px solid #38bdf8; }
+.lvl-dashboard-card.green { border-top: 3px solid #34d399; }
+.lvl-dashboard-label { color: #a7bdd8; text-transform: uppercase; font-weight: 850; font-size: 10px; letter-spacing: .85px; }
+.lvl-dashboard-value { color: #f8fafc; font-size: clamp(23px,3vw,30px); letter-spacing: -.5px; font-weight: 950; margin: 8px 0 3px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.lvl-dashboard-sub { color: #9fb3d0; line-height: 1.45; font-size: 11px; }
+.lvl-dashboard-stars { color: #fbbf24; letter-spacing: 2px; font-size: 15px; margin-top: 5px; }
+.lvl-difficulty-track { height: 5px; border-radius: 30px; background: #233750; overflow: hidden; margin: 12px 0 7px; }
+.lvl-difficulty-fill { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #fbbf24); border-radius: inherit; }
+.lvl-info-strip { display: flex; gap: 10px; align-items: flex-start; background: rgba(56,189,248,.07);
+    border: 1px solid rgba(56,189,248,.22); color: #bacce1; border-radius: 11px;
+    padding: 12px 14px; font-size: 12px; line-height: 1.65; margin: 0 0 20px; }
+.lvl-info-strip strong { color: #7dd3fc; }
+.lvl-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin: 22px 0 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(148,163,184,.18); }
+.lvl-heading-title { color: #f8fafc; font-weight: 900; font-size: 16px; }
+.lvl-heading-meta { color: #a3b8d5; font-size: 11px; }
+.lvl-rating-wrap { overflow-x: auto; margin-bottom: 9px; border: 1px solid rgba(148,163,184,.22);
+    border-radius: 14px; background: linear-gradient(180deg, #10243d, #0b192c); padding: 8px 10px; }
+.lvl-rating-head, .lvl-rating-row { display: grid;
+    grid-template-columns: 44px minmax(225px, 1fr) 97px 116px 110px 55px;
+    gap: 10px; min-width: 740px; align-items: center; text-align: center; }
+.lvl-rating-head { color: #9ab0ce; font-size: 10px; font-weight: 900; text-transform: uppercase;
+    letter-spacing: .7px; padding: 11px 13px; border-bottom: 1px solid rgba(148,163,184,.18); }
+.lvl-rating-row { color: #e2e8f0; font-size: 13px; padding: 10px 13px; border-radius: 10px;
+    background: rgba(20,41,68,.65); margin-top: 5px; border: 1px solid transparent; }
+.lvl-rating-row:nth-child(even) { background: rgba(14,32,55,.88); }
+.lvl-rating-row:hover { border-color: rgba(56,189,248,.35); background: rgba(28,55,88,.87); }
+.lvl-rating-row.toritto { border-left: 3px solid #60a5fa; }
+.lvl-rating-rank { font-size: 15px; font-weight: 900; color: #fbbf24; }
+.lvl-rating-team { min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; }
+.lvl-rating-team img { width: 31px; height: 31px; object-fit: contain; flex: 0 0 31px; background: #fff; padding: 2px; border-radius: 7px; }
+.lvl-rating-team a { color: #f8fafc !important; text-decoration: none !important; font-size: 12px; font-weight: 800; }
+.lvl-rating-team a:hover { color: #fbbf24 !important; }
+.lvl-rating-pill { color: #fbbf24; background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.25);
+    border-radius: 8px; padding: 5px 8px; display: inline-block; font-weight: 950; font-size: 13px; font-variant-numeric: tabular-nums; }
+.lvl-rating-stars { color: #fbbf24; letter-spacing: .4px; font-size: 13px; white-space: nowrap; }
+.lvl-rating-delta { display: inline-block; padding: 5px 9px; border-radius: 7px; min-width: 60px; font-variant-numeric: tabular-nums; font-weight: 850; }
+.lvl-rating-delta.pos { color: #6ee7b7; background: rgba(16,185,129,.12); }
+.lvl-rating-delta.neg { color: #fda4af; background: rgba(244,63,94,.12); }
+.lvl-rating-delta.zero { color: #b8c5d9; background: rgba(148,163,184,.12); }
+.lvl-chart-note { color: #94a3b8; font-size: 11px; margin-bottom: 8px; }
+.lvl-insights-kicker { color: #7dd3fc; font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase; font-weight: 900; }
+.lvl-insights-title { font-size: 19px; font-weight: 950; color: #f8fafc; margin-top: 4px; }
+.lvl-insights-sub { font-size: 12px; color: #a7bdd8; margin-top: 5px; }
+.lvl-kpi-card { border-top-width: 2px; }
+.lvl-kpi-val { font-size: clamp(20px, 2.4vw, 26px); }
+.lvl-section-box { background: linear-gradient(180deg, #10223b, #0b192c); border-radius: 14px; }
+.q-diff-table { min-width: 690px; }
+.q-diff-table tbody tr:nth-child(even) { background: rgba(30,58,95,.22); }
+.q-diff-table th:first-child { border-top-left-radius: 9px; }
+.q-diff-table th:last-child { border-top-right-radius: 9px; }
+@media (max-width: 820px) {
+    .lvl-dashboard-cards { grid-template-columns: 1fr; }
+    .lvl-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .board-box.thirds-board { padding: 10px; }
+    .thirds-header { padding: 14px 15px; }
+}
+@media (max-width: 490px) { .lvl-kpi-grid { grid-template-columns: 1fr; } }
+
 </style>
 """
 
@@ -3643,56 +3768,73 @@ def _dr2_group_difficulty(rows: list[dict], rating_data: dict) -> dict:
     }
 
 
-def _render_dr2_power_rating(girone: str, rows: list[dict], games_df: pd.DataFrame) -> None:
-    """Mostra Rating, stelle, variazioni e andamento storico del girone."""
+def _render_dr2_power_rating(
+    girone: str,
+    rows: list[dict],
+    games_df: pd.DataFrame,
+    logo_html_map: dict[str, str] | None = None,
+) -> None:
+    """Power Rating: veste grafica moderna, algoritmo Elo invariato."""
     rating_data = compute_dr2_power_ratings(games_df)
     ratings = rating_data["ratings"]
     deltas = rating_data["last_delta"]
     history = rating_data["history"]
     played_count = rating_data["played_count"]
-
-    st.markdown("#### 🏀 DR2 Power Rating")
-    st.caption(
-        "Rating Elo adattato al basket • Base 1.500 • K=24 • Vantaggio casa=50 • "
-        "aggiornamento simultaneo per giornata. Le stelle descrivono il Rating, non la posizione in classifica."
-    )
-
+    logo_html_map = logo_html_map or {}
     difficulty = _dr2_group_difficulty(rows, rating_data)
-    col_strength, col_difficulty, col_rounds = st.columns(3)
-    with col_strength:
-        st.metric("Forza tecnica assoluta del girone", "N/D")
-        st.caption("In attesa di partite intergirone: i gironi sono ancora statisticamente scollegati.")
-    with col_difficulty:
-        if difficulty["score"] is None:
-            st.metric("Difficoltà competitiva", "N/D")
-            st.caption(difficulty["label"])
-        else:
-            st.metric(
-                "Difficoltà competitiva",
-                f'{difficulty["score"]}/100',
-                f'{_dr2_stars_text(difficulty["stars"])}',
-            )
-            st.caption(difficulty["label"] + " • indice provvisorio")
-    with col_rounds:
-        st.metric("Giornate con risultati", rating_data["rounds_played"])
-        st.caption("Il Rating viene ricostruito dai tabellini salvati.")
 
-    st.caption(
-        "Indice difficoltà: 45% equilibrio dei Rating tra le squadre in zona playoff, "
-        "35% distanza tra 2ª e 5ª in termini di Rating, 20% numero di squadre entro "
-        "100 punti Rating dalla 2ª. Le stelle vanno da 1 (corsa meno equilibrata) a 5 "
-        "(corsa molto equilibrata); il dato è provvisorio soprattutto nelle prime giornate."
-    )
-    st.info(
-        "Con i soli incontri interni, ogni girone resta su una scala relativa autonoma: "
-        "la media dei Rating rimane 1.500. Per questo non assegno ancora un punteggio "
-        "di forza tecnica confrontabile tra Gironi A, B e C. I Rating delle squadre "
-        "sono utili nel proprio girone, ma il confronto tra migliori terze è provvisorio "
-        "finché non saranno disponibili incroci intergirone."
+    st.markdown(
+        '<div class="lvl-hero">'
+        '<div class="lvl-hero-kicker">DR2 Puglia / Sports Analytics</div>'
+        f'<div class="lvl-hero-title">Power Rating · {html_lib.escape(girone)}</div>'
+        '<div class="lvl-hero-sub">Lettura del rendimento delle squadre e dell’equilibrio nella corsa playoff. '
+        'Rating Elo con partenza da 1.500 punti e aggiornamento giornata per giornata.</div>'
+        '</div>', unsafe_allow_html=True,
     )
 
-    rating_rows = []
-    # Ordine sportivo della tabella indipendente dal riordino manuale della classifica.
+    score = difficulty.get("score")
+    stars = difficulty.get("stars")
+    diff_label = html_lib.escape(str(difficulty.get("label", "")))
+    difficulty_value = f'{score}<span style="font-size:15px;color:#a7bdd8"> / 100</span>' if score is not None else 'N/D'
+    difficulty_bar = (
+        '<div class="lvl-difficulty-track"><span class="lvl-difficulty-fill" '
+        f'style="width:{max(0, min(100, int(score)))}%"></span></div>'
+        if score is not None else ''
+    )
+    difficulty_stars = (
+        f'<div class="lvl-dashboard-stars">{_dr2_stars_text(int(stars))}</div>'
+        if stars is not None else ''
+    )
+    st.markdown(
+        '<div class="lvl-dashboard-cards">'
+        '<div class="lvl-dashboard-card gold">'
+        '<div class="lvl-dashboard-label">Forza tecnica assoluta</div>'
+        '<div class="lvl-dashboard-value">N/D</div>'
+        '<div class="lvl-dashboard-sub">Confronto fra gironi non disponibile prima degli incroci intergirone</div>'
+        '</div>'
+        '<div class="lvl-dashboard-card cyan">'
+        '<div class="lvl-dashboard-label">Difficoltà competitiva</div>'
+        f'<div class="lvl-dashboard-value">{difficulty_value}</div>'
+        f'{difficulty_bar}{difficulty_stars}'
+        f'<div class="lvl-dashboard-sub">{diff_label} · indice provvisorio</div>'
+        '</div>'
+        '<div class="lvl-dashboard-card green">'
+        '<div class="lvl-dashboard-label">Giornate elaborate</div>'
+        f'<div class="lvl-dashboard-value">{int(rating_data["rounds_played"])}</div>'
+        '<div class="lvl-dashboard-sub">Giornate con risultati validi nel campionato</div>'
+        '</div>'
+        '</div>', unsafe_allow_html=True,
+    )
+    st.markdown(
+        '<div class="lvl-info-strip"><div>ⓘ</div><div>'
+        '<strong>Come leggere questi dati.</strong> Le valutazioni delle squadre sono relative al proprio girone. '
+        'Senza partite intergirone ogni girone conserva una media di 1.500: '
+        'non è ancora possibile stabilire quale girone sia il più forte in assoluto. '
+        'Il punteggio di difficoltà indica invece quanto è equilibrata la corsa playoff al suo interno.'
+        '</div></div>', unsafe_allow_html=True,
+    )
+
+    # Ordine per risultati sportivi invariato; il rating non influenza la classifica ufficiale.
     ordered = sorted(
         rows,
         key=lambda r: (
@@ -3702,48 +3844,109 @@ def _render_dr2_power_rating(girone: str, rows: list[dict], games_df: pd.DataFra
             str(r.get("squadra", "")),
         ),
     )
-    for position, row in enumerate(ordered, start=1):
-        team = str(row["squadra"])
+    st.markdown(
+        '<div class="lvl-heading">'
+        '<div class="lvl-heading-title">🏀 Power Ranking delle squadre</div>'
+        '<div class="lvl-heading-meta">Ordine della classifica · Rating aggiornato ai risultati disponibili</div>'
+        '</div>', unsafe_allow_html=True,
+    )
+    output_rows = []
+    for pos, entry in enumerate(ordered, start=1):
+        team = str(entry["squadra"])
+        team_html = html_lib.escape(team)
+        team_link = quote(team, safe="")
         value = float(ratings.get(team, DR2_RATING_INITIAL))
         delta = float(deltas.get(team, 0.0))
-        rating_rows.append({
-            "Pos.": position,
-            "Squadra": team,
-            "Rating": value,
-            "Stelle": _dr2_stars_text(dr2_rating_stars(value)),
-            "Δ ultima giornata": f"{delta:+.1f}" if played_count.get(team, 0) else "—",
-            "Gare": int(played_count.get(team, 0)),
-        })
-
-    if rating_rows:
-        st.dataframe(
-            pd.DataFrame(rating_rows),
-            hide_index=True,
-            use_container_width=True,
-            column_config={
-                "Rating": st.column_config.NumberColumn(format="%.1f"),
-            },
+        count = int(played_count.get(team, 0))
+        cls = "pos" if delta > 0 else "neg" if delta < 0 else "zero"
+        delta_display = f'{delta:+.1f}' if count else '—'
+        stars_display = _dr2_stars_text(dr2_rating_stars(value))
+        logo_tag = logo_html_map.get(f"raw_src::{team}", "")
+        logo_html = f'<img src="{html_lib.escape(logo_tag, quote=True)}" alt="" />' if logo_tag else '<span>🏀</span>'
+        toritto_cls = ' toritto' if team.strip().upper() == HIGHLIGHT_TEAM.upper() else ''
+        output_rows.append(
+            f'<div class="lvl-rating-row{toritto_cls}">'
+            f'<div class="lvl-rating-rank">{pos:02d}</div>'
+            '<div class="lvl-rating-team">'
+            f'{logo_html}<a href="?team={team_link}" target="_self">{team_html}</a>'
+            '</div>'
+            f'<div><span class="lvl-rating-pill">{value:.1f}</span></div>'
+            f'<div class="lvl-rating-stars">{stars_display}</div>'
+            f'<div><span class="lvl-rating-delta {cls}">{delta_display}</span></div>'
+            f'<div>{count}</div>'
+            '</div>'
         )
+    st.markdown(
+        '<div class="lvl-rating-wrap">'
+        '<div class="lvl-rating-head">'
+        '<div>POS</div><div style="text-align:left">SQUADRA</div>'
+        '<div>RATING</div><div>STELLE</div><div>Δ ULTIMA</div><div>GARE</div>'
+        '</div>'
+        + ''.join(output_rows)
+        + '</div>', unsafe_allow_html=True,
+    )
+    st.caption('Le posizioni seguono i risultati sportivi; il Rating è un indicatore aggiuntivo, non un criterio di classifica.')
 
+    st.markdown(
+        '<div class="lvl-heading">'
+        '<div class="lvl-heading-title">📈 Evoluzione del Rating</div>'
+        '<div class="lvl-heading-meta">Asse verticale adattato alle oscillazioni effettive</div>'
+        '</div>', unsafe_allow_html=True,
+    )
     selected_team = st.selectbox(
-        "Andamento Rating della squadra",
-        [str(r["squadra"]) for r in ordered],
+        "Squadra da analizzare", [str(r["squadra"]) for r in ordered],
         key=f"dr2_rating_team_{girone}",
     )
     selected_history = history.get(selected_team, [])
     if len(selected_history) > 1:
-        chart = pd.DataFrame(selected_history).rename(
+        chart_df = pd.DataFrame(selected_history).rename(
             columns={"giornata": "Giornata", "rating": "Rating"}
-        ).set_index("Giornata")
-        st.line_chart(chart, use_container_width=True, height=220)
+        )
+        values = [float(x["rating"]) for x in selected_history]
+        low, high = min(values), max(values)
+        padding = max(3.0, (high - low) * 0.18)
+        lower = math.floor((low - padding) / 2.0) * 2.0
+        upper = math.ceil((high + padding) / 2.0) * 2.0
+        if upper <= lower:
+            lower, upper = lower - 4.0, upper + 4.0
+        # API Vega-Lite di Streamlit: nessuna nuova dipendenza nel requirements.
+        spec = {
+            "height": 275,
+            "mark": {"type": "line", "color": "#38bdf8", "strokeWidth": 3,
+                     "point": {"filled": True, "size": 76, "fill": "#fbbf24", "stroke": "#38bdf8"}},
+            "encoding": {
+                "x": {"field": "Giornata", "type": "quantitative",
+                      "axis": {"title": "Giornata", "tickMinStep": 1, "labelColor": "#b8c6dc",
+                               "titleColor": "#94a3b8", "grid": False}},
+                "y": {"field": "Rating", "type": "quantitative",
+                      "scale": {"domain": [lower, upper], "zero": False},
+                      "axis": {"title": "Rating Elo", "labelColor": "#b8c6dc",
+                               "titleColor": "#94a3b8", "gridColor": "#263b56", "format": ".1f"}},
+                "tooltip": [
+                    {"field": "Giornata", "type": "quantitative", "title": "Giornata"},
+                    {"field": "Rating", "type": "quantitative", "title": "Rating", "format": ".1f"},
+                ],
+            },
+            "config": {"view": {"stroke": None}},
+        }
+        st.vega_lite_chart(chart_df, spec, use_container_width=True)
+        st.markdown(
+            '<div class="lvl-chart-note">Le piccole variazioni sono amplificate dalla scala '
+            'del grafico; i valori originali del Rating non vengono modificati.</div>',
+            unsafe_allow_html=True,
+        )
     else:
-        st.caption("Lo storico apparirà dopo che la squadra avrà disputato almeno una partita valida.")
+        st.caption('Lo storico apparirà dopo che la squadra avrà disputato almeno una partita valida.')
 
-    st.caption(
-        "Scala stelle squadre: <1.350 = ★ · 1.350–1.449 = ★★ · "
-        "1.450–1.549 = ★★★ · 1.550–1.649 = ★★★★ · ≥1.650 = ★★★★★. "
-        "La difficoltà competitiva è un indice interno provvisorio, non una previsione matematica della qualificazione."
-    )
+    with st.expander('ℹ️ Metodologia e soglie del modello', expanded=False):
+        st.markdown(
+            '**Elo:** base 1.500 · K=24 · vantaggio campo=50 · aggiornamento simultaneo per giornata. '
+            '**Stelle:** sotto 1.350 = ★; 1.350–1.449 = ★★; 1.450–1.549 = ★★★; '
+            '1.550–1.649 = ★★★★; da 1.650 = ★★★★★. '
+            '**Difficoltà competitiva:** 45% equilibrio dei Rating tra le squadre nella corsa playoff; '
+            '35% distanza tra 2ª e 5ª; 20% densità di squadre entro 100 punti di Rating dalla 2ª. '
+            'L’indice è provvisorio e non rappresenta una probabilità di qualificazione.'
+        )
 
 
 def compute_standings(girone: str, games_df: pd.DataFrame) -> list[dict]:
@@ -3872,7 +4075,7 @@ def _render_league_level_panel(
             return
 
         if games_df is not None:
-            _render_dr2_power_rating(girone, rows, games_df)
+            _render_dr2_power_rating(girone, rows, games_df, logo_html_map=logo_html_map)
 
         df_lvl = pd.DataFrame(rows)
         tot_games = int(df_lvl["p"].sum() // 2)
@@ -3909,14 +4112,20 @@ def _render_league_level_panel(
             '</div>'
             '</div>'
         )
+        st.markdown(
+            '<div class="lvl-heading" style="margin-top:24px;">'
+            '<div><div class="lvl-insights-kicker">Analisi tecnica del girone</div>'
+            '<div class="lvl-insights-title">Indicatori di rendimento</div>'
+            '<div class="lvl-insights-sub">Produzione offensiva, fattore campo e prestazioni difensive</div></div>'
+            '</div>', unsafe_allow_html=True,
+        )
         st.markdown(kpi_cards_html, unsafe_allow_html=True)
 
         # Grafico Attacco vs Difesa con legenda e layout pulito
         st.markdown(
-            '<div class="lvl-section-box">'
-            '<div class="lvl-sec-hdr">'
-            '<span class="lvl-sec-title">⚔️ Efficienza Offensiva vs Difensiva (PF/G vs PS/G)</span>'
-            '<span class="lvl-sec-hint">In basso a destra: attacco prolifico + difesa solida</span>'
+            '<div class="lvl-heading">'
+            '<div class="lvl-heading-title">⚔️ Attacco vs Difesa · punti a partita</div>'
+            '<div class="lvl-heading-meta">In basso a destra: più punti segnati, meno punti subiti</div>'
             '</div>',
             unsafe_allow_html=True,
         )
@@ -3936,7 +4145,6 @@ def _render_league_level_panel(
             use_container_width=True,
             height=340,
         )
-        st.markdown("</div>", unsafe_allow_html=True)
 
         # Tabella Differenziale Medio per Quarto con ordinamento
         if games_df is not None:
@@ -3960,10 +4168,9 @@ def _render_league_level_panel(
                 )
 
             st.markdown(
-                '<div class="lvl-section-box">'
-                '<div class="lvl-sec-hdr">'
-                '<span class="lvl-sec-title">⏱️ Differenziale Medio per Quarto (da tabellini con parziali)</span>'
-                '<span class="lvl-sec-hint">Clicca un intestazione o usa il selettore per ordinare</span>'
+                '<div class="lvl-heading">'
+                '<div class="lvl-heading-title">⏱️ Differenziale medio per quarto</div>'
+                '<div class="lvl-heading-meta">Solo le gare con parziali disponibili · ordinamento tramite selettori</div>'
                 '</div>',
                 unsafe_allow_html=True,
             )
@@ -4052,7 +4259,7 @@ def _render_league_level_panel(
                 '<th>Totale Quarti</th>'
                 '</tr></thead>'
                 f'<tbody>{"".join(q_trs)}</tbody>'
-                '</table></div></div>',
+                '</table></div>',
                 unsafe_allow_html=True,
             )
 
@@ -4141,17 +4348,23 @@ def render_standings(
     _render_league_level_panel(girone, rows, logo_html_map, games_df=games_df)
 
     if thirds_board:
-        st.subheader("Mini-Classifica Terze Classificate (Migliore Terza ai Play-off)")
+        st.markdown(
+            '<div class="thirds-header">'
+            '<div class="thirds-header-kicker">Confronto tra gironi</div>'
+            '<div class="thirds-header-title">🏆 Mini-classifica delle migliori terze</div>'
+            '<div class="thirds-header-sub">Accesso ai playoff secondo i criteri ufficiali · '
+            'Rating mostrato esclusivamente a titolo informativo</div>'
+            '</div>', unsafe_allow_html=True,
+        )
         st.caption(
-            "* Rating indicativo: i gironi non sono ancora collegati da partite intergirone, "
-            "quindi i valori non costituiscono ancora un confronto assoluto affidabile. "
-            "La qualificazione ufficiale continua a seguire i criteri della classifica."
+            '* Il Rating di gironi senza incroci intergirone non misura ancora la forza assoluta '
+            'delle terze classificate e non determina la qualificazione.'
         )
         third_rating_map = (
             compute_dr2_power_ratings(games_df)["ratings"] if games_df is not None else {}
         )
         t_html = [
-            '<div class="board-box">',
+            '<div class="board-box thirds-board">',
             '<div class="board-head board-head-thirds">'
             '<div>#</div><div>LOGO</div><div class="left">TERZA CLASSIFICATA</div>'
             '<div>P</div><div>W</div><div>L</div><div>DIFF</div><div>RATING*</div><div>STREAK</div><div>PTS</div>'
@@ -4172,7 +4385,7 @@ def render_standings(
                 f'<div class="b-pos">{idx}</div>'
                 f'<div><a href="?team={team_encoded}" target="_self">{logo_tag}</a></div>'
                 f'<div>'
-                f'<a class="team-link" href="?team={team_encoded}" target="_self">{t["squadra"]}</a>'
+                f'<a class="team-link" href="?team={team_encoded}" target="_self">{html_lib.escape(str(t["squadra"]))}</a>'
                 f'<div class="b-sub">{t["girone"]}{badge}</div>'
                 f'</div>'
                 f'<div class="b-val">{t["p"]}</div>'
