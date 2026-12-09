@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v41-power-forecast"
+DATA_VERSION = "2026-12-09-v41-1-import-data-screenshots"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -7440,6 +7440,12 @@ def render_staff_sidebar(games_df: pd.DataFrame) -> None:
             st.query_params["import_center"] = "1"
             st.rerun()
 
+        if st.button("📸 Import Data · Screenshot risultati", use_container_width=True,
+                     key="staff_open_results_screenshots"):
+            st.query_params.clear()
+            st.query_params["import_data"] = "1"
+            st.rerun()
+
         if st.button("📋 Carica parziali Gironi B/C (CSV)", use_container_width=True,
                      key="staff_open_quarters_v36"):
             st.query_params.clear()
@@ -7502,6 +7508,109 @@ def render_staff_sidebar(games_df: pd.DataFrame) -> None:
             st.query_params.clear()
             st.query_params["match"] = selected_id
             st.rerun()
+
+
+def _ri411_save_bulk(import_rows: list[dict]) -> tuple[bool, str]:
+    """Salva solo dati staff controllati, con una scrittura GitHub per file.
+    Non altera i roster, gli allenatori, le date o le altre gare.
+    La seconda scrittura può fallire: in tal caso segnaliamo lo stato parziale.
+    """
+    if not st.session_state.get("staff_authenticated", False):
+        return False, "Accesso riservato allo staff."
+    if not import_rows:
+        return False, "Nessuna partita selezionata."
+    cfg = _get_github_config()
+    if not cfg["token"]:
+        return False, "GITHUB_TOKEN assente: nessun risultato è stato salvato."
+    try:
+        from dr2_results_import_v411 import verify_rows, PERIODS, SCORES, EXTRA
+        remote_ov, _ = _github_get_json_file(cfg, OVERRIDES_PATH)
+        remote_details, _ = _github_get_json_file(cfg, DETAILS_PATH)
+        # Le partite precedentemente modificate vengono lette nuovamente
+        # dal repository per evitare di approvare su uno stato obsoleto.
+        live = apply_overrides_to_df(build_games_df(), remote_ov)
+        base_details = load_match_details_store()
+        details = {**base_details, **remote_details}
+        pending = []
+        for item in import_rows:
+            row = {"Importa": True, "ID_Partita": str(item["id"]),
+                   "Punti_Casa": item["home"], "Punti_Trasferta": item["away"]}
+            row.update({q: None for q in PERIODS + EXTRA})
+            if item.get("quarters"):
+                q = item["quarters"]
+                for i in range(4):
+                    row[f"Q{i+1}_C"] = q["quarters_home"][i]
+                    row[f"Q{i+1}_T"] = q["quarters_away"][i]
+                row["OT_C"], row["OT_T"] = q["ot_home"], q["ot_away"]
+            pending.append(row)
+        can_change = all(item.get("replace_allowed", False) for item in import_rows)
+        validated, errors, unchanged = verify_rows(
+            pd.DataFrame(pending), live,
+            lambda mid: details.get(str(mid), {}), can_change
+        )
+        if errors:
+            return False, "Dati modificati o in conflitto con GitHub: " + "; ".join(errors[:8])
+        if not validated:
+            return True, f"Nessuna modifica necessaria ({len(unchanged)} già aggiornate)."
+        new_overrides = dict(remote_ov)
+        new_details = dict(details)
+        changed_scores = 0
+        changed_quarters = 0
+        for item in validated:
+            mid = item["id"]
+            game = live.loc[live["ID_Partita"].astype(str) == mid].iloc[0]
+            is_same = (
+                str(game["Stato"]).strip().casefold() == "giocata"
+                and int(game["Punti_Casa"]) == item["home"]
+                and int(game["Punti_Trasferta"]) == item["away"]
+            )
+            if not is_same:
+                old = dict(new_overrides.get(mid, {}))
+                old.update({
+                    "Stato": "Giocata", "Punti_Casa": int(item["home"]),
+                    "Punti_Trasferta": int(item["away"]),
+                })
+                new_overrides[mid] = old  # Mantiene Data e ogni altro campo.
+                changed_scores += 1
+            if item["quarters"]:
+                existing = dict(new_details.get(mid, {}))
+                next_detail = {**existing, **item["quarters"]}
+                if next_detail != existing:
+                    new_details[mid] = next_detail
+                    changed_quarters += 1
+        if changed_quarters:
+            ok, msg = _github_put_json_file(
+                cfg, DETAILS_PATH, new_details,
+                f"Import Data OCR: parziali verificati di {changed_quarters} gare",
+            )
+            if not ok:
+                return False, "Parziali non pubblicati, risultati invariati: " + msg
+            st.session_state["match_details_store"] = new_details
+            LOCAL_DETAILS_FILE.write_text(
+                json.dumps(new_details, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+        if changed_scores:
+            ok, msg = _github_put_json_file(
+                cfg, OVERRIDES_PATH, new_overrides,
+                f"Import Data OCR: risultati verificati di {changed_scores} gare",
+            )
+            if not ok:
+                return False, (
+                    f"ATTENZIONE: parziali pubblicati per {changed_quarters} gare, "
+                    "ma i risultati NON sono stati aggiornati: " + msg
+                )
+            st.session_state["game_overrides"] = new_overrides
+            LOCAL_OVERRIDES_FILE.write_text(
+                json.dumps(new_overrides, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+        return True, (
+            f"Importazione completata: {changed_scores} risultati e "
+            f"{changed_quarters} schede parziali aggiornati su GitHub."
+        )
+    except Exception as exc:
+        return False, f"Importazione interrotta: {exc}"
 
 
 def _q36_save_many(verified_quarters: dict[str, dict]) -> tuple[bool, str]:
@@ -7587,6 +7696,19 @@ def main() -> None:
             )
         except ImportError as exc:
             st.error(f"Modulo Import Center non installato: {exc}. Aggiungi dr2_import_center.py al repository.")
+        return
+
+    if str(st.query_params.get("import_data", "") or "").strip() == "1":
+        if not st.session_state.get("staff_authenticated", False):
+            st.error("Accesso riservato allo staff.")
+            return
+        if st.button("← Torna al campionato", key="ri411_back"):
+            st.query_params.clear()
+            st.rerun()
+        from dr2_results_import_v411 import render_results_screenshot_import
+        render_results_screenshot_import(
+            games_df, _get_match_detail, _ri411_save_bulk,
+        )
         return
 
     if str(st.query_params.get("quarters_center", "") or "").strip() == "1":
