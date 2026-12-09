@@ -1,1 +1,59 @@
-# dr2-girone-a
+# DR2 Puglia 2026/27
+
+Dashboard interattiva del campionato di Divisione Regionale 2 pugliese, con
+classifiche, calendario, Rating Elo, analisi dei quarti e simulazioni post-season.
+
+## Aggiornamento integrato v43–v47 (senza Social Graphics Studio v46)
+
+| Modulo | Posizione nel sito | Funzionalità |
+| --- | --- | --- |
+| **v43 Race Center** | Post-season → Race Center | Limiti matematici conservativi sulla corsa al 1° e 2° posto, calendario residuo, scenari di una partita. |
+| **v44 Home Dashboard** | Home → Home Dashboard | Stato delle 33 squadre, gare disputate/rimanenti, capoliste, ultimi risultati, prossime partite. |
+| **v44 Matchday Hub** | Home → Matchday Hub | Tutte le gare per giornata e girone, risultati e scarti, confronto con Elo attuale. |
+| **v45 Data Quality Center** | Area Staff → Data Quality Center | Ricerca anomalie di risultati e quarti, controllo marcatori, report CSV, backup ZIP, cronologia GitHub e ripristino controllato. |
+| **v47 Post-season Forecast 2.0** | Post-season → Post-season Forecast 2.0 | Monte Carlo di regular season, playoff al meglio di 3 e playout andata/ritorno, probabilità DR1/DR3. |
+
+L'interfaccia utilizza tab scorrevoli su smartphone; rimangono disponibili
+tutte le funzionalità delle versioni precedenti.
+
+### Principi sui dati
+
+- Le simulazioni **non salvano risultati ipotetici**.
+- Una qualificazione matematica è dichiarata solo quando dimostrabile
+  tramite limiti stretti sui punti, senza attribuire arbitrariamente spareggi.
+- Le simulazioni Elo sono **stime di modello**, non pronostici ufficiali.
+- Dove mancano i criteri federali definitivi, seeding, vantaggio campo e
+  tie-break delle simulazioni sono dichiarati come **ipotesi**.
+- Le statistiche dettagliate del Toritto, essenziali del Girone A e i
+  marcatori B/C sono archivi distinti e restano invariati.
+- L'assenza di quarti o statistiche individuali non è considerata uno zero.
+
+### Area Staff: backup e ripristino
+
+Il Data Quality Center legge i quattro JSON
+`modifiche_partita.json`, `dettagli_partite.json`,
+`ordine_classifiche.json`, `marcatori_bc.json`.
+Il backup ZIP contiene questi JSON e un manifest, **senza credenziali**.
+
+Il ripristino riguarda **un archivio per volta** e richiede:
+1. Accesso Staff.
+2. Un token GitHub abilitato alla lettura e scrittura del repository.
+3. Cronologia e confronto con la versione attuale.
+4. Una chiave **indipendente** `DR2_RESTORE_KEY`, da configurare nei
+   Secrets dell'app Streamlit (o in una variabile d'ambiente), e una conferma
+   esplicita con la parola `RIPRISTINA`.
+
+Senza `DR2_RESTORE_KEY`, il ripristino è disabilitato; i controlli dati e
+l'esportazione di backup rimangono disponibili se gli archivi sono leggibili.
+
+**Configurazione consigliata:** utilizzare anche una password Staff robusta e
+non pubblica tramite `DR2_STAFF_PASSWORD`. Non inserire mai le credenziali
+nel repository.
+
+### Verifiche automatiche
+
+GitHub Actions esegue test di compilazione e di Streamlit, oltre a controlli
+deterministici per gli scenari matematici, la conservazione dei dati e
+l'assegnazione coerente delle **quattro promozioni** e **tre retrocessioni**
+in ogni simulazione completa. Le verifiche coprono il codice: non certificano
+future decisioni ufficiali degli organi federali.
