@@ -16839,5 +16839,25 @@
     ],
     "notes": "",
     "import_source": "FIP Stats screenshot"
+  },
+  "B01_2109": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      10,
+      13,
+      5,
+      13
+    ],
+    "quarters_away": [
+      13,
+      18,
+      14,
+      17
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": []
   }
 }
