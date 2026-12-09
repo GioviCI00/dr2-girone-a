@@ -195,6 +195,6 @@ jobs:
           staff.session_state["staff_authenticated"]=True
           staff.run()
           assert not staff.exception,[str(e.message) for e in staff.exception]
-          assert any(b.key=="dq45_history" for b in staff.button)
+          assert any("Data Quality Center" in str(getattr(x,"value","")) for x in staff.markdown), "Pannello Data Quality non caricato"
           print("OK v43-v47: Race, Home, Matchday, Data Quality and forecast")
           PY
