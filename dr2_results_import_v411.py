@@ -230,7 +230,7 @@ def verify_rows(frame, games_df, detail_getter, allow_changes=False):
     """Strict validation BEFORE the user may request a persistent write."""
     fixtures = {str(g.ID_Partita): g for g in games_df.itertuples(index=False)}
     accepted, problems, unchanged = [], [], []
-    seen = set()
+    seen, duplicated = set(), set()
     for idx, row in enumerate(frame.to_dict("records"), 1):
         if not bool(row.get("Importa", False)):
             continue
@@ -239,6 +239,7 @@ def verify_rows(frame, games_df, detail_getter, allow_changes=False):
             problems.append(f"Riga {idx}: scegli una partita valida.")
             continue
         if mid in seen:
+            duplicated.add(mid)
             problems.append(f"{mid}: duplicato nel caricamento, correggi le righe.")
             continue
         seen.add(mid)
@@ -299,6 +300,9 @@ def verify_rows(frame, games_df, detail_getter, allow_changes=False):
             continue
         accepted.append({"id": mid, "home": home, "away": away,
                          "quarters": quarters, "replace_allowed": allow_changes})
+    # Never commit the first row if the same match also appears later.
+    accepted = [a for a in accepted if a["id"] not in duplicated]
+    unchanged = [mid for mid in unchanged if mid not in duplicated]
     return accepted, problems, unchanged
 
 
@@ -575,6 +579,11 @@ def test_results_import():
     assert len(accepted) == 1 and not errors and not skipped
     assert accepted[0]["quarters"]["ot_home"] == 0
     assert accepted[0]["quarters"]["ot_away"] == 0
+    dupes, errs, _ = verify_rows(
+        pd.DataFrame([recognized[0], recognized[0]]),
+        pd.DataFrame(fixtures), lambda _: {}
+    )
+    assert not dupes and any("duplicato" in x for x in errs)
     bad = recognized[0].copy()
     bad["Q1_C"] = 14
     valid, errors, _ = verify_rows(
