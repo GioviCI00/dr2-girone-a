@@ -173,7 +173,8 @@ def player_leaders(detail: dict, side: str, final_score: int) -> dict:
         score=_points(player.get("PUN",None))
         if score is None:
             continue
-        jersey=str(player.get("NUM","") or "").strip()
+        raw_num = player.get("NUM", "")
+        jersey = str(raw_num).strip() if raw_num is not None else ""
         items.append({"name":name,"num":jersey,"pts":score,
                       "min":str(player.get("MIN","") or "").strip()})
     items.sort(key=lambda p:(-p["pts"],p["name"].casefold()))
@@ -508,6 +509,9 @@ def test_match_center_logic():
     assert computed["cumulative_away"][-1]==72
     assert player_leaders(detail,"Casa",80)["complete"] is True
     assert player_leaders(detail,"Casa",80)["players"][0]["num"]=="00"
+    assert player_leaders(detail,"Casa",80)["players"][1]["num"]=="0"
+    detail_with_int_0 = {**detail, "home_players":[{"Giocatore":"Zero","NUM":0,"PUN":80}]}
+    assert player_leaders(detail_with_int_0,"Casa",80)["players"][0]["num"]=="0"
     assert player_leaders(detail,"Trasferta",72)["complete"] is False
     assert analyze_periods(False,0,0,detail)["available"] is False
     assert analyze_periods(True,81,72,detail)["available"] is False
