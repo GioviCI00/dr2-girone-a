@@ -237,7 +237,7 @@ def elo_tab(rows, rating_data, scope, logo_getter, all_rows, logo_map):
     st.caption("I grafici usano una scala verticale adattiva; il Rating Elo non determina "
                "direttamente le posizioni in classifica o la qualificazione ai playoff.")
 
-def render_regional_dashboard(games_df, boards, rating_data, logo_getter, logo_map=None):
+def render_regional_dashboard(games_df, boards, rating_data, logo_getter, logo_map=None, quarter_detail_getter=None):
     """Statistical dashboard; no mutation and no new persistent data."""
     st.markdown(CSS,unsafe_allow_html=True)
     all_rows=cards(boards,rating_data.get("ratings",{}))
@@ -265,7 +265,7 @@ def render_regional_dashboard(games_df, boards, rating_data, logo_getter, logo_m
               and (scope=="Tutti i gironi" or r["Girone"]==scope)]
     st.caption(f"{len(included)} squadre nel filtro · Le medie regionali sono descrittive: "
                "il livello degli avversari differisce tra gironi.")
-    t1,t2,t3,t4,t5=st.tabs(["🎯 Attacco","🛡️ Difesa","📊 Differenziale","🔥 Forma recente","⭐ Power Rating"])
+    t1,t2,t3,t4,t5,t6=st.tabs(["🎯 Attacco","🛡️ Difesa","📊 Differenziale","🔥 Forma recente","⭐ Power Rating","⏱️ Analisi quarti"])
     with t1: ranking(ordered(included,"Attacco"),"Attacco",logo_getter)
     with t2: ranking(ordered(included,"Difesa"),"Difesa",logo_getter)
     with t3: ranking(ordered(included,"Differenziale"),"Differenziale",logo_getter)
@@ -274,3 +274,11 @@ def render_regional_dashboard(games_df, boards, rating_data, logo_getter, logo_m
         st.caption("La forma conta le vittorie nelle ultime cinque gare disponibili, "
                    "che possono essere meno di cinque.")
     with t5: elo_tab(included,rating_data,scope,logo_getter,all_rows,logo_map)
+    with t6:
+        if quarter_detail_getter is None:
+            st.info("Analisi quarti non disponibile: mancano i dettagli delle partite.")
+        else:
+            from dr2_quarter_insights_v37 import render_regional_quarter_analytics
+            render_regional_quarter_analytics(
+                games_df, quarter_detail_getter, scope, minimum, logo_getter
+            )
