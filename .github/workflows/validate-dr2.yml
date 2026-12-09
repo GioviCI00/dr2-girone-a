@@ -119,5 +119,14 @@ jobs:
           assert len(page.exception)==0,[str(x.message) for x in page.exception]
           buttons=[button for button in page.button if button.key=="ri411_analyze"]
           assert len(buttons)==1
-          print("OK: Import Data OCR, matching casa/ospite, validazione, accesso staff")
+          page.session_state["ri411_draft"]=[{
+              "Importa":True, "ID_Partita":"C03_2230",
+              "Punti_Casa":95, "Punti_Trasferta":64,
+              "Fonte":"test.png", "Nota":"test OCR",
+          }]
+          page.session_state["ri411_revision"]=page.session_state.get("ri411_revision",1)+1
+          page.run()
+          assert len(page.exception)==0,[str(x.message) for x in page.exception]
+          assert len(page.data_editor)==1, "La tabella di correzione non è stata resa"
+          print("OK: Import Data OCR, abbinamenti, editor, validazione e accesso staff")
           PY
