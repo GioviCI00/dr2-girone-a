@@ -12441,16 +12441,16 @@
     "coach_home": "",
     "coach_away": "",
     "quarters_home": [
-      0,
-      0,
-      0,
-      0
+      8,
+      16,
+      4,
+      16
     ],
     "quarters_away": [
-      0,
-      0,
-      0,
-      0
+      16,
+      10,
+      24,
+      9
     ],
     "ot_home": 0,
     "ot_away": 0,
