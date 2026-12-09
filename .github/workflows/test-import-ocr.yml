@@ -1,0 +1,16 @@
+name: Import Data OCR fast checks
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'dr2_results_ocr_v412.py'
+      - '.github/workflows/test-import-ocr.yml'
+  workflow_dispatch:
+jobs:
+  ocr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test parsing layout di Sofascore (nessuna dipendenza esterna)
+        run: python3 dr2_results_ocr_v412.py
