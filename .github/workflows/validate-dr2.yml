@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Compila il sito e i moduli
-        run: python -m py_compile app.py dr2_regional_dashboard.py dr2_playoff_simulator.py dr2_team_profile_ui.py dr2_import_center.py dr2_postseason_core.py dr2_postseason_ui.py dr2_power_tables_v36.py dr2_quarters_import_v36.py dr2_quarter_insights_v37.py dr2_match_center_v38.py dr2_records_milestones_v39.py dr2_matchup_lab_v40.py dr2_power_forecast_v41.py dr2_results_import_v411.py
+        run: python -m py_compile app.py dr2_regional_dashboard.py dr2_playoff_simulator.py dr2_team_profile_ui.py dr2_import_center.py dr2_postseason_core.py dr2_postseason_ui.py dr2_power_tables_v36.py dr2_quarters_import_v36.py dr2_quarter_insights_v37.py dr2_match_center_v38.py dr2_records_milestones_v39.py dr2_matchup_lab_v40.py dr2_power_forecast_v41.py dr2_results_import_v411.py dr2_results_ocr_v412.py
       - name: Verifica runtime gara ASSI - Aurora Brindisi
         shell: bash
         run: |
@@ -105,7 +105,9 @@ jobs:
         run: |
           python - <<'PY'
           from dr2_results_import_v411 import test_results_import
+          from dr2_results_ocr_v412 import test_v412
           from streamlit.testing.v1 import AppTest
+          assert test_v412()
           assert test_results_import()
           protected=AppTest.from_file("app.py",default_timeout=110)
           protected.query_params["import_data"]="1"
