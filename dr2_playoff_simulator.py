@@ -51,7 +51,7 @@ def _standings_table(group, old, updated, direct, playoff):
     st.dataframe(pd.DataFrame(records),hide_index=True,use_container_width=True)
 
 def render_playoff_simulator(games_df:pd.DataFrame,compute_standings,
-                             compute_thirds_standings,groups:list[str]):
+                             compute_thirds_standings,groups:list[str],bracket_renderer=None):
     """Hypothetical scores are stored only in st.session_state and a DataFrame copy."""
     st.markdown(CSS,unsafe_allow_html=True)
     st.markdown(
@@ -60,9 +60,10 @@ def render_playoff_simulator(games_df:pd.DataFrame,compute_standings,
         '<div class="s35-desc">Inserisci risultati ipotetici e osserva cosa cambierebbe '
         'nella corsa alla promozione diretta e ai playoff. I dati reali restano invariati.</div></div>',
         unsafe_allow_html=True)
-    st.info("**Regola di lettura:** la prima di ogni girone è in zona promozione diretta; "
-            "le tre seconde e la migliore terza sono in zona playoff. "
-            "Le classifiche mostrate sono provvisorie, non rappresentano qualificazioni certe.")
+    st.info("**Formula FIP 2026/27:** 1ª di ogni girone promossa direttamente. "
+            "Playoff tra 3 seconde e migliore 3ª; playout in tre nuovi gironi "
+            "con le squadre dall'8ª all'11ª posizione. Tutti gli accoppiamenti "
+            "restano provvisori finché la stagione regolare non termina.")
     pending=games_df[~games_df["Stato"].astype(str).str.strip().str.casefold().eq("giocata")]
     pending=pending[pending["Girone"].isin(groups)].sort_values(["Giornata","Girone","ID_Partita"])
     fixtures={str(r.ID_Partita):r for r in pending.itertuples(index=False)}
@@ -104,7 +105,7 @@ def render_playoff_simulator(games_df:pd.DataFrame,compute_standings,
         st.rerun()
     # Discard stale scenario items if the user has selected new games.
     active={gid:v for gid,v in st.session_state.get("s35_whatif",{}).items()
-            if gid in fixtures and (not picked or gid in picked)}
+            if gid in fixtures and gid in picked}
     scenario=games_df.copy(deep=True)
     for match_id,scores in active.items():
         mask=scenario["ID_Partita"].astype(str).eq(match_id)
@@ -116,6 +117,11 @@ def render_playoff_simulator(games_df:pd.DataFrame,compute_standings,
     thirds=compute_thirds_standings(scenario)
     direct,playoff,third=_qualification(projected,thirds)
     st.markdown(f"### Panoramica dello scenario · {len(active)} gare ipotetiche")
+
+    # Il tabellone reale e la formula FIP sono gestiti dal modulo v36.
+    # Le selezioni what-if non modificano mai i risultati persistiti.
+    if bracket_renderer is not None:
+        bracket_renderer(projected)
     blocks=[]
     for g,ranked in projected.items():
         top=ranked[0] if ranked else {}
