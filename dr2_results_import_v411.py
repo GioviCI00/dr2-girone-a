@@ -424,7 +424,27 @@ def render_results_screenshot_import(games_df, detail_getter, save_many):
         st.session_state["ri411_logs"] = logs
         st.session_state["ri411_warnings"] = warnings
         st.session_state["ri411_revision"] += 1
-        st.success(f"{len(combined)} partite associate. Controlla l'anteprima e correggi i valori.")
+        recognized = [row for row in combined if row["Fonte"] != "Non riconosciuta"]
+        readable = [row for row in recognized if row.get("Importa")]
+        if not recognized:
+            st.warning(
+                "L'OCR non ha riconosciuto automaticamente nessuna partita. "
+                "Consulta i dettagli OCR sotto ciascuna immagine; le righe "
+                "eventualmente create per la giornata sono da compilare, "
+                "non rappresentano letture riuscite."
+            )
+        elif not readable:
+            st.warning(
+                f"{len(recognized)} partite abbinate ai nomi, ma nessun "
+                "risultato finale letto con sufficiente certezza. "
+                "Correggi i valori prima di selezionare «Importa»."
+            )
+        else:
+            st.success(
+                f"{len(readable)} risultati letti dall'OCR, "
+                f"{len(recognized)} abbinamenti di partita. "
+                "Verifica comunque tutti i valori prima del salvataggio."
+            )
 
     for warning in st.session_state.get("ri411_warnings", []):
         st.warning(warning)
