@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v31-1-team-cards-fix"
+DATA_VERSION = "2026-12-09-v31-2-native-logo-fix"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -4372,7 +4372,8 @@ def _tc31_github_logo_paths(owner: str, repo: str, branch: str, token: str) -> d
 def _tc31_local_logo_bytes(logo_filename: str) -> bytes | None:
     """Cerca prima i file fisicamente presenti nel repository Streamlit."""
     wanted = Path(logo_filename).name.casefold()
-    for folder in (Path("."), Path("loghi"), Path("logos"), Path("assets"), Path("images"), Path("img")):
+    app_dir = Path(__file__).resolve().parent
+    for folder in (app_dir, *(app_dir / dirname for dirname in ("loghi", "logos", "assets", "images", "img"))):
         try:
             if not folder.is_dir():
                 continue
@@ -4543,74 +4544,89 @@ def render_teams_grid(girone: str, games_df: pd.DataFrame, logo_html_map: dict[s
 
 
 def _tc31_render_team_card(item, girone, stats, positions, rating_map, rating_delta, rating_games, logo_config):
+    """Team card: show the repository logo using Streamlit's native st.image.
+
+    Avoid embedding large base64 images in an unsafe HTML block.
+    """
     name = str(item["squadra"])
-    safe_name = html_lib.escape(name)
-    rec = stats.get(name, {})
-    pos = positions.get(name, "—")
-    pts = int(rec.get("pts", 0))
-    wins = int(rec.get("w", 0))
-    losses = int(rec.get("l", 0))
-    diff = int(rec.get("diff", 0))
-    diff_text = f"{diff:+d}" if diff else "0"
-    diff_cls = "tc31-green" if diff > 0 else "tc31-red" if diff < 0 else "tc31-neutral"
+    record = stats.get(name, {})
+    position = positions.get(name, "—")
+    pts = int(record.get("pts", 0))
+    wins = int(record.get("w", 0))
+    losses = int(record.get("l", 0))
+    difference = int(record.get("diff", 0))
     rating = float(rating_map.get(name, DR2_RATING_INITIAL))
-    delta = float(rating_delta.get(name, 0.0))
-    count = int(rating_games.get(name, 0))
-    delta_str = f"{delta:+.1f}" if count else "—"
-    delta_cls = "tc31-green" if delta > 0 else "tc31-red" if delta < 0 else "tc31-neutral"
+    change = float(rating_delta.get(name, 0.0))
+    played = int(rating_games.get(name, 0))
+    city = TEAM_FIP_INFO.get(name, {}).get("city", "")
     stars = html_lib.escape(_dr2_stars_text(dr2_rating_stars(rating)))
-    city = html_lib.escape(TEAM_FIP_INFO.get(name, {}).get("city", ""))
     palette = _get_team_palette(name)
-    main, second = palette["primary"], palette["secondary"]
-    # Sfondi scuri neutri, gradiente identitario e fascia con il colore principale reale.
-    cssvars = (
-        f'--club-primary:{main};--club-secondary:{second};'
-        f'--club-border:{_rgba(palette["visible_main"], 0.75)};'
-        f'--club-glow:{_rgba(palette["rich_main"], 0.55)};'
-        f'--card-bg:linear-gradient(145deg,{_rgba(palette["rich_main"],0.28)} 0%,#13223a 46%,#0b172a 100%);'
-    )
-    source = _tc31_logo_source(name, logo_config, GITHUB_RAW_BASE)
-    # Il logo viene caricato sul server; non viene passato alcun token al browser.
-    img = (f'<img src="{html_lib.escape(source, quote=True)}" alt="Logo {safe_name}" loading="lazy">'
-           if source else '<span class="tc31-logo-placeholder">🏀</span>')
-    events = rec.get("streak_events", [])[-5:]
-    last_results = ''.join(
-        f'<span class="tc31-form-chip {"tc31-win" if event.get("res")=="W" else "tc31-loss"}">'
-        f'{"V" if event.get("res")=="W" else "S"}</span>' for event in events
-    ) if events else '<span class="tc31-empty">Nessuna gara</span>'
-    card_html = (
-        ''
-        f'<article class="tc31-card" style="{cssvars}">'
-        '<div class="tc31-top">'
-        f'<span class="tc31-rank"><strong>#{pos}</strong> IN CLASSIFICA</span>'
-        f'<span class="tc31-girone">{html_lib.escape(girone.upper())}</span>'
-        '</div>'
-        '<div class="tc31-identity">'
-        f'<div class="tc31-logo">{img}</div>'
-        '<div class="tc31-name-box">'
-        f'<div class="tc31-name">{safe_name}</div>'
-        f'<div class="tc31-city">⌖ {city}</div>'
-        '</div></div>'
-        '<div class="tc31-metrics">'
-        f'<div class="tc31-metric"><div class="tc31-label">Punti</div><div class="tc31-value">{pts}</div></div>'
-        f'<div class="tc31-metric"><div class="tc31-label">Vittorie / Perse</div><div class="tc31-value">{wins}<span style="color:#94a3b8;">–</span>{losses}</div></div>'
-        f'<div class="tc31-metric"><div class="tc31-label">Diff. punti</div><div class="tc31-value {diff_cls}">{diff_text}</div></div>'
-        '</div>'
-        '<div class="tc31-rating">'
-        '<div><div class="tc31-rating-caption">POWER RATING · NEL GIRONE</div>'
-        f'<div class="tc31-rating-num">{rating:,.1f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
-        + f'<span class="tc31-rating-delta {delta_cls}">{delta_str.replace(".", ",")}</span></div></div>'
-        f'<div><div class="tc31-stars">{stars}</div><div class="tc31-stars-caption">Valutazione Elo</div></div>'
-        '</div>'
-        '<div class="tc31-footer"><div class="tc31-form">'
-        f'<span class="tc31-form-label">ULTIME 5</span>{last_results}</div>'
-        '<span class="tc31-more">SCHEDA COMPLETA ↓</span></div>'
-        '</article>'
-    )
-    st.markdown(card_html, unsafe_allow_html=True)
-    if st.button("Apri scheda squadra", key=f"tc31_open_{girone}_{name}", use_container_width=True):
-        st.query_params["team"] = name
-        st.rerun()
+    accent = palette["visible_main"]
+    logo_filename = next((team["logo"] for group in GIRONI_TEAMS.values()
+                          for team in group if team["squadra"] == name), "")
+    image = (_tc31_download_logo_image(
+        logo_filename, GITHUB_RAW_BASE,
+        logo_config["owner"], logo_config["repo"],
+        logo_config["branch"], logo_config["token"]
+    ) if logo_filename else None)
+    recent = record.get("streak_events", [])[-5:]
+    recent_html = "".join(
+        f'<span class="tc31-form-chip {"tc31-win" if game.get("res") == "W" else "tc31-loss"}">'
+        f'{"V" if game.get("res") == "W" else "S"}</span>' for game in recent
+    ) or '<span class="tc31-empty">Nessuna gara</span>'
+
+    with st.container(border=True):
+        st.markdown(
+            f'<div class="tc31-top" style="border-left:4px solid {accent};'
+            f'padding:6px 10px 6px 12px;margin-bottom:8px;">'
+            f'<span class="tc31-rank"><strong>#{position}</strong> IN CLASSIFICA</span>'
+            f'<span class="tc31-girone">{html_lib.escape(girone.upper())}</span></div>',
+            unsafe_allow_html=True,
+        )
+        logo_col, name_col = st.columns([1, 2.4], gap="small", vertical_alignment="center")
+        with logo_col:
+            if image:
+                st.image(image[0], width=85)
+            else:
+                st.markdown(
+                    '<div class="tc31-logo" style="width:85px;height:85px;">'
+                    '<span class="tc31-logo-placeholder">🏀</span></div>',
+                    unsafe_allow_html=True,
+                )
+        with name_col:
+            st.markdown(
+                '<div class="tc31-name" style="font-size:15px;">'
+                + html_lib.escape(name) + '</div>', unsafe_allow_html=True,
+            )
+            st.caption(city)
+
+        diff_class = "tc31-green" if difference > 0 else "tc31-red" if difference < 0 else "tc31-neutral"
+        st.markdown(
+            '<div class="tc31-metrics">'
+            f'<div class="tc31-metric"><div class="tc31-label">Punti</div><div class="tc31-value">{pts}</div></div>'
+            f'<div class="tc31-metric"><div class="tc31-label">Vittorie / Perse</div><div class="tc31-value">{wins}–{losses}</div></div>'
+            f'<div class="tc31-metric"><div class="tc31-label">Diff. punti</div>'
+            f'<div class="tc31-value {diff_class}">{difference:+d}</div></div></div>',
+            unsafe_allow_html=True,
+        )
+        delta_class = "tc31-green" if change > 0 else "tc31-red" if change < 0 else "tc31-neutral"
+        delta_html = f'<span class="tc31-rating-delta {delta_class}">{change:+.1f}</span>' if played else ""
+        st.markdown(
+            '<div class="tc31-rating">'
+            f'<div><div class="tc31-rating-caption">POWER RATING · NEL GIRONE</div>'
+            f'<div class="tc31-rating-num">{rating:,.1f}{delta_html}</div></div>'
+            f'<div><div class="tc31-stars">{stars}</div>'
+            '<div class="tc31-stars-caption">Valutazione Elo</div></div></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            f'<div class="tc31-footer"><div class="tc31-form">'
+            f'<span class="tc31-form-label">ULTIME 5</span>{recent_html}</div></div>',
+            unsafe_allow_html=True,
+        )
+        if st.button("Apri scheda squadra", key=f"tc31_open_{girone}_{name}", use_container_width=True):
+            st.query_params["team"] = name
+            st.rerun()
 
 
 def build_round_html(
