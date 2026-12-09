@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v36.1-fixture-cache-fix"
+DATA_VERSION = "2026-12-09-v36.2-postseason-section"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -7595,9 +7595,9 @@ def main() -> None:
 
     thirds_board = compute_thirds_standings(games_df)
 
-    tab_a, tab_b, tab_c, tab_scout, tab_stats, tab_playoff, tab_playout = st.tabs(
+    tab_a, tab_b, tab_c, tab_scout, tab_stats, tab_postseason = st.tabs(
         ["🏆 Girone A", "🏆 Girone B", "🏆 Girone C", "🎯 Scouting Pre-Gara",
-         "📊 Stats Center", "🏆 Playoff Lab", "🛡️ Playout Lab"]
+         "📊 Stats Center", "🏆 Post-season"]
     )
 
     def postseason_logo_getter(team_name: str):
@@ -7652,23 +7652,31 @@ def main() -> None:
             games_df, boards, rating_data, dashboard_logo_getter, logo_html_map
         )
 
-    with tab_playoff:
-        from dr2_playoff_simulator import render_playoff_simulator
-        from dr2_postseason_ui import render_playoff_bracket
-        render_playoff_simulator(
-            games_df, compute_standings, compute_thirds_standings,
-            list(GIRONI_TEAMS.keys()),
-            bracket_renderer=lambda projected: render_playoff_bracket(
-                projected, postseason_logo_getter
-            ),
+    with tab_postseason:
+        st.markdown("### 🏆 Post-season")
+        st.caption(
+            "Playoff e playout DR2 Puglia 2026/27 · Simulazioni aggiornate "
+            "in base ai risultati registrati nei tre gironi."
         )
+        sub_playoff, sub_playout = st.tabs(["🏆 Playoff Lab", "🛡️ Playout Lab"])
 
-    with tab_playout:
-        from dr2_postseason_ui import render_playout_lab
-        current_boards = {
-            g: compute_standings(g, games_df) for g in GIRONI_TEAMS
-        }
-        render_playout_lab(current_boards, postseason_logo_getter)
+        with sub_playoff:
+            from dr2_playoff_simulator import render_playoff_simulator
+            from dr2_postseason_ui import render_playoff_bracket
+            render_playoff_simulator(
+                games_df, compute_standings, compute_thirds_standings,
+                list(GIRONI_TEAMS.keys()),
+                bracket_renderer=lambda projected: render_playoff_bracket(
+                    projected, postseason_logo_getter
+                ),
+            )
+
+        with sub_playout:
+            from dr2_postseason_ui import render_playout_lab
+            current_boards = {
+                g: compute_standings(g, games_df) for g in GIRONI_TEAMS
+            }
+            render_playout_lab(current_boards, postseason_logo_getter)
 
 
 if __name__ == "__main__":
