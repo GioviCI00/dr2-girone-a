@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v31-2-native-logo-fix"
+DATA_VERSION = "2026-12-09-v32-team-profiles"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -6606,6 +6606,325 @@ def show_player_profile_dialog(
         st.rerun()
 
 
+
+TP32_CSS = """
+<style>
+.tp32-section-head {margin:24px 0 12px; padding:16px 20px; border-radius:16px;
+  background:linear-gradient(115deg,#10213b 0%,#152e4c 58%,#10213b 100%);
+  color:#e2e8f0; border:1px solid #2e4564;}
+.tp32-kicker {font-size:10px; text-transform:uppercase; letter-spacing:1.6px; color:#7dd3fc; font-weight:900;}
+.tp32-section-title {font-size:22px; font-weight:900; margin-top:5px; letter-spacing:-.4px;}
+.tp32-section-sub {font-size:12px; color:#aabed5; margin-top:4px;}
+.tp32-hero-strip {display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+  padding:10px 12px;border-radius:10px;background:#10213b;color:#f8fafc;margin-bottom:12px;}
+.tp32-hero-tag {color:#b4cbe6; font-size:10px; font-weight:800;}
+.tp32-hero-name {font-size:clamp(20px,3vw,30px);line-height:1.1;font-weight:950;
+  color:inherit;letter-spacing:-.6px;margin:2px 0 7px;overflow-wrap:anywhere;}
+.tp32-hero-meta {font-size:12px;color:#90a4bf;margin-bottom:4px;overflow-wrap:anywhere;}
+.tp32-color-circle {display:inline-block;width:11px;height:11px;border:1px solid #b1c2d6;
+  border-radius:50%;vertical-align:middle;margin:0 3px 0 8px;}
+.tp32-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.tp32-metric {background:linear-gradient(140deg,#162b46,#0d1d33);padding:14px 12px;
+  border:1px solid #304762;border-radius:12px;min-width:0;}
+.tp32-metric-label {font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:#b5c8dc;font-weight:850;}
+.tp32-metric-value {color:#f8fafc;font-size:clamp(18px,2.6vw,27px);font-weight:950;margin-top:3px;white-space:nowrap;}
+.tp32-metric-note {font-size:10px;color:#8da7c3;margin-top:2px;}
+.tp32-split {background:linear-gradient(140deg,#132943,#10213a);border:1px solid #304965;
+   border-radius:14px;padding:14px;margin:4px 0 15px;}
+.tp32-split-title {font-size:12px;letter-spacing:.8px;font-weight:900;color:#c5dafa;text-transform:uppercase;}
+.tp32-split-record {font-size:24px;color:#f8fafc;font-weight:950;margin:5px 0;}
+.tp32-split-note {color:#a7bed6;font-size:11px;}
+.tp32-legend {font-size:11px;line-height:1.6;color:#94a3b8;margin:4px 0 10px;}
+@media (max-width:740px) {
+  .tp32-metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+  .tp32-metric {padding:10px;}
+  .tp32-section-title {font-size:18px;}
+}
+</style>
+"""
+
+
+def _tp32_completed(games_df: pd.DataFrame, girone: str, team: str | None = None) -> pd.DataFrame:
+    """Only final results from the current unified data source (including GitHub overrides)."""
+    played = games_df[
+        (games_df["Girone"].astype(str) == girone)
+        & (games_df["Stato"].astype(str).str.strip().str.casefold() == "giocata")
+    ].copy()
+    if team is not None:
+        played = played[(played["Casa"] == team) | (played["Trasferta"] == team)]
+    return played.sort_values(by=["Giornata", "ID_Partita"])
+
+
+def _tp32_venue_stats(team: str, games_df: pd.DataFrame, girone: str, at_home: bool) -> dict:
+    """Use match scores only: independent of incomplete FIP Stats box scores."""
+    games = _tp32_completed(games_df, girone, team)
+    games = games[games["Casa"] == team] if at_home else games[games["Trasferta"] == team]
+    total = int(len(games))
+    pf = ps = wins = 0
+    for game in games.itertuples(index=False):
+        my_score = int(game.Punti_Casa) if at_home else int(game.Punti_Trasferta)
+        other_score = int(game.Punti_Trasferta) if at_home else int(game.Punti_Casa)
+        pf += my_score
+        ps += other_score
+        if my_score > other_score:
+            wins += 1
+    return {
+        "games": total,
+        "wins": wins,
+        "losses": total - wins,
+        "pf": pf, "ps": ps,
+        "pf_g": round(pf / total, 1) if total else None,
+        "ps_g": round(ps / total, 1) if total else None,
+        "margin_g": round((pf - ps) / total, 1) if total else None,
+        "win_pct": round(wins / total * 100, 1) if total else None,
+    }
+
+
+def _tp32_position_history(girone: str, team: str, games_df: pd.DataFrame) -> list[dict]:
+    """Reconstruct historical standings by completed round (not by upload date).
+
+    Reuse the current tie-group function for the ranking where possible, but do
+    not apply today's manual drag/drop order retroactively to prior rounds.
+    """
+    played = _tp32_completed(games_df, girone)
+    teams = [x["squadra"] for x in GIRONI_TEAMS.get(girone, [])]
+    if played.empty or team not in teams:
+        return []
+    rounds = sorted({int(x) for x in played["Giornata"].tolist()})
+    history = []
+    for round_no in rounds:
+        snapshot = played[played["Giornata"] <= round_no]
+        table = {name: {"squadra": name, "pts": 0, "p": 0, "w": 0,
+                        "l": 0, "pf": 0, "ps": 0, "diff": 0} for name in teams}
+        tuples = list(snapshot.itertuples(index=False))
+        for game in tuples:
+            home, away = str(game.Casa), str(game.Trasferta)
+            if home not in table or away not in table:
+                continue
+            ph, pa = int(game.Punti_Casa), int(game.Punti_Trasferta)
+            table[home]["p"] += 1
+            table[away]["p"] += 1
+            table[home]["pf"] += ph
+            table[home]["ps"] += pa
+            table[away]["pf"] += pa
+            table[away]["ps"] += ph
+            if ph > pa:
+                table[home]["w"] += 1
+                table[away]["l"] += 1
+                table[home]["pts"] += 2
+            elif pa > ph:
+                table[away]["w"] += 1
+                table[home]["l"] += 1
+                table[away]["pts"] += 2
+        for row in table.values():
+            row["diff"] = row["pf"] - row["ps"]
+        group_by_points: dict[int, list[dict]] = {}
+        for row in table.values():
+            group_by_points.setdefault(row["pts"], []).append(row)
+        ranking = []
+        for pts in sorted(group_by_points, reverse=True):
+            ranking.extend(_rank_tied_group(group_by_points[pts], tuples))
+        index = next((idx + 1 for idx, row in enumerate(ranking)
+                      if row["squadra"] == team), None)
+        if index is not None:
+            rec = table[team]
+            history.append({"Giornata": round_no, "Posizione": index,
+                            "Punti": rec["pts"], "Vittorie": rec["w"],
+                            "Sconfitte": rec["l"], "Giocate": rec["p"]})
+    return history
+
+
+def _tp32_compare_rows(team: str, opponent: str, girone: str,
+                       games_df: pd.DataFrame, board: list[dict], ratings: dict) -> list[dict]:
+    records = {row["squadra"]: row for row in board}
+    a, b = records.get(team, {}), records.get(opponent, {})
+    def win_pct(record: dict) -> str:
+        p = int(record.get("p", 0))
+        return f'{(100 * int(record.get("w", 0)) / p):.1f}%' if p else '—'
+    def stat(record: dict, key: str, decimals: int = 1) -> str:
+        return f'{float(record.get(key, 0)):.{decimals}f}' if record.get("p", 0) else '—'
+    rating_a = float(ratings.get(team, DR2_RATING_INITIAL))
+    rating_b = float(ratings.get(opponent, DR2_RATING_INITIAL))
+    return [
+        {"Indicatore": "Power Rating Elo", team: f"{rating_a:.1f}", opponent: f"{rating_b:.1f}"},
+        {"Indicatore": "Punti in classifica", team: a.get("pts", 0), opponent: b.get("pts", 0)},
+        {"Indicatore": "Vittorie / Sconfitte", team: f'{a.get("w", 0)} / {a.get("l", 0)}',
+         opponent: f'{b.get("w", 0)} / {b.get("l", 0)}'},
+        {"Indicatore": "Vittorie (%)", team: win_pct(a), opponent: win_pct(b)},
+        {"Indicatore": "Punti segnati / gara", team: stat(a, "pf_g"), opponent: stat(b, "pf_g")},
+        {"Indicatore": "Punti subiti / gara", team: stat(a, "ps_g"), opponent: stat(b, "ps_g")},
+        {"Indicatore": "Differenza canestri", team: a.get("diff", 0), opponent: b.get("diff", 0)},
+    ]
+
+
+def _tp32_render_analytics(team: str, girone: str, games_df: pd.DataFrame,
+                           board: list[dict]) -> None:
+    """Interactive v32 section: rankings, home/away split and comparable team profile."""
+    st.markdown(TP32_CSS, unsafe_allow_html=True)
+    palette = _get_team_palette(team)
+    accent = palette["visible_main"]
+    st.markdown(
+        f'<div class="tp32-section-head" style="border-left:5px solid {accent}">'
+        '<div class="tp32-kicker">Team Performance Center · Stagione regolare</div>'
+        '<div class="tp32-section-title">Analisi statistica della squadra</div>'
+        '<div class="tp32-section-sub">Rendimento, trend stagionale e confronto diretto · dati aggiornati dai risultati inseriti.</div>'
+        '</div>', unsafe_allow_html=True,
+    )
+    team_rec = next((r for r in board if r["squadra"] == team), {})
+    games = int(team_rec.get("p", 0))
+    ratings = compute_dr2_power_ratings(games_df).get("ratings", {})
+    rating = float(ratings.get(team, DR2_RATING_INITIAL))
+    recent = team_rec.get("streak_events", [])[-5:]
+    form_text = " ".join("V" if event.get("res") == "W" else "S" for event in recent) if recent else "—"
+    def avg(value):
+        return f'{value:.1f}' if games else '—'
+    st.markdown(
+        '<div class="tp32-metrics">'
+        f'<div class="tp32-metric"><div class="tp32-metric-label">Punti segnati / gara</div>'
+        f'<div class="tp32-metric-value">{avg(float(team_rec.get("pf_g", 0)))}</div><div class="tp32-metric-note">Media offensiva</div></div>'
+        f'<div class="tp32-metric"><div class="tp32-metric-label">Punti subiti / gara</div>'
+        f'<div class="tp32-metric-value">{avg(float(team_rec.get("ps_g", 0)))}</div><div class="tp32-metric-note">Media difensiva</div></div>'
+        f'<div class="tp32-metric"><div class="tp32-metric-label">Rating Elo</div>'
+        f'<div class="tp32-metric-value">{rating:,.1f}</div><div class="tp32-metric-note">Confrontabile nel girone</div></div>'
+        f'<div class="tp32-metric"><div class="tp32-metric-label">Ultime 5 partite</div>'
+        f'<div class="tp32-metric-value" style="font-size:19px;letter-spacing:1px;">{form_text}</div>'
+        f'<div class="tp32-metric-note">V = vittoria · S = sconfitta</div></div>'
+        '</div>', unsafe_allow_html=True,
+    )
+
+    tab_progress, tab_venue, tab_compare = st.tabs(
+        ["📈 Andamento in classifica", "🏠 Casa e trasferta", "⚔️ Confronto tra squadre"]
+    )
+    with tab_progress:
+        history = _tp32_position_history(girone, team, games_df)
+        if not history:
+            st.info("L'andamento sarà disponibile dopo la prima giornata disputata nel girone.")
+        else:
+            st.caption("Posizione al termine delle giornate con risultati registrati, incluse eventuali giornate di riposo.")
+            df = pd.DataFrame(history)
+            max_rank = len(GIRONI_TEAMS.get(girone, []))
+            st.vega_lite_chart(df, {
+                "height": 295,
+                "layer": [
+                    {"mark": {"type": "line", "strokeWidth": 3, "interpolate": "linear", "color": accent}},
+                    {"mark": {"type": "point", "filled": True, "size": 76, "color": accent}},
+                ],
+                "encoding": {
+                    "x": {"field": "Giornata", "type": "quantitative",
+                          "axis": {"title": "Giornata", "tickMinStep": 1, "labelColor": "#adbed3",
+                                   "titleColor": "#adbed3"}},
+                    "y": {"field": "Posizione", "type": "quantitative",
+                          "scale": {"domain": [max_rank + 0.3, 0.7], "zero": False},
+                          "axis": {"title": "Posizione (1° in alto)", "tickMinStep": 1,
+                                   "labelColor": "#adbed3", "titleColor": "#adbed3",
+                                   "gridColor": "#334155"}},
+                    "tooltip": [
+                        {"field": "Giornata", "type": "quantitative", "title": "Giornata"},
+                        {"field": "Posizione", "type": "quantitative", "title": "Posizione"},
+                        {"field": "Punti", "type": "quantitative", "title": "Punti"},
+                        {"field": "Vittorie", "type": "quantitative", "title": "Vittorie"},
+                        {"field": "Sconfitte", "type": "quantitative", "title": "Sconfitte"},
+                    ],
+                },
+                "config": {"view": {"stroke": None}},
+            }, use_container_width=True)
+            st.markdown(
+                '<div class="tp32-legend">Classifica storica ricostruita dai risultati presenti, '
+                'con criteri di parità interni al modello. Non applica retroattivamente gli '
+                'eventuali riordini manuali e potrebbe differire da rettifiche federali passate.</div>',
+                unsafe_allow_html=True,
+            )
+            st.dataframe(
+                df.rename(columns={"Giocate": "Gare della squadra"}),
+                hide_index=True, use_container_width=True,
+            )
+
+    with tab_venue:
+        home = _tp32_venue_stats(team, games_df, girone, at_home=True)
+        away = _tp32_venue_stats(team, games_df, girone, at_home=False)
+        one, two = st.columns(2, gap="medium")
+        for col, label, values in ((one, "CASA", home), (two, "TRASFERTA", away)):
+            with col:
+                if values["games"]:
+                    st.markdown(
+                        '<div class="tp32-split">'
+                        f'<div class="tp32-split-title">{label}</div>'
+                        f'<div class="tp32-split-record">{values["wins"]} V · {values["losses"]} S</div>'
+                        f'<div class="tp32-split-note">{values["games"]} gare · '
+                        f'{values["win_pct"]:.1f}% vittorie · '
+                        f'margine medio {values["margin_g"]:+.1f}</div></div>',
+                        unsafe_allow_html=True,
+                    )
+                    c1, c2 = st.columns(2)
+                    c1.metric("Punti segnati / gara", f'{values["pf_g"]:.1f}')
+                    c2.metric("Punti subiti / gara", f'{values["ps_g"]:.1f}')
+                else:
+                    st.info(f"{label}: nessuna partita disputata.")
+        if home["games"] and away["games"]:
+            comparison = pd.DataFrame([
+                {"Sede": "Casa", "Statistica": "Segnati", "Punti/gara": home["pf_g"]},
+                {"Sede": "Casa", "Statistica": "Subiti", "Punti/gara": home["ps_g"]},
+                {"Sede": "Trasferta", "Statistica": "Segnati", "Punti/gara": away["pf_g"]},
+                {"Sede": "Trasferta", "Statistica": "Subiti", "Punti/gara": away["ps_g"]},
+            ])
+            st.vega_lite_chart(comparison, {
+                "mark": {"type": "bar", "cornerRadiusTopLeft": 4, "cornerRadiusTopRight": 4},
+                "height": 225,
+                "encoding": {
+                    "x": {"field": "Sede", "type": "nominal", "axis": {"labelColor": "#aebed4", "title": None}},
+                    "xOffset": {"field": "Statistica"},
+                    "y": {"field": "Punti/gara", "type": "quantitative", "axis": {"labelColor": "#aebed4", "title": "Punti / gara"}},
+                    "color": {"field": "Statistica", "type": "nominal", "scale": {
+                        "domain": ["Segnati", "Subiti"], "range": ["#38bdf8", "#e9ad64"]}},
+                    "tooltip": [{"field": "Sede"}, {"field": "Statistica"},
+                                {"field": "Punti/gara", "format": ".1f"}],
+                },
+                "config": {"view": {"stroke": None}},
+            }, use_container_width=True)
+        st.caption("Le medie sono calcolate esclusivamente dai risultati finali, indipendentemente dalla completezza dei tabellini individuali.")
+
+    with tab_compare:
+        opponents = [row["squadra"] for row in board if row["squadra"] != team]
+        if not opponents:
+            st.info("Non sono disponibili squadre da confrontare.")
+        else:
+            selected = st.selectbox("Confronta con", options=opponents,
+                                    key=f"tp32_opp_{TEAM_FIP_INFO.get(team, {}).get('fip_code', team)}")
+            left, right = st.columns(2, gap="medium")
+            for col, name in ((left, team), (right, selected)):
+                record = next((r for r in board if r["squadra"] == name), {})
+                with col:
+                    cpal = _get_team_palette(name)
+                    st.markdown(
+                        f'<div class="tp32-split" style="border-left:4px solid {cpal["visible_main"]}">'
+                        f'<div class="tp32-split-title">{html_lib.escape(name)}</div>'
+                        f'<div class="tp32-split-record">{int(record.get("w", 0))} V · '
+                        f'{int(record.get("l", 0))} S</div>'
+                        f'<div class="tp32-split-note">{int(record.get("pts", 0))} punti in classifica · '
+                        f'Elo {float(ratings.get(name, DR2_RATING_INITIAL)):.1f}</div></div>',
+                        unsafe_allow_html=True,
+                    )
+            pairs = _tp32_compare_rows(team, selected, girone, games_df, board, ratings)
+            st.dataframe(pd.DataFrame(pairs), hide_index=True, use_container_width=True)
+            h2h = _tp32_completed(games_df, girone)
+            h2h = h2h[
+                ((h2h["Casa"] == team) & (h2h["Trasferta"] == selected))
+                | ((h2h["Casa"] == selected) & (h2h["Trasferta"] == team))
+            ]
+            st.markdown("**Precedenti stagionali**")
+            if h2h.empty:
+                st.caption("Nessuno scontro diretto disputato nella stagione.")
+            else:
+                rows = []
+                for g in h2h.itertuples(index=False):
+                    rows.append({"Giornata": int(g.Giornata), "Casa": str(g.Casa),
+                                 "Ospite": str(g.Trasferta),
+                                 "Risultato": f"{int(g.Punti_Casa)}–{int(g.Punti_Trasferta)}"})
+                st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.caption("Il confronto Elo vale all'interno dello stesso girone. Non costituisce una previsione certa dell'esito di una partita.")
+
+
 def render_team_detail_page(
     team_name: str,
     games_df: pd.DataFrame,
@@ -6633,45 +6952,46 @@ def render_team_detail_page(
         (r for r in board if r["squadra"] == team_name),
         {"p": 0, "w": 0, "l": 0, "pf": 0, "ps": 0, "diff": 0, "pts": 0, "streak_events": []},
     )
-    logo_tag = logo_html_map.get(
-        f"hero::{team_name}",
-        '<div class="md-logo-box"><span style="font-size:32px;">🏀</span></div>',
-    )
-    diff_str = f"+{rec['diff']}" if rec["diff"] > 0 else str(rec["diff"])
-    streak_html = _render_streak_html(rec.get("streak_events", []))
-
     team_pal = _get_team_palette(team_name)
-    team_hero_style = (
-        f"background: linear-gradient(125deg, {_rgba(team_pal['rich_main'], 0.45)} 0%, "
-        f"#0d2544 65%, {_rgba(team_pal['visible_accent'], 0.25)} 100%); "
-        f"border-left: 5px solid {team_pal['visible_main']};"
+    info = TEAM_FIP_INFO.get(team_name, {})
+    cfg = _get_github_config()
+    logo_name = next((entry["logo"] for entries in GIRONI_TEAMS.values()
+                      for entry in entries if entry["squadra"] == team_name), "")
+    logo = (_tc31_download_logo_image(
+        logo_name, GITHUB_RAW_BASE, cfg["owner"], cfg["repo"],
+        cfg["branch"], cfg["token"]
+    ) if logo_name else None)
+    st.markdown(TP32_CSS, unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="tp32-hero-strip" style="border-left:5px solid {team_pal["visible_main"]};">'
+        '<span>🏀 Profilo squadra</span>'
+        f'<span class="tp32-hero-tag">{html_lib.escape(girone)} · Posizione #{pos}</span></div>',
+        unsafe_allow_html=True,
     )
-    colors_pill = (
-        f'<span style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;'
-        f'background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.2);'
-        f'border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;color:#f8fafc;">'
-        f'<span style="width:10px;height:10px;border-radius:50%;background:{team_pal["primary"]};border:1px solid #94a3b8;"></span>'
-        f'<span style="width:10px;height:10px;border-radius:50%;background:{team_pal["secondary"]};border:1px solid #94a3b8;"></span>'
-        f'Principale / secondario: {html_lib.escape(team_pal["label"].split(" - ")[-1])} / '
-        f'{html_lib.escape(team_pal["label"].split(" - ")[0]) if " - " in team_pal["label"] else "—"}</span>'
-    )
-
-    hero_html = (
-        f'<div class="team-hero" style="{team_hero_style}">'
-        f'{logo_tag}'
-        '<div>'
-        f'<div class="team-hero-title">{team_name}</div>'
-        f'<div class="team-hero-sub">{girone} • Posizione in classifica: {pos}° posto'
-        f' • {html_lib.escape(TEAM_FIP_INFO.get(team_name, {}).get("city", ""))}</div>'
-        f'<div class="team-hero-sub" style="margin-top:5px;font-size:11px;opacity:.82;">'
-        f'Campo indicato da FIP (02/11/2026): '
-        f'{html_lib.escape(TEAM_FIP_INFO.get(team_name, {}).get("arena", "—"))}</div>'
-        f'{colors_pill}'
-        f'<div style="margin-top:8px;">{streak_html}</div>'
-        '</div>'
-        '</div>'
-    )
-    st.markdown(hero_html, unsafe_allow_html=True)
+    with st.container(border=True):
+        lcol, rcol = st.columns([1, 4], gap="medium", vertical_alignment="center")
+        with lcol:
+            if logo:
+                st.image(logo[0], width=115)
+            else:
+                st.markdown("## 🏀")
+        with rcol:
+            st.markdown('<div class="tp32-hero-name">'
+                        + html_lib.escape(team_name) + '</div>', unsafe_allow_html=True)
+            st.markdown('<div class="tp32-hero-meta">'
+                        + html_lib.escape(info.get("city", ""))
+                        + ' · ' + html_lib.escape(girone)
+                        + ' · Stagione 2026/27</div>', unsafe_allow_html=True)
+            arena = info.get("arena", "")
+            if arena:
+                st.caption(f"Impianto indicato dal C.U. FIP 94/2026: {arena}")
+            st.markdown(
+                f'<span class="tp32-color-circle" style="background:{team_pal["primary"]}"></span>'
+                '<small>Principale</small>'
+                f'<span class="tp32-color-circle" style="background:{team_pal["secondary"]}"></span>'
+                '<small>Secondario</small>', unsafe_allow_html=True,
+            )
+    diff_str = f"{rec['diff']:+d}" if rec["diff"] else "0"
 
     kpi_html = (
         '<div class="kpi-grid">'
@@ -6685,6 +7005,8 @@ def render_team_detail_page(
         '</div>'
     )
     st.markdown(kpi_html, unsafe_allow_html=True)
+
+    _tp32_render_analytics(team_name, girone, games_df, board)
 
     # 1) Tabella Statistiche Giocatori con ordinamento interattivo
     player_stats = compute_team_player_season_stats(team_name, games_df)
