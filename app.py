@@ -7553,7 +7553,9 @@ def _ri411_save_bulk(import_rows: list[dict]) -> tuple[bool, str]:
         if not validated:
             return True, f"Nessuna modifica necessaria ({len(unchanged)} già aggiornate)."
         new_overrides = dict(remote_ov)
-        new_details = dict(details)
+        # Salva solo il JSON remoto originale: i dettagli predefiniti restano
+        # disponibili in lettura, ma non vengono aggiunti ad altre gare.
+        new_details = dict(remote_details)
         changed_scores = 0
         changed_quarters = 0
         for item in validated:
@@ -7573,7 +7575,7 @@ def _ri411_save_bulk(import_rows: list[dict]) -> tuple[bool, str]:
                 new_overrides[mid] = old  # Mantiene Data e ogni altro campo.
                 changed_scores += 1
             if item["quarters"]:
-                existing = dict(new_details.get(mid, {}))
+                existing = dict(details.get(mid, {}))
                 next_detail = {**existing, **item["quarters"]}
                 if next_detail != existing:
                     new_details[mid] = next_detail
