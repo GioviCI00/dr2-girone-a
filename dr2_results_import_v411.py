@@ -325,9 +325,11 @@ def render_results_screenshot_import(games_df, detail_getter, save_many):
     """Area Staff: upload -> OCR -> edit -> validation -> explicit save."""
     st.markdown("## 📸 Import Data — Risultati e parziali")
     st.caption(
-        "Carica gli screenshot delle partite su Sofascore. L'OCR viene eseguito "
-        "localmente: non è necessaria alcuna API Sofascore. Le letture sono "
-        "sempre bozze da verificare prima della pubblicazione su GitHub."
+        "Supporta sia la tabella compatta scura di Sofascore sia le schede "
+        "verticali dell'app Torneo. Legge nomi, finali e quattro quarti "
+        "usando colonne e posizioni dell'immagine, oltre al testo OCR. "
+        "Le letture rimangono bozze da verificare: nessun dato è pubblicato "
+        "senza conferma."
     )
     left, right = st.columns(2)
     with left:
@@ -378,30 +380,16 @@ def render_results_screenshot_import(games_df, detail_getter, save_many):
                 logs.append((f.name, "File oltre 12 MB.", []))
                 continue
             try:
-                tokens, width, height = _ocr_image(f.getvalue())
-                proposals, lines = match_tokens(tokens, width, height, fixtures, f.name)
-                attempts = [("OCR principale", proposals, lines)]
-                # Retry preprocessed image only when the primary OCR did not
-                # recover a usable score, keeping the safe cross-pass merge.
-                if not proposals or not any(p.get("Importa") for p in proposals):
-                    more_tokens, mw, mh = _ocr_image(f.getvalue(), enhanced=True)
-                    retry, retry_lines = match_tokens(
-                        more_tokens, mw, mh, fixtures, f.name
-                    )
-                    attempts.append(("OCR migliorato", retry, retry_lines))
-                per_image, contradictions = _merge_proposals(
-                    [p for _,rows,_ in attempts for p in rows]
+                from dr2_results_ocr_v413 import analyze_sofascore_image
+                proposals, report = analyze_sofascore_image(
+                    f.getvalue(), fixtures, ALIASES, f.name,
                 )
-                drafts.extend(per_image)
-                for warning in contradictions:
-                    logs.append((f.name, warning, []))
-                all_text = [
-                    f"--- {label} ---\\n" + "\\n".join(l["text"] for l in ls)
-                    for label, _, ls in attempts
-                ]
+                drafts.extend(proposals)
                 logs.append((
-                    f.name, f"{len(per_image)} partite associate",
-                    all_text
+                    f.name,
+                    f'{report["layout"]} · {len(proposals)} partite riconosciute · '
+                    f'{report["tokens"]} parole OCR',
+                    report["lines"],
                 ))
             except Exception as exc:
                 logs.append((f.name, f"OCR non riuscito: {exc}", []))
