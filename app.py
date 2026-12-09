@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v35-power-playoff"
+DATA_VERSION = "2026-12-09-v36-official-postseason-power"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -3828,45 +3828,18 @@ def _render_dr2_power_rating(
                     st.rerun()
 
     st.markdown('<div class="pr35-title">🏀 Graduatoria completa</div>', unsafe_allow_html=True)
-    order_mode = st.radio(
-        "Ordina la graduatoria", ["Rating Elo", "Classifica sportiva"],
-        horizontal=True, key=f"pr35_order_{girone}")
-    # L'ordine della classifica sportiva è quello già calcolato (inclusi eventuali riordini manuali).
-    ordered = ordered_rating if order_mode == "Rating Elo" else rows
-    for pos, entry in enumerate(ordered, start=1):
-        team = str(entry["squadra"])
-        value = float(ratings.get(team, DR2_RATING_INITIAL))
-        delta = float(deltas.get(team, 0.0))
-        count = int(played_count.get(team, 0))
-        cls = "pr35-up" if delta > 0 else "pr35-down" if delta < 0 else "pr35-even"
-        with st.container(border=True):
-            rank_col, image_col, name_col, rating_col, trend_col = st.columns(
-                [0.55, 0.85, 3.2, 1.4, 1.25], gap="small", vertical_alignment="center")
-            with rank_col:
-                st.markdown(f'<div class="pr35-rank">{pos:02d}</div>', unsafe_allow_html=True)
-            with image_col:
-                logo = rating_logo(team)
-                if logo:
-                    st.image(logo[0], width=57)
-                else:
-                    st.markdown("🏀")
-            with name_col:
-                st.markdown(f"**{team}**")
-                st.caption(f"{entry.get('w', 0)} V · {entry.get('l', 0)} S · "
-                           f"{entry.get('pts', 0)} punti classifica")
-            with rating_col:
-                st.markdown(f'<div class="pr35-rating">{value:.1f}</div>', unsafe_allow_html=True)
-                st.markdown(
-                    f'<div class="pr35-star">{_dr2_stars_text(dr2_rating_stars(value))}</div>',
-                    unsafe_allow_html=True)
-            with trend_col:
-                st.markdown(
-                    f'<div class="{cls}">{delta:+.1f}</div>' if count
-                    else '<div class="pr35-even">—</div>',
-                    unsafe_allow_html=True)
-                st.caption(f"{count} gare · Δ ultimo")
-    st.caption("La graduatoria Elo non coincide necessariamente con la classifica ufficiale. "
-               "I Rating possono essere confrontati solo all'interno dello stesso girone.")
+    from dr2_power_tables_v36 import render_power_table
+    # Tutti i gironi sono disponibili per il filtro 33 squadre.
+    all_rating_boards = {
+        g: rows if g == girone else compute_standings(g, games_df)
+        for g in GIRONI_TEAMS
+    }
+    rated_rows = render_power_table(
+        all_rating_boards, rating_data, logo_html_map, girone,
+        key_prefix=f"pr36_{girone}", show_all_option=True,
+    )
+    ordered = rated_rows if rated_rows else rows
+
 
     st.markdown(
         '<div class="lvl-heading">'
@@ -4041,7 +4014,7 @@ def compute_thirds_standings(games_df: pd.DataFrame) -> list[dict]:
         board = compute_standings(g_name, games_df)
         if len(board) >= 3:
             thirds.append(board[2])
-    return sorted(thirds, key=lambda r: (-r["pts"], -r["diff"], r["squadra"]))
+    return sorted(thirds, key=lambda r: (-r["pts"], -r["diff"], -r["pf"], r["squadra"]))
 
 
 def _render_league_level_panel(
@@ -7440,6 +7413,12 @@ def render_staff_sidebar(games_df: pd.DataFrame) -> None:
             st.query_params["import_center"] = "1"
             st.rerun()
 
+        if st.button("📋 Carica parziali Gironi B/C (CSV)", use_container_width=True,
+                     key="staff_open_quarters_v36"):
+            st.query_params.clear()
+            st.query_params["quarters_center"] = "1"
+            st.rerun()
+
         st.success("Accesso Staff attivo")
         if st.button("Esci da Area Staff", use_container_width=True):
             st.session_state["staff_authenticated"] = False
@@ -7498,6 +7477,47 @@ def render_staff_sidebar(games_df: pd.DataFrame) -> None:
             st.rerun()
 
 
+def _q36_save_many(verified_quarters: dict[str, dict]) -> tuple[bool, str]:
+    """One optimistic GitHub update for all verified quarter scores.
+    Never overwrite existing quarter data or any player/coach metadata.
+    """
+    if not st.session_state.get("staff_authenticated", False):
+        return False, "Accesso riservato allo staff."
+    if not verified_quarters:
+        return False, "Non ci sono parziali da salvare."
+    cfg = _get_github_config()
+    if not cfg["token"]:
+        return False, "GITHUB_TOKEN non configurato: nessun dato è stato salvato."
+    store = load_match_details_store()
+    changed = 0
+    for mid, quarter in verified_quarters.items():
+        current = dict(store.get(mid, {}))
+        if sum(int(x) for x in current.get("quarters_home", [0, 0, 0, 0])) \
+                + sum(int(x) for x in current.get("quarters_away", [0, 0, 0, 0])) > 0:
+            continue
+        current.update({
+            "quarters_home": [int(v) for v in quarter["quarters_home"]],
+            "quarters_away": [int(v) for v in quarter["quarters_away"]],
+            "ot_home": int(quarter.get("ot_home", 0)),
+            "ot_away": int(quarter.get("ot_away", 0)),
+        })
+        store[mid] = current
+        changed += 1
+    if not changed:
+        return False, "Nessuna nuova partita: i parziali esistono già."
+    ok, msg = _github_put_json_file(
+        cfg, DETAILS_PATH, store,
+        f"Importa parziali B/C verificati per {changed} partite"
+    )
+    if ok:
+        st.session_state["match_details_store"] = store
+        LOCAL_DETAILS_FILE.write_text(
+            json.dumps(store, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        return True, f"Parziali salvati per {changed} partite su GitHub."
+    return False, str(msg)
+
+
 def main() -> None:
     st.markdown(GLOBAL_UI_CSS, unsafe_allow_html=True)
 
@@ -7541,6 +7561,17 @@ def main() -> None:
             st.error(f"Modulo Import Center non installato: {exc}. Aggiungi dr2_import_center.py al repository.")
         return
 
+    if str(st.query_params.get("quarters_center", "") or "").strip() == "1":
+        if not st.session_state.get("staff_authenticated", False):
+            st.error("Accesso riservato allo staff.")
+            return
+        if st.button("← Torna al campionato", key="q36_back"):
+            st.query_params.clear()
+            st.rerun()
+        from dr2_quarters_import_v36 import render_quarter_import
+        render_quarter_import(games_df, _get_match_detail, _q36_save_many)
+        return
+
     match_param = str(st.query_params.get("match", "") or "").strip()
     team_param = str(st.query_params.get("team", "") or "").strip()
     if team_param:
@@ -7562,10 +7593,23 @@ def main() -> None:
 
     thirds_board = compute_thirds_standings(games_df)
 
-    tab_a, tab_b, tab_c, tab_scout, tab_stats, tab_playoff = st.tabs(
+    tab_a, tab_b, tab_c, tab_scout, tab_stats, tab_playoff, tab_playout = st.tabs(
         ["🏆 Girone A", "🏆 Girone B", "🏆 Girone C", "🎯 Scouting Pre-Gara",
-         "📊 Stats Center", "🧩 Playoff Lab"]
+         "📊 Stats Center", "🏆 Playoff Lab", "🛡️ Playout Lab"]
     )
+
+    def postseason_logo_getter(team_name: str):
+        filename = next(
+            (entry["logo"] for entries in GIRONI_TEAMS.values()
+             for entry in entries if entry["squadra"] == team_name), ""
+        )
+        if not filename:
+            return None
+        cfg = _get_github_config()
+        return _tc31_download_logo_image(
+            filename, GITHUB_RAW_BASE, cfg["owner"], cfg["repo"],
+            cfg["branch"], cfg["token"]
+        )
     for tab, girone_name in ((tab_a, "Girone A"), (tab_b, "Girone B"), (tab_c, "Girone C")):
         with tab:
             sub_standings, sub_scorers, sub_teams, sub_calendar = st.tabs(
@@ -7603,15 +7647,26 @@ def main() -> None:
             )
 
         render_regional_dashboard(
-            games_df, boards, rating_data, dashboard_logo_getter
+            games_df, boards, rating_data, dashboard_logo_getter, logo_html_map
         )
 
     with tab_playoff:
         from dr2_playoff_simulator import render_playoff_simulator
+        from dr2_postseason_ui import render_playoff_bracket
         render_playoff_simulator(
             games_df, compute_standings, compute_thirds_standings,
-            list(GIRONI_TEAMS.keys())
+            list(GIRONI_TEAMS.keys()),
+            bracket_renderer=lambda projected: render_playoff_bracket(
+                projected, postseason_logo_getter
+            ),
         )
+
+    with tab_playout:
+        from dr2_postseason_ui import render_playout_lab
+        current_boards = {
+            g: compute_standings(g, games_df) for g in GIRONI_TEAMS
+        }
+        render_playout_lab(current_boards, postseason_logo_getter)
 
 
 if __name__ == "__main__":
