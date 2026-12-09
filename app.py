@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v37-quarter-insights"
+DATA_VERSION = "2026-12-09-v38-match-center-2"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -5646,6 +5646,29 @@ def render_match_detail_page(
         '</tbody></table></div>'
     )
     st.markdown(res_table_html, unsafe_allow_html=True)
+
+    # Match Center 2.0: analisi esclusivamente sui dati già registrati.
+    # Il pannello esistente di modifica tabellini rimane invariato.
+    from dr2_match_center_v38 import render_match_center
+    mc38_cfg = _get_github_config()
+
+    def mc38_logo_getter(team_name: str):
+        filename = next(
+            (entry["logo"] for entries in GIRONI_TEAMS.values()
+             for entry in entries if entry["squadra"] == team_name), ""
+        )
+        if not filename:
+            return None
+        return _tc31_download_logo_image(
+            filename, GITHUB_RAW_BASE, mc38_cfg["owner"], mc38_cfg["repo"],
+            mc38_cfg["branch"], mc38_cfg["token"]
+        )
+
+    render_match_center(
+        match_id, g, detail,
+        palette_getter=_get_team_palette,
+        logo_getter=mc38_logo_getter,
+    )
 
     # 2) Tabellini Giocatori + Pulsante Inserisci / Modifica Tabellini
     all_match_players = detail["home_players"] + detail["away_players"]
