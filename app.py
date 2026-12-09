@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v36-official-postseason-power"
+DATA_VERSION = "2026-12-09-v36.1-fixture-cache-fix"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -3170,7 +3170,8 @@ a.tp-player-link:hover {
 """
 
 
-@st.cache_data(show_spinner=False)
+# Non usare la cache per il calendario base: le modifiche a DEFAULT_GAMES_RAW
+# non alterano il corpo della funzione e potrebbero lasciare gare precedenti in memoria.
 def build_games_df(version: str = DATA_VERSION) -> pd.DataFrame:
     _ = version
     return pd.DataFrame(
@@ -7537,6 +7538,7 @@ def main() -> None:
         <div class="topbar-card">
             <div class="topbar-title">🏀 Campionati DR2 Puglia — Classifiche, Calendario e Statistiche</div>
             <div class="topbar-sub">{OUR_TEAM} • Stagione Regolare 2026/2027 • Gironi A, B e C</div>
+            <div style="font-size:10px;color:#b8d7f0;opacity:.85;margin-top:8px;">Versione sito: {DATA_VERSION}</div>
         </div>
         """,
         unsafe_allow_html=True,
