@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Compila il sito e i moduli
-        run: python -m py_compile app.py dr2_regional_dashboard.py dr2_playoff_simulator.py dr2_team_profile_ui.py dr2_import_center.py dr2_postseason_core.py dr2_postseason_ui.py dr2_power_tables_v36.py dr2_quarters_import_v36.py dr2_quarter_insights_v37.py
+        run: python -m py_compile app.py dr2_regional_dashboard.py dr2_playoff_simulator.py dr2_team_profile_ui.py dr2_import_center.py dr2_postseason_core.py dr2_postseason_ui.py dr2_power_tables_v36.py dr2_quarters_import_v36.py dr2_quarter_insights_v37.py dr2_match_center_v38.py
       - name: Verifica runtime gara ASSI - Aurora Brindisi
         shell: bash
         run: |
@@ -40,5 +40,19 @@ jobs:
           assert detail["quarters_home"]==[13,31,22,29]
           assert detail["quarters_away"]==[24,13,14,13]
           print("OK: C03_2230 | ASSI Brindisi 95 - Aurora Brindisi 64 | quarti verificati")
+          PY
+      - name: Test Match Center 2.0
+        shell: bash
+        run: |
+          python - <<'PY'
+          from dr2_match_center_v38 import test_match_center_logic
+          from streamlit.testing.v1 import AppTest
+          assert test_match_center_logic()
+          for game_id in ("A03_1880","B02_2114"):
+              page=AppTest.from_file("app.py",default_timeout=90)
+              page.query_params["match"]=game_id
+              page.run()
+              assert len(page.exception)==0,[(game_id,str(x.message)) for x in page.exception]
+          print("OK: Match Center, tabellino completo e gara con soli parziali")
           PY
 
