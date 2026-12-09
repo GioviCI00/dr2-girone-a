@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v40-matchup-lab"
+DATA_VERSION = "2026-12-09-v41-power-forecast"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -7685,7 +7685,7 @@ def main() -> None:
             "Playoff e playout DR2 Puglia 2026/27 · Simulazioni aggiornate "
             "in base ai risultati registrati nei tre gironi."
         )
-        sub_playoff, sub_playout = st.tabs(["🏆 Playoff Lab", "🛡️ Playout Lab"])
+        sub_playoff, sub_playout, sub_forecast = st.tabs(["🏆 Playoff Lab", "🛡️ Playout Lab", "🔮 Power Forecast"])
 
         with sub_playoff:
             from dr2_playoff_simulator import render_playoff_simulator
@@ -7704,6 +7704,15 @@ def main() -> None:
                 g: compute_standings(g, games_df) for g in GIRONI_TEAMS
             }
             render_playout_lab(current_boards, postseason_logo_getter)
+
+        with sub_forecast:
+            from dr2_power_forecast_v41 import render_power_forecast
+            current_boards = {
+                g: compute_standings(g, games_df) for g in GIRONI_TEAMS
+            }
+            render_power_forecast(
+                games_df, current_boards, compute_dr2_power_ratings(games_df)
+            )
 
 
 if __name__ == "__main__":
