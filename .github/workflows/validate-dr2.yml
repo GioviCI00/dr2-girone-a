@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Compila il sito e i moduli
-        run: python -m py_compile app.py dr2_regional_dashboard.py dr2_playoff_simulator.py dr2_team_profile_ui.py dr2_import_center.py dr2_postseason_core.py dr2_postseason_ui.py dr2_power_tables_v36.py dr2_quarters_import_v36.py dr2_quarter_insights_v37.py dr2_match_center_v38.py dr2_records_milestones_v39.py dr2_matchup_lab_v40.py dr2_power_forecast_v41.py dr2_results_import_v411.py dr2_results_ocr_v412.py dr2_results_ocr_v413.py
+        run: python -m py_compile app.py dr2_regional_dashboard.py dr2_playoff_simulator.py dr2_team_profile_ui.py dr2_import_center.py dr2_postseason_core.py dr2_postseason_ui.py dr2_power_tables_v36.py dr2_quarters_import_v36.py dr2_quarter_insights_v37.py dr2_match_center_v38.py dr2_records_milestones_v39.py dr2_matchup_lab_v40.py dr2_power_forecast_v41.py dr2_results_import_v411.py dr2_results_ocr_v412.py dr2_results_ocr_v413.py dr2_scorers_bc_v42.py
       - name: Verifica runtime gara ASSI - Aurora Brindisi
         shell: bash
         run: |
@@ -133,4 +133,30 @@ jobs:
           assert len(page.exception)==0,[str(x.message) for x in page.exception]
           assert len(page.data_editor)==1, "La tabella di correzione non è stata resa"
           print("OK: Import Data OCR, abbinamenti, editor, validazione e accesso staff")
+          PY
+      - name: Test v42 marcatori B/C — import e copertura
+        shell: bash
+        run: |
+          python - <<'PY'
+          from dr2_scorers_bc_v42 import test_scoring_only, SCORER_PATH
+          from streamlit.testing.v1 import AppTest
+          assert test_scoring_only()
+          app=AppTest.from_file("app.py",default_timeout=110)
+          app.run()
+          assert len(app.exception)==0,[str(x.message) for x in app.exception]
+          route=AppTest.from_file("app.py",default_timeout=110)
+          route.query_params["scorers_import"]="1"
+          route.run()
+          assert len(route.exception)==0,[str(x.message) for x in route.exception]
+          assert len(route.error)>0, "Importazione B/C non protetta da accesso Staff"
+          route.session_state["staff_authenticated"]=True
+          route.run()
+          assert len(route.exception)==0,[str(x.message) for x in route.exception]
+          assert any(x.key=="sc42_extract" for x in route.button)
+          # Stored raw A stats and historical details must remain unchanged.
+          import app as site
+          assert site.load_scorers_bc_store()=={}
+          detail=site.load_match_details_store()["C03_2230"]
+          assert detail["quarters_home"]==[13,31,22,29]
+          print("OK v42: import, sicurezza, archivio vuoto, A intatto")
           PY
