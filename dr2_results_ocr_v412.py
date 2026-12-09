@@ -267,7 +267,8 @@ def match_tokens_v412(tokens, width, height, fixtures, source, aliases, generic)
         hp = _score_from_line(h["line"], h, a if same_line else None)
         ap = _score_from_line(a["line"], a, h if same_line else None)
         if same_line:
-            hp = ap = {"final": None, "quarters": None, "ot": None}
+            hp = {"final": None, "quarters": None, "ot": None}
+            ap = {"final": None, "quarters": None, "ot": None}
         # In a scoreboard row with no quarters, final may be shown in
         # a separate column or adjacent line. A header can supply both.
         header = _header_final(lines, h, a, height)
