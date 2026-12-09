@@ -265,7 +265,7 @@ def render_regional_dashboard(games_df, boards, rating_data, logo_getter, logo_m
               and (scope=="Tutti i gironi" or r["Girone"]==scope)]
     st.caption(f"{len(included)} squadre nel filtro · Le medie regionali sono descrittive: "
                "il livello degli avversari differisce tra gironi.")
-    t1,t2,t3,t4,t5,t6,t7=st.tabs(["🎯 Attacco","🛡️ Difesa","📊 Differenziale","🔥 Forma recente","⭐ Power Rating","⏱️ Analisi quarti","🏅 Record & Milestones"])
+    t1,t2,t3,t4,t5,t6,t7,t8=st.tabs(["🎯 Attacco","🛡️ Difesa","📊 Differenziale","🔥 Forma recente","⭐ Power Rating","⏱️ Analisi quarti","🏅 Record & Milestones","⚔️ Matchup Lab"])
     with t1: ranking(ordered(included,"Attacco"),"Attacco",logo_getter)
     with t2: ranking(ordered(included,"Difesa"),"Difesa",logo_getter)
     with t3: ranking(ordered(included,"Differenziale"),"Differenziale",logo_getter)
@@ -288,3 +288,6 @@ def render_regional_dashboard(games_df, boards, rating_data, logo_getter, logo_m
         else:
             from dr2_records_milestones_v39 import render_records_milestones
             render_records_milestones(games_df, quarter_detail_getter, scope, logo_getter)
+    with t8:
+        from dr2_matchup_lab_v40 import render_matchup_lab
+        render_matchup_lab(games_df, boards, rating_data, scope, logo_getter)
