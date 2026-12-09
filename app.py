@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v33-team-profiles-ui"
+DATA_VERSION = "2026-12-09-v34-regional-stats-center"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -7522,8 +7522,8 @@ def main() -> None:
 
     thirds_board = compute_thirds_standings(games_df)
 
-    tab_a, tab_b, tab_c, tab_scout = st.tabs(
-        ["🏆 Girone A", "🏆 Girone B", "🏆 Girone C", "🎯 Scouting Pre-Gara"]
+    tab_a, tab_b, tab_c, tab_scout, tab_stats = st.tabs(
+        ["🏆 Girone A", "🏆 Girone B", "🏆 Girone C", "🎯 Scouting Pre-Gara", "📊 Stats Center"]
     )
     for tab, girone_name in ((tab_a, "Girone A"), (tab_b, "Girone B"), (tab_c, "Girone C")):
         with tab:
@@ -7542,6 +7542,28 @@ def main() -> None:
 
     with tab_scout:
         render_scouting_page(games_df, logo_html_map)
+
+    with tab_stats:
+        from dr2_regional_dashboard import render_regional_dashboard
+        rating_data = compute_dr2_power_ratings(games_df)
+        boards = {g: compute_standings(g, games_df) for g in GIRONI_TEAMS}
+        cfg = _get_github_config()
+
+        def dashboard_logo_getter(name: str):
+            filename = next(
+                (entry["logo"] for entries in GIRONI_TEAMS.values()
+                 for entry in entries if entry["squadra"] == name), ""
+            )
+            if not filename:
+                return None
+            return _tc31_download_logo_image(
+                filename, GITHUB_RAW_BASE, cfg["owner"], cfg["repo"],
+                cfg["branch"], cfg["token"]
+            )
+
+        render_regional_dashboard(
+            games_df, boards, rating_data, dashboard_logo_getter
+        )
 
 
 if __name__ == "__main__":
