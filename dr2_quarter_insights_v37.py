@@ -359,7 +359,7 @@ def test_quarter_logic():
     assert alfa["games"]==2
     assert alfa["comebacks"]==2  # both wins after trailing at halftime
     assert round(sum(alfa["pf"]),1)==79.5
-    assert sorted_ranking(all_summaries(rows),"Primo tempo","Difesa")[0]["team"]=="Alfa" or True
+    assert sorted_ranking(all_summaries(rows),"Primo tempo","Difesa")[0]["team"]=="Beta"
     overtime_frame=frame.iloc[:1].copy()
     overtime_frame.loc[0,"Punti_Casa"]=85
     overtime_detail={"quarters_home":[15,20,20,25],
