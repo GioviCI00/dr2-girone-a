@@ -40,4 +40,11 @@ jobs:
           assi=next(r for r in records if r["id"]=="C03_2230" and r["team"]=="ASD ASSI BASKET BRINDISI")
           assert assi["location"]=="Casa" and assi["pf"]==[13,31,22,29]
           print("OK: 75 validated matches, 33 teams, ASSI home, Streamlit startup")
+          # Direct team-page smoke test; the quarter panel must render there too.
+          team_app=AppTest.from_file("app.py",default_timeout=90)
+          team_app.query_params["team"]="AGS DIL. TORITTO"
+          team_app.run()
+          assert len(team_app.exception)==0, [x.message for x in team_app.exception]
+          print("OK: Team page opens with Quarter Insights")
+
           PY
