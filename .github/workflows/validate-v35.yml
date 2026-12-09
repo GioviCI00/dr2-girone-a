@@ -1,0 +1,16 @@
+name: DR2 Python syntax check
+on:
+  push:
+    branches:
+      - feature/v35-playoff-simulator-power-ui
+  workflow_dispatch:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compila tutti i moduli dell'app
+        run: python -m py_compile app.py dr2_regional_dashboard.py dr2_playoff_simulator.py dr2_team_profile_ui.py dr2_import_center.py
