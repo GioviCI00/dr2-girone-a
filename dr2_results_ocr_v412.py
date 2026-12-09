@@ -49,6 +49,14 @@ def get_lines(tokens):
 
 def _team_aliases(team, aliases, generic):
     known = [str(team)] + list(aliases.get(team, []))
+    # Sofascore often removes the legal association prefix but retains
+    # "Basket" in the displayed name (e.g. ASSI Basket Brindisi).
+    words = norm(team).split()
+    strip_prefix = {"ASD", "A", "POL", "DIL", "SSD", "ARL"}
+    while words and words[0] in strip_prefix:
+        words = words[1:]
+    if len(words) >= 2:
+        known.append(" ".join(words))
     short = " ".join(w for w in norm(team).split() if w not in generic)
     if len(short.split()) >= 2:
         known.append(short)
@@ -340,6 +348,14 @@ def test_v412():
     assert len(p)==1, p
     assert (p[0]["Punti_Casa"],p[0]["Punti_Trasferta"])==(95,64),p
     assert [p[0][f"Q{i}_C"] for i in range(1,5)] == [13,31,22,29],p
+    with_basket = tokens([
+        (100, [(60,"Assi"),(125,"Basket"),(225,"Brindisi"),
+               (580,13),(670,31),(760,22),(850,29),(950,95)]),
+        (145, [(60,"Aurora"),(125,"Brindisi"),
+               (580,24),(670,13),(760,14),(850,13),(950,64)]),
+    ])
+    bs, _ = match_tokens_v412(with_basket,1080,1600,[names],"basket.png",aliases,set())
+    assert len(bs)==1 and bs[0]["Punti_Casa"]==95,bs
     # Reversed vertical name order must preserve official home/away.
     flipped = [{**t,"y":245-t["y"]} for t in classic]
     p,_=match_tokens_v412(flipped,1080,1600,[names],"reversed.png",aliases,set())
