@@ -126,8 +126,12 @@ def render_home_dashboard(games_df,compute_standings,rating_data=None):
                 st.metric("Punti",int(top.get("pts",0)),
                           help="Classifica attuale: non è una previsione.")
                 if top.get("squadra"):
-                    st.page_link("?team="+quote(str(top["squadra"]),safe=""),
-                                 label="Scheda squadra",icon="🏀")
+                    st.markdown(
+                        '<a href="?team='+quote(str(top["squadra"]),safe="")+
+                        '" target="_self" style="color:#76cfff;font-size:12px;">'
+                        '🏀 Apri scheda squadra</a>',
+                        unsafe_allow_html=True,
+                    )
     last=info["round_last"]
     nxt=info["round_next"]
     left,right=st.columns(2,gap="large")
