@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-10-v42-scorers-bc"
+DATA_VERSION = "2026-12-10-v47-full-upgrade"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -7537,6 +7537,12 @@ def render_staff_sidebar(games_df: pd.DataFrame) -> None:
             st.query_params["import_data"] = "1"
             st.rerun()
 
+        if st.button("🛡️ Data Quality Center · Backup", use_container_width=True,
+                     key="staff_open_dq45"):
+            st.query_params.clear()
+            st.query_params["data_quality"] = "1"
+            st.rerun()
+
         if st.button("🏀 Import Marcatori B/C · Solo punti", use_container_width=True,
                      key="sc42_sidebar"):
             st.query_params.clear()
@@ -7780,6 +7786,34 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
+    if str(st.query_params.get("data_quality", "") or "").strip() == "1":
+        if not st.session_state.get("staff_authenticated", False):
+            st.error("Accesso riservato allo staff.")
+            return
+        if st.button("← Torna al campionato", key="dq45_back"):
+            st.query_params.clear()
+            st.rerun()
+        from dr2_data_quality_v45 import render_quality
+        def _dq45_reload(file_path: str):
+            if file_path == OVERRIDES_PATH:
+                st.session_state["game_overrides"] = load_game_overrides()
+            elif file_path == DETAILS_PATH:
+                st.session_state["match_details_store"] = load_match_details_store()
+            elif file_path == "marcatori_bc.json":
+                st.session_state["scorers_bc_store"] = load_scorers_bc_store()
+            elif file_path == STANDINGS_ORDER_PATH:
+                st.session_state["standings_orders"] = load_standings_orders()
+        render_quality(
+            games_df,
+            load_match_details_store(),
+            st.session_state.get("scorers_bc_store", {}),
+            _get_github_config(),
+            _github_get_json_file,
+            _github_put_json_file,
+            _dq45_reload,
+        )
+        return
+
     if str(st.query_params.get("import_center", "") or "").strip() == "1":
         if not st.session_state.get("staff_authenticated", False):
             st.error("Accesso riservato allo staff.")
@@ -7855,10 +7889,51 @@ def main() -> None:
 
     thirds_board = compute_thirds_standings(games_df)
 
-    tab_a, tab_b, tab_c, tab_scout, tab_stats, tab_postseason = st.tabs(
-        ["🏆 Girone A", "🏆 Girone B", "🏆 Girone C", "🎯 Scouting Pre-Gara",
-         "📊 Stats Center", "🏆 Post-season"]
+    tab_home, tab_a, tab_b, tab_c, tab_scout, tab_stats, tab_postseason = st.tabs(
+        ["🏠 Home", "🏆 Girone A", "🏆 Girone B", "🏆 Girone C",
+         "🎯 Scouting Pre-Gara", "📊 Stats Center", "🏆 Post-season"]
     )
+
+    # Mobile navigation: keep existing tabs while allowing horizontal swipe
+    # without squeezing their labels below the readable width.
+    st.markdown("""
+    <style>
+    div[data-baseweb="tab-list"]{
+        overflow-x:auto !important;
+        flex-wrap:nowrap !important;
+        scrollbar-width:thin;
+        -webkit-overflow-scrolling:touch;
+    }
+    div[data-baseweb="tab-list"] button{
+        flex-shrink:0;
+        white-space:nowrap;
+        min-width:max-content;
+    }
+    @media(max-width:720px){
+        div[data-baseweb="tab-list"]{gap:4px;}
+        div[data-baseweb="tab-list"] button{padding:9px 12px;}
+        .block-container{padding-left:0.85rem;padding-right:0.85rem;}
+    }
+    </style>
+    """,unsafe_allow_html=True)
+
+    with tab_home:
+        from dr2_home_matchday_v44 import (
+            render_home_dashboard, render_matchday_hub
+        )
+        h_dashboard, h_matchday = st.tabs([
+            "🏠 Home Dashboard", "📅 Matchday Hub"
+        ])
+        with h_dashboard:
+            render_home_dashboard(
+                games_df, compute_standings,
+                compute_dr2_power_ratings(games_df)
+            )
+        with h_matchday:
+            render_matchday_hub(
+                games_df, compute_standings,
+                compute_dr2_power_ratings(games_df)
+            )
 
     def postseason_logo_getter(team_name: str):
         filename = next(
@@ -7919,7 +7994,10 @@ def main() -> None:
             "Playoff e playout DR2 Puglia 2026/27 · Simulazioni aggiornate "
             "in base ai risultati registrati nei tre gironi."
         )
-        sub_playoff, sub_playout, sub_forecast = st.tabs(["🏆 Playoff Lab", "🛡️ Playout Lab", "🔮 Power Forecast"])
+        sub_playoff, sub_playout, sub_forecast, sub_race, sub_forecast_2 = st.tabs([
+            "🏆 Playoff Lab", "🛡️ Playout Lab", "🔮 Power Forecast",
+            "🏁 Race Center", "🎯 Post-season Forecast 2.0"
+        ])
 
         with sub_playoff:
             from dr2_playoff_simulator import render_playoff_simulator
@@ -7946,6 +8024,22 @@ def main() -> None:
             }
             render_power_forecast(
                 games_df, current_boards, compute_dr2_power_ratings(games_df)
+            )
+
+        with sub_race:
+            from dr2_race_center_v43 import render_race_center
+            render_race_center(
+                games_df, compute_standings,
+                compute_dr2_power_ratings(games_df)
+            )
+
+        with sub_forecast_2:
+            from dr2_postseason_forecast_v47 import render_postseason_forecast
+            final_boards = {
+                g: compute_standings(g, games_df) for g in GIRONI_TEAMS
+            }
+            render_postseason_forecast(
+                games_df, final_boards, compute_dr2_power_ratings(games_df)
             )
 
 
