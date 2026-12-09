@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v34-regional-stats-center"
+DATA_VERSION = "2026-12-09-v35-power-playoff"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -3749,9 +3749,9 @@ def _render_dr2_power_rating(
     st.markdown(
         '<div class="lvl-dashboard-cards">'
         '<div class="lvl-dashboard-card gold">'
-        '<div class="lvl-dashboard-label">Forza tecnica assoluta</div>'
-        '<div class="lvl-dashboard-value">N/D</div>'
-        '<div class="lvl-dashboard-sub">Confronto fra gironi non disponibile prima degli incroci intergirone</div>'
+        '<div class="lvl-dashboard-label">Miglior Rating del girone</div>'
+        f'<div class="lvl-dashboard-value">{max(float(ratings.get(r["squadra"], DR2_RATING_INITIAL)) for r in rows):.1f}</div>'
+        '<div class="lvl-dashboard-sub">Valore più alto tra le squadre del girone; non confrontabile in assoluto con altri gironi</div>'
         '</div>'
         '<div class="lvl-dashboard-card cyan">'
         '<div class="lvl-dashboard-label">Difficoltà competitiva</div>'
@@ -3775,58 +3775,98 @@ def _render_dr2_power_rating(
         '</div></div>', unsafe_allow_html=True,
     )
 
-    # Ordine per risultati sportivi invariato; il rating non influenza la classifica ufficiale.
-    ordered = sorted(
-        rows,
-        key=lambda r: (
-            -int(r.get("pts", 0)),
-            -int(r.get("diff", 0)),
-            -int(r.get("pf", 0)),
-            str(r.get("squadra", "")),
-        ),
-    )
-    st.markdown(
-        '<div class="lvl-heading">'
-        '<div class="lvl-heading-title">🏀 Power Ranking delle squadre</div>'
-        '<div class="lvl-heading-meta">Ordine della classifica · Rating aggiornato ai risultati disponibili</div>'
-        '</div>', unsafe_allow_html=True,
-    )
-    output_rows = []
+    st.markdown("""
+    <style>
+    .pr35-title{font-size:20px;font-weight:900;color:#e9f4ff;margin:17px 0 5px}
+    .pr35-big{font-size:29px;font-weight:950;color:#fff;line-height:1.15}
+    .pr35-rating{font-size:21px;font-weight:950;color:#fff}
+    .pr35-rank{font-size:22px;font-weight:950;color:#7dd3fc}
+    .pr35-star{color:#facc60;font-size:16px;letter-spacing:1px}
+    .pr35-up{color:#5ce0ae;font-weight:900}.pr35-down{color:#fda4af;font-weight:900}
+    .pr35-even{color:#afc3d6;font-weight:900}
+    </style>
+    """, unsafe_allow_html=True)
+    st.markdown('<div class="pr35-title">🏆 Podio Power Rating</div>', unsafe_allow_html=True)
+    ordered_rating = sorted(
+        rows, key=lambda r: (-float(ratings.get(r["squadra"], DR2_RATING_INITIAL)),
+                             -int(r.get("p", 0)), str(r.get("squadra", ""))))
+    cfg = _get_github_config()
+
+    def rating_logo(team_name):
+        filename = next((x["logo"] for group in GIRONI_TEAMS.values()
+                         for x in group if x["squadra"] == team_name), "")
+        return (_tc31_download_logo_image(
+            filename, GITHUB_RAW_BASE, cfg["owner"], cfg["repo"],
+            cfg["branch"], cfg["token"]) if filename else None)
+
+    podium_cols = st.columns(3, gap="small")
+    for idx, record in enumerate(ordered_rating[:3]):
+        team = str(record["squadra"])
+        value = float(ratings.get(team, DR2_RATING_INITIAL))
+        delta = float(deltas.get(team, 0.0))
+        n_games = int(played_count.get(team, 0))
+        with podium_cols[idx]:
+            with st.container(border=True):
+                st.caption(f"#{idx+1} POWER RANKING · {girone}")
+                pic, info = st.columns([1, 2.4], vertical_alignment="center", gap="small")
+                with pic:
+                    logo = rating_logo(team)
+                    if logo:
+                        st.image(logo[0], width=70)
+                    else:
+                        st.markdown("🏀")
+                with info:
+                    st.markdown(f'<div class="pr35-big">{value:.1f}</div>', unsafe_allow_html=True)
+                    st.markdown(
+                        f'<div class="pr35-star">{_dr2_stars_text(dr2_rating_stars(value))}</div>',
+                        unsafe_allow_html=True)
+                st.markdown(f"**{team}**")
+                st.caption(f'{n_games} gare · variazione {delta:+.1f}' if n_games else "Nessuna gara")
+                if st.button("Apri squadra", key=f"pr35_podium_{girone}_{team}", use_container_width=True):
+                    st.query_params.clear()
+                    st.query_params["team"] = team
+                    st.rerun()
+
+    st.markdown('<div class="pr35-title">🏀 Graduatoria completa</div>', unsafe_allow_html=True)
+    order_mode = st.radio(
+        "Ordina la graduatoria", ["Rating Elo", "Classifica sportiva"],
+        horizontal=True, key=f"pr35_order_{girone}")
+    # L'ordine della classifica sportiva è quello già calcolato (inclusi eventuali riordini manuali).
+    ordered = ordered_rating if order_mode == "Rating Elo" else rows
     for pos, entry in enumerate(ordered, start=1):
         team = str(entry["squadra"])
-        team_html = html_lib.escape(team)
-        team_link = quote(team, safe="")
         value = float(ratings.get(team, DR2_RATING_INITIAL))
         delta = float(deltas.get(team, 0.0))
         count = int(played_count.get(team, 0))
-        cls = "pos" if delta > 0 else "neg" if delta < 0 else "zero"
-        delta_display = f'{delta:+.1f}' if count else '—'
-        stars_display = _dr2_stars_text(dr2_rating_stars(value))
-        logo_tag = logo_html_map.get(f"raw_src::{team}", "")
-        logo_html = f'<img src="{html_lib.escape(logo_tag, quote=True)}" alt="" />' if logo_tag else '<span>🏀</span>'
-        toritto_cls = ' toritto' if team.strip().upper() == HIGHLIGHT_TEAM.upper() else ''
-        output_rows.append(
-            f'<div class="lvl-rating-row{toritto_cls}">'
-            f'<div class="lvl-rating-rank">{pos:02d}</div>'
-            '<div class="lvl-rating-team">'
-            f'{logo_html}<a href="?team={team_link}" target="_self">{team_html}</a>'
-            '</div>'
-            f'<div><span class="lvl-rating-pill">{value:.1f}</span></div>'
-            f'<div class="lvl-rating-stars">{stars_display}</div>'
-            f'<div><span class="lvl-rating-delta {cls}">{delta_display}</span></div>'
-            f'<div>{count}</div>'
-            '</div>'
-        )
-    st.markdown(
-        '<div class="lvl-rating-wrap">'
-        '<div class="lvl-rating-head">'
-        '<div>POS</div><div style="text-align:left">SQUADRA</div>'
-        '<div>RATING</div><div>STELLE</div><div>Δ ULTIMA</div><div>GARE</div>'
-        '</div>'
-        + ''.join(output_rows)
-        + '</div>', unsafe_allow_html=True,
-    )
-    st.caption('Le posizioni seguono i risultati sportivi; il Rating è un indicatore aggiuntivo, non un criterio di classifica.')
+        cls = "pr35-up" if delta > 0 else "pr35-down" if delta < 0 else "pr35-even"
+        with st.container(border=True):
+            rank_col, image_col, name_col, rating_col, trend_col = st.columns(
+                [0.55, 0.85, 3.2, 1.4, 1.25], gap="small", vertical_alignment="center")
+            with rank_col:
+                st.markdown(f'<div class="pr35-rank">{pos:02d}</div>', unsafe_allow_html=True)
+            with image_col:
+                logo = rating_logo(team)
+                if logo:
+                    st.image(logo[0], width=57)
+                else:
+                    st.markdown("🏀")
+            with name_col:
+                st.markdown(f"**{team}**")
+                st.caption(f"{entry.get('w', 0)} V · {entry.get('l', 0)} S · "
+                           f"{entry.get('pts', 0)} punti classifica")
+            with rating_col:
+                st.markdown(f'<div class="pr35-rating">{value:.1f}</div>', unsafe_allow_html=True)
+                st.markdown(
+                    f'<div class="pr35-star">{_dr2_stars_text(dr2_rating_stars(value))}</div>',
+                    unsafe_allow_html=True)
+            with trend_col:
+                st.markdown(
+                    f'<div class="{cls}">{delta:+.1f}</div>' if count
+                    else '<div class="pr35-even">—</div>',
+                    unsafe_allow_html=True)
+                st.caption(f"{count} gare · Δ ultimo")
+    st.caption("La graduatoria Elo non coincide necessariamente con la classifica ufficiale. "
+               "I Rating possono essere confrontati solo all'interno dello stesso girone.")
 
     st.markdown(
         '<div class="lvl-heading">'
@@ -7522,8 +7562,9 @@ def main() -> None:
 
     thirds_board = compute_thirds_standings(games_df)
 
-    tab_a, tab_b, tab_c, tab_scout, tab_stats = st.tabs(
-        ["🏆 Girone A", "🏆 Girone B", "🏆 Girone C", "🎯 Scouting Pre-Gara", "📊 Stats Center"]
+    tab_a, tab_b, tab_c, tab_scout, tab_stats, tab_playoff = st.tabs(
+        ["🏆 Girone A", "🏆 Girone B", "🏆 Girone C", "🎯 Scouting Pre-Gara",
+         "📊 Stats Center", "🧩 Playoff Lab"]
     )
     for tab, girone_name in ((tab_a, "Girone A"), (tab_b, "Girone B"), (tab_c, "Girone C")):
         with tab:
@@ -7563,6 +7604,13 @@ def main() -> None:
 
         render_regional_dashboard(
             games_df, boards, rating_data, dashboard_logo_getter
+        )
+
+    with tab_playoff:
+        from dr2_playoff_simulator import render_playoff_simulator
+        render_playoff_simulator(
+            games_df, compute_standings, compute_thirds_standings,
+            list(GIRONI_TEAMS.keys())
         )
 
 
