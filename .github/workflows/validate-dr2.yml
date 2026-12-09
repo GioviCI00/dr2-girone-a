@@ -93,5 +93,10 @@ jobs:
           assert len(page.exception)==0,[str(x.message) for x in page.exception]
           tabs=[str(getattr(tab,"label","")) for tab in page.tabs]
           assert "🔮 Power Forecast" in tabs, tabs
-          print("OK: Power Forecast v41, simulazioni deterministiche, post-season attiva")
+          buttons=[button for button in page.button if button.key=="pf41_run"]
+          assert len(buttons)==1, "Pulsante di calcolo Power Forecast assente"
+          page=buttons[0].click().run()
+          assert len(page.exception)==0,[str(x.message) for x in page.exception]
+          assert len(page.dataframe)>0, "Tabella Power Forecast assente dopo il calcolo"
+          print("OK: Power Forecast v41, simulazioni deterministiche, report visibile e post-season attiva")
           PY
