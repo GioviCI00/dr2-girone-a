@@ -63,6 +63,9 @@ def cards(boards, ratings):
                 "Forma": sum(x.get("res")=="W" for x in recent),
                 "Gare forma": len(recent),
                 "Elo": round(float(ratings.get(name, 1500)), 1),
+                "Pts": int(record.get("pts", 0) or 0),
+                "Diff": int(record.get("diff", 0) or 0),
+                "PF": points_for, "PS": points_against,
             })
     return result
 
@@ -143,7 +146,7 @@ def ranking(rows, metric, logo_getter):
         st.query_params["team"] = choice
         st.rerun()
 
-def elo_tab(rows, rating_data, scope, logo_getter):
+def elo_tab(rows, rating_data, scope, logo_getter, all_rows, logo_map):
     """Power Ranking visuale nello Stats Center, senza confrontare gironi diversi."""
     st.markdown(
         '<div class="d34-section"><div class="d34-kicker">Elo Analytics · per girone</div>'
@@ -152,11 +155,12 @@ def elo_tab(rows, rating_data, scope, logo_getter):
         'Il Rating è relativo al singolo girone.</div></div>', unsafe_allow_html=True)
     groups=["Girone A","Girone B","Girone C"] if scope=="Tutti i gironi" else [scope]
     group=st.selectbox("Seleziona girone per il Rating",groups,key=f"d35_elo_group_{scope}")
-    filtered=sorted([r for r in rows if r["Girone"]==group],
+    source_group=[r for r in rows if r["Girone"]==group]
+    if not source_group:
+        st.caption("Il filtro gare esclude questo girone. Per la graduatoria Power Ranking "
+                   "sono comunque disponibili tutte le 11 squadre.")
+    filtered=sorted(source_group or [r for r in all_rows if r["Girone"]==group],
                     key=lambda r:(-r["Elo"],-r["G"],r["Squadra"]))
-    if not filtered:
-        st.info("Nessuna squadra nel filtro. Prova a ridurre il minimo di gare.")
-        return
     delta=rating_data.get("last_delta",{})
     played=rating_data.get("played_count",{})
     history=rating_data.get("history",{})
@@ -186,12 +190,22 @@ def elo_tab(rows, rating_data, scope, logo_getter):
                     st.query_params.clear()
                     st.query_params["team"]=r["Squadra"]
                     st.rerun()
-    st.markdown("#### Graduatoria completa")
-    st.dataframe(pd.DataFrame([
-        {"#":i,"Squadra":r["Squadra"],"Gare":int(played.get(r["Squadra"],0)),
-         "Rating Elo":r["Elo"],"Δ ultima":fmt(delta.get(r["Squadra"],0),signed=True)}
-        for i,r in enumerate(filtered,1)
-    ]), hide_index=True,use_container_width=True)
+    st.markdown("#### Classifica completa")
+    from dr2_power_tables_v36 import render_power_table
+    # Tutte le 33 squadre, anche se il filtro delle altre graduatorie
+    # (numero minimo di gare) esclude qualche società.
+    all_boards = {
+        g: [dict(
+            squadra=r["Squadra"], girone=g,
+            p=r["G"], w=r["V"], l=r["S"],
+            pts=r["Pts"], diff=r["Diff"], pf=r["PF"], ps=r["PS"],
+        ) for r in all_rows if r["Girone"]==g]
+        for g in ("Girone A","Girone B","Girone C")
+    }
+    render_power_table(
+        all_boards, rating_data, logo_map or {}, group,
+        key_prefix="pr36_stats_center", show_all_option=True,
+    )
     selection=st.multiselect("Confronta l'evoluzione di massimo tre squadre",
                              [r["Squadra"] for r in filtered],
                              default=[filtered[0]["Squadra"]],
@@ -223,7 +237,7 @@ def elo_tab(rows, rating_data, scope, logo_getter):
     st.caption("I grafici usano una scala verticale adattiva; il Rating Elo non determina "
                "direttamente le posizioni in classifica o la qualificazione ai playoff.")
 
-def render_regional_dashboard(games_df, boards, rating_data, logo_getter):
+def render_regional_dashboard(games_df, boards, rating_data, logo_getter, logo_map=None):
     """Statistical dashboard; no mutation and no new persistent data."""
     st.markdown(CSS,unsafe_allow_html=True)
     all_rows=cards(boards,rating_data.get("ratings",{}))
@@ -259,4 +273,4 @@ def render_regional_dashboard(games_df, boards, rating_data, logo_getter):
         ranking(ordered(included,"Forma recente"),"Forma recente",logo_getter)
         st.caption("La forma conta le vittorie nelle ultime cinque gare disponibili, "
                    "che possono essere meno di cinque.")
-    with t5: elo_tab(included,rating_data,scope,logo_getter)
+    with t5: elo_tab(included,rating_data,scope,logo_getter,all_rows,logo_map)
