@@ -7616,7 +7616,7 @@ def main() -> None:
         f"""
         <div class="topbar-card">
             <div class="topbar-title">🏀 Campionati DR2 Puglia — Classifiche, Calendario e Statistiche</div>
-            <div class="topbar-sub">{OUR_TEAM} • Stagione Regolare 2026/2027 • Gironi A, B e C</div>
+            <div class="topbar-sub">{OUR_TEAM} • Stagione Regolare 2026/2027 • Gironi A, B e C • Build: {DATA_VERSION}</div>
         </div>
         """,
         unsafe_allow_html=True,
