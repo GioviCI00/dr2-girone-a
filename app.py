@@ -7803,6 +7803,13 @@ def main() -> None:
                 st.session_state["scorers_bc_store"] = load_scorers_bc_store()
             elif file_path == STANDINGS_ORDER_PATH:
                 st.session_state["standings_orders"] = load_standings_orders()
+        # A separate, non-public restore key is required for destructive
+        # operations. Staff login alone only permits inspection/backups.
+        restore_secret = os.environ.get("DR2_RESTORE_KEY", "").strip()
+        try:
+            restore_secret = str(st.secrets.get("DR2_RESTORE_KEY", restore_secret)).strip()
+        except Exception:
+            pass
         render_quality(
             games_df,
             load_match_details_store(),
@@ -7811,6 +7818,7 @@ def main() -> None:
             _github_get_json_file,
             _github_put_json_file,
             _dq45_reload,
+            restore_secret=restore_secret,
         )
         return
 
