@@ -1,0 +1,62 @@
+name: DR2 v39 Record & Milestones QA
+on:
+  push:
+    branches:
+      - feature/v39-records-milestones
+    paths:
+      - '*.py'
+      - '.github/workflows/test-records-v39.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install runtime dependencies
+        run: python -m pip install pandas streamlit
+      - name: Check Python syntax and unit tests
+        run: |
+          python -m py_compile app.py dr2_regional_dashboard.py dr2_records_milestones_v39.py dr2_match_center_v38.py dr2_quarter_insights_v37.py dr2_postseason_ui.py dr2_team_profile_ui.py dr2_import_center.py
+          python dr2_records_milestones_v39.py
+      - name: Check real season and Streamlit dashboards
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from streamlit.testing.v1 import AppTest
+          from dr2_records_milestones_v39 import collect_games,analyze_details,team_win_streaks
+          at=AppTest.from_file("app.py",default_timeout=110).run()
+          assert len(at.exception)==0,[(x.message) for x in at.exception]
+          labels=[str(getattr(tab,"label","")) for tab in at.tabs]
+          assert "🏅 Record & Milestones" in labels,labels
+          import app
+          games_df=app.load_full_games_df()
+          with open("dettagli_partite.json",encoding="utf-8") as f:
+              details=json.load(f)
+          played=collect_games(games_df)
+          calculated=analyze_details(played,lambda mid:details.get(mid,{}))
+          winning_runs=team_win_streaks(played)
+          print("Completed games:",len(played))
+          print("Quarter-verified games:",len(calculated["valid_quarter_games"]))
+          print("Player performances:",len(calculated["players"]))
+          print("Halftime comebacks:",len(calculated["comebacks"]))
+          print("Team win runs:",len(winning_runs))
+          assert len(played)==75,len(played)
+          assert len(calculated["valid_quarter_games"])==75
+          assert len(winning_runs)==33
+          assert len(calculated["players"])>0
+          assert all(x["margin"]>0 for x in played)
+          # Regression: the corrected home assignment in Girone C.
+          fixture=next(g for g in played if g["id"]=="C03_2230")
+          assert fixture["home"]=="ASD ASSI BASKET BRINDISI"
+          assert fixture["hs"]==95 and fixture["as"]==64
+          # Click into a real match: Match Center must remain functional.
+          game=AppTest.from_file("app.py",default_timeout=110)
+          game.query_params["match"]="B02_2114"
+          game.run()
+          assert len(game.exception)==0,[x.message for x in game.exception]
+          print("OK: 33 teams, 75 matches, v39 Stats Center & v38 Match Center")
+          PY
