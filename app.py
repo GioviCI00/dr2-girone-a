@@ -6068,24 +6068,35 @@ def render_match_detail_page(
                         st.warning(f"{msg_ov} | {msg_det}")
                     st.rerun()
 
-    render_lba_boxscore(
-        home_team,
-        detail["coach_home"],
-        detail["home_players"],
-        logo_html_map,
-        full_stats=show_full,
-        sort_stat=sort_stat_choice,
-        sort_desc=sort_desc_flag,
+    # Do not place two empty advanced-stat tables next to a points-only import.
+    has_points_bc = (
+        girone in ("Girone B", "Girone C")
+        and bool(st.session_state.get("scorers_bc_store", {}).get(match_id))
     )
-    render_lba_boxscore(
-        away_team,
-        detail["coach_away"],
-        detail["away_players"],
-        logo_html_map,
-        full_stats=show_full,
-        sort_stat=sort_stat_choice,
-        sort_desc=sort_desc_flag,
-    )
+    if not (has_points_bc and not all_match_players):
+        render_lba_boxscore(
+            home_team,
+            detail["coach_home"],
+            detail["home_players"],
+            logo_html_map,
+            full_stats=show_full,
+            sort_stat=sort_stat_choice,
+            sort_desc=sort_desc_flag,
+        )
+        render_lba_boxscore(
+            away_team,
+            detail["coach_away"],
+            detail["away_players"],
+            logo_html_map,
+            full_stats=show_full,
+            sort_stat=sort_stat_choice,
+            sort_desc=sort_desc_flag,
+        )
+    else:
+        st.caption(
+            "Tabellino dettagliato non rilevato per questa gara B/C: "
+            "consulta i soli marcatori sopra. I campi mancanti non sono zero."
+        )
 
     # 3) Formazioni e Quintetti Base sul campo
     render_starting_fives_court(
