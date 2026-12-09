@@ -383,6 +383,71 @@ def test_v413():
         ([13,31,22,29],95),([24,13,14,13],None)
     )
     assert not partial["Importa"]
+
+    # Real-layout geometry regression: two-row dark score table.
+    # These are token coordinates (not copies of the user's images).
+    from PIL import Image
+    dark = Image.new("RGB",(887,293),"black")
+    games=[
+        {"ID_Partita":"C05_2243",
+         "Casa":"ALL STAR BASKET FRANCAVILLA",
+         "Trasferta":"AZ DISINFESTAZIONI SRL VIRTUS BRINDISI"},
+        {"ID_Partita":"C05_2241",
+         "Casa":"A.POL.DIL.AURORA BRINDISI",
+         "Trasferta":"ASD BELLFIKA MESAGNE"},
+    ]
+    al={
+        **aliases,
+        "ALL STAR BASKET FRANCAVILLA":["ALL STAR FRANCAVILLA"],
+        "AZ DISINFESTAZIONI SRL VIRTUS BRINDISI":["VIRTUS BRINDISI"],
+        "ASD BELLFIKA MESAGNE":["BELLFIKA MESAGNE"],
+    }
+    words=[]
+    def token(x,y,txt):
+        words.append({"x":float(x),"y":float(y),"text":str(txt),"conf":92.0})
+    for y,name,nums in [
+        (52,"All Star Francavilla",[12,16,17,38,83]),
+        (72,"Virtus Brindisi",[18,35,13,28,94]),
+        (104,"Aurora Brindisi",[13,15,15,15,58]),
+        (124,"Bellfika Mesagne",[21,19,17,12,69]),
+    ]:
+        for i,word in enumerate(name.split()):
+            token(105+i*68,y,word)
+        for x,value in zip((722,746,770,794,862),nums):
+            token(x,y,value)
+    rows=_compact(dark,words,words,games,"dark.webp",al)
+    assert len(rows)==2,rows
+    assert {r["ID_Partita"] for r in rows}=={"C05_2243","C05_2241"}
+    assert all(r["Importa"] for r in rows)
+    # Tall mobile cards: quarter row is below the final score row.
+    mobile=Image.new("RGB",(726,1600),"white")
+    g2=[
+        fixtures[0],
+        {"ID_Partita":"C03_2232",
+         "Casa":"ASD POLISPORTIVA MANDURIA",
+         "Trasferta":"SENSI PALLACANESTRO LUPA LECCE"},
+    ]
+    a2={
+        **aliases,
+        "ASD POLISPORTIVA MANDURIA":["BASKET MANDURIA"],
+        "SENSI PALLACANESTRO LUPA LECCE":["LUPA LECCE"],
+    }
+    words=[]
+    for y,name,nums,final in [
+        (562,"IO BIMBO ASSI BASKET BRINDISI",[13,31,22,29],95),
+        (671,"A.POL.DILAURORA BRINDISI",[24,13,14,13],64),
+        (1041,"ASD POLISPORTIVA MANDURIA",[12,12,17,12],53),
+        (1151,"SENSI PALLACANESTRO L.",[14,11,17,17],59),
+    ]:
+        for i,word in enumerate(name.split()):
+            token(143+i*57,y-18,word)
+        for x,value in zip((422,462,503,543),nums):
+            token(x,y+17,value)
+        token(642,y,final)
+    results=_mobile(mobile,words,words,g2,"mobile.webp",a2)
+    assert len(results)==2,results
+    assert all(r["Importa"] for r in results),results
+    assert results[1]["Q2_T"]==11,results
     return True
 
 
