@@ -131,7 +131,7 @@ def _safe(txt: Any) -> str:
 def _badge(name: str, rec: dict, rating: float, left: bool) -> str:
     side = "" if left else " ml40-teamright"
     place = f'#{rec["Posizione"]} · ' if rec else ""
-    played = f'{rec["V"]}V–{rec["S"]}S in {rec["G"]} gare' if rec else "Nessuna gara"
+    played = f'{rec["w"]}V–{rec["l"]}S in {rec["p"]} gare' if rec else "Nessuna gara"
     return (
         f'<div class="{side.strip()}"><div class="ml40-name">{_safe(name)}</div>'
         f'<div class="ml40-sub">{_safe(place + played)} · Elo {_num(rating)}</div></div>'
