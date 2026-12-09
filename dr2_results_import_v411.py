@@ -582,7 +582,7 @@ def test_results_import():
     )
     assert not valid and any("somma quarti" in e for e in errors)
     # Regression: home/away never inferred from alphabetical naming.
-    inverted = [dict(t, y=245-y) for t in tokens]
+    inverted = [dict(t, y=245-t["y"]) for t in tokens]
     swapped, _ = match_tokens(inverted, 1000, 1000, fixtures, "inverse.png")
     assert len(swapped) == 1
     assert swapped[0]["Punti_Casa"] == 95 and swapped[0]["Punti_Trasferta"] == 64
