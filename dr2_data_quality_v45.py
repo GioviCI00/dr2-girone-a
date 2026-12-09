@@ -189,7 +189,7 @@ def diff_counts(current, historical):
     }
 
 
-def render_quality(games_df,details,scorers,cfg,read_json,write_json,on_restored):
+def render_quality(games_df,details,scorers,cfg,read_json,write_json,on_restored,restore_secret=''):
     """Caller must enforce staff authentication. No auto-write anywhere."""
     st.markdown(CSS,unsafe_allow_html=True)
     st.markdown(
@@ -299,6 +299,17 @@ def render_quality(games_df,details,scorers,cfg,read_json,write_json,on_restored
     if not any(preview["counts"].values()):
         st.info("Questa versione è già uguale ai dati attuali.")
         return
+    if not restore_secret:
+        st.warning(
+            "Ripristino disabilitato finché non viene configurato "
+            "DR2_RESTORE_KEY nei Secrets del sito. "
+            "Cronologia, confronto e backup restano disponibili."
+        )
+        return
+    verify_secret=st.text_input(
+        "Chiave supplementare per ripristino (DR2_RESTORE_KEY)",
+        type="password",key="dq45_restore_key"
+    )
     keyword=st.text_input(
         "Per autorizzare il ripristino, digita RIPRISTINA",
         placeholder="RIPRISTINA",key="dq45_phrase"
@@ -309,7 +320,10 @@ def render_quality(games_df,details,scorers,cfg,read_json,write_json,on_restored
         key="dq45_ack"
     )
     if st.button("↩️ Ripristina questa versione",type="primary",
-                 key="dq45_restore",disabled=not (keyword=="RIPRISTINA" and accept)):
+                 key="dq45_restore",disabled=not (
+                     keyword=="RIPRISTINA" and accept and
+                     bool(verify_secret) and verify_secret==restore_secret
+                 )):
         try:
             latest,_=read_json(cfg,selected)
             checksum=hashlib.sha256(
