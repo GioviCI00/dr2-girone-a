@@ -662,7 +662,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Pietro Mastromarco",
@@ -687,7 +687,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giulio Mariani",
@@ -712,7 +712,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Francesco Natali",
@@ -737,7 +737,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Leonardo Ruotolo",
@@ -762,7 +762,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Andrea Riganti",
@@ -787,7 +787,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Germanà",
@@ -812,7 +812,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Fabio Ancona",
@@ -837,7 +837,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Domenico Bozzi",
@@ -862,7 +862,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Edoardo Marino",
@@ -887,7 +887,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Gabriele Lamacchia",
@@ -912,7 +912,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Rubino",
@@ -937,7 +937,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "away_players": [
@@ -964,7 +964,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Francesco Tricarico",
@@ -989,7 +989,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Ruggero Russo",
@@ -1014,7 +1014,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Nadir Khelfat",
@@ -1039,7 +1039,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Pietro Rinaldi",
@@ -1064,7 +1064,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Pio Marano",
@@ -1089,7 +1089,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Simone Pepe",
@@ -1114,7 +1114,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Nikoloz Kharebava",
@@ -1139,7 +1139,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Walter Pasquale Russo",
@@ -1164,7 +1164,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Francesco Bitetto",
@@ -1189,7 +1189,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Maksym Pysmenytskyi",
@@ -1214,7 +1214,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "notes": ""
@@ -1260,7 +1260,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Iacovelli",
@@ -1285,7 +1285,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonello Panessa",
@@ -1310,7 +1310,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Aldo Rutigliano",
@@ -1335,7 +1335,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Gianluca Maietta",
@@ -1360,7 +1360,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Nicola De Meo",
@@ -1385,7 +1385,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alessandro Larocchia",
@@ -1410,7 +1410,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Marco Mazzarano",
@@ -1435,7 +1435,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Pastore",
@@ -1460,7 +1460,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Gianpaolo Intino",
@@ -1485,7 +1485,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Stefano Lessa",
@@ -1510,7 +1510,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Raffaele Casaburi",
@@ -1535,7 +1535,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "away_players": [
@@ -1562,7 +1562,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Marco Fuiano",
@@ -1587,7 +1587,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Mario Miale",
@@ -1612,7 +1612,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Celestino Antonio Santagata",
@@ -1637,7 +1637,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Ernesto Miglio",
@@ -1662,7 +1662,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Vincenzo Cicculli",
@@ -1687,7 +1687,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Raffaele Mazzeo",
@@ -1712,7 +1712,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Ivan Scarponi",
@@ -1737,7 +1737,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antoniopio Giarrusso",
@@ -1762,7 +1762,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alessio Colucci",
@@ -1787,7 +1787,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "notes": ""
@@ -1833,7 +1833,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alessandro Ferrara Ferrara",
@@ -1858,7 +1858,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Michele Guida",
@@ -1883,7 +1883,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Emanuele Tarantella",
@@ -1908,7 +1908,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alessandro De Capua",
@@ -1933,7 +1933,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Renato Tartaglione",
@@ -1958,7 +1958,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Francesco Di Santo",
@@ -1983,7 +1983,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Conte",
@@ -2008,7 +2008,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Guido Caratù",
@@ -2033,7 +2033,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Michele Fanelli",
@@ -2058,7 +2058,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Angelo Raffaele Iacubino",
@@ -2083,7 +2083,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Cristian Rinaldi",
@@ -2108,7 +2108,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "away_players": [
@@ -2135,7 +2135,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Marco D'Errico",
@@ -2160,7 +2160,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Dadahon Mohamed Montemurro",
@@ -2185,7 +2185,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Davide Lorusso",
@@ -2210,7 +2210,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Angelo Manigrasso",
@@ -2235,7 +2235,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Nicola Merlo",
@@ -2260,7 +2260,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Roberto Gaeta",
@@ -2285,7 +2285,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giulio Grittani",
@@ -2310,7 +2310,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Roberto Genchi",
@@ -2335,7 +2335,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Stefano Stamerra",
@@ -2360,7 +2360,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Mattia Emiliano",
@@ -2385,7 +2385,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Vito Antonio Vaccaro",
@@ -2410,7 +2410,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "notes": ""
@@ -2456,7 +2456,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Sorriso Chieco",
@@ -2481,7 +2481,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giuseppe Bozzi",
@@ -2506,7 +2506,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Mario Sicolo",
@@ -2531,7 +2531,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Massimiliano Santeramo",
@@ -2556,7 +2556,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Sebastiano Panebianco",
@@ -2581,7 +2581,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Roberto Piccaluga",
@@ -2606,7 +2606,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Marco Urso",
@@ -2631,7 +2631,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alessio De Bellis",
@@ -2656,7 +2656,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giorgio Zaccaria",
@@ -2681,7 +2681,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Luigi Loconte",
@@ -2706,7 +2706,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Gianpiero Quaranta",
@@ -2731,7 +2731,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "away_players": [
@@ -2758,7 +2758,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Filippo Maria Colonna",
@@ -2783,7 +2783,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Paolo Sciscioli",
@@ -2808,7 +2808,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Kristian Catano",
@@ -2833,7 +2833,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Davide Ferrante",
@@ -2858,7 +2858,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Ettore Cantatore",
@@ -2883,7 +2883,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Stefano Di Vittorio",
@@ -2908,7 +2908,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Nicola Mangione",
@@ -2933,7 +2933,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Cataldo Lasorsa",
@@ -2958,7 +2958,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Luigi Ferrara",
@@ -2983,7 +2983,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Michele Lorusso",
@@ -3008,7 +3008,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Valerio Ricciardella",
@@ -3033,7 +3033,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "notes": ""
@@ -3079,7 +3079,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Luca Lovero",
@@ -3104,7 +3104,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alessandro Eremita",
@@ -3129,7 +3129,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Roberto Ricci",
@@ -3154,7 +3154,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Nicola Maldera",
@@ -3179,7 +3179,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giovanni Lavacca",
@@ -3204,7 +3204,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Simone Marcucci",
@@ -3229,7 +3229,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giuseppe Barile",
@@ -3254,7 +3254,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Cataldo Iannone",
@@ -3279,7 +3279,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Carmine Berardi",
@@ -3304,7 +3304,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giuseppe Menduni",
@@ -3329,7 +3329,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Nicola Cannillo",
@@ -3354,7 +3354,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "away_players": [
@@ -3381,7 +3381,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Francesco Scaringella",
@@ -3406,7 +3406,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Michele Lorusso",
@@ -3431,7 +3431,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Luigi Ferrara",
@@ -3456,7 +3456,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Ettore Cantatore",
@@ -3481,7 +3481,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Kristian Catano",
@@ -3506,7 +3506,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Nicola Mangione",
@@ -3531,7 +3531,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Domenico Flavio Piccolo",
@@ -3556,7 +3556,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Davide Ferrante",
@@ -3581,7 +3581,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Stefano Di Vittorio",
@@ -3606,7 +3606,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Cataldo Lasorsa",
@@ -3631,7 +3631,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Gabriele DeMarco",
@@ -3656,7 +3656,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "notes": ""
@@ -4324,7 +4324,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Gabriele Lamacchia",
@@ -4349,7 +4349,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giulio Mariani",
@@ -4374,7 +4374,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alessandro Ruotolo",
@@ -4399,7 +4399,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Francesco Natali",
@@ -4424,7 +4424,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Germanà",
@@ -4449,7 +4449,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Pietro Mastromarco",
@@ -4474,7 +4474,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Andrea Riganti",
@@ -4499,7 +4499,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alberto Favale",
@@ -4524,7 +4524,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Luca Ancona",
@@ -4549,7 +4549,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Domenico Bozzi",
@@ -4574,7 +4574,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Livio Patruno",
@@ -4599,7 +4599,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "away_players": [
@@ -4626,7 +4626,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Valerio L'Abbate",
@@ -4651,7 +4651,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Roberto Gaeta",
@@ -4676,7 +4676,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Marco D'Errico",
@@ -4701,7 +4701,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Mattia Emiliano",
@@ -4726,7 +4726,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Roberto Genchi",
@@ -4751,7 +4751,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Stefano Stamerra",
@@ -4776,7 +4776,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Davide Lorusso",
@@ -4801,7 +4801,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giulio Grittani",
@@ -4826,7 +4826,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Carlucci",
@@ -4851,7 +4851,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Vito Antonio Vaccaro",
@@ -4876,7 +4876,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Dadahon Mohamed Montemurro",
@@ -4901,7 +4901,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ]
   },
@@ -4946,7 +4946,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Juan Ignacio Amadey-Verdun",
@@ -4971,7 +4971,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giovanni Chiappinelli",
@@ -4996,7 +4996,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Umberto Cristiani",
@@ -5021,7 +5021,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Vincenzo DiFranco",
@@ -5046,7 +5046,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Davide Olivieri",
@@ -5071,7 +5071,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Flavio Alessio Grosso",
@@ -5096,7 +5096,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Kevin Pio Podio",
@@ -5121,7 +5121,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Luca Tredanari",
@@ -5146,7 +5146,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giovanni De Lillo",
@@ -5171,7 +5171,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Angelo Nido",
@@ -5196,7 +5196,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Davide Nido",
@@ -5221,7 +5221,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "away_players": [
@@ -5248,7 +5248,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alessandro Larocchia",
@@ -5273,7 +5273,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Gianluca Maietta",
@@ -5298,7 +5298,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Iacovelli",
@@ -5323,7 +5323,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Daniele Angelilli",
@@ -5348,7 +5348,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonello Panessa",
@@ -5373,7 +5373,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Gianpaolo Intino",
@@ -5398,7 +5398,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Riccardo Stillavato",
@@ -5423,7 +5423,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Pastore",
@@ -5448,7 +5448,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Riccardo Sivo",
@@ -5473,7 +5473,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Aldo Rutigliano",
@@ -5498,7 +5498,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Raffaele Casaburi",
@@ -5523,7 +5523,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "notes": ""
@@ -6191,7 +6191,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Marco Fuiano",
@@ -6216,7 +6216,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Raffaele Mazzeo",
@@ -6241,7 +6241,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Mario Miale",
@@ -6266,7 +6266,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Vincenzo Cicculli",
@@ -6291,7 +6291,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio D'Orsi",
@@ -6316,7 +6316,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Ernesto Miglio",
@@ -6341,7 +6341,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alessio Colucci",
@@ -6366,7 +6366,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Francesco Barletta",
@@ -6391,7 +6391,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Gioele Campagna",
@@ -6416,7 +6416,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Ezio Cavallo",
@@ -6441,7 +6441,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antoniopio Giarrusso",
@@ -6466,7 +6466,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "away_players": [
@@ -6493,7 +6493,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Juan Ignacio Amadey-Verdun",
@@ -6518,7 +6518,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Rocco Alphonse Alfred Russo",
@@ -6543,7 +6543,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Vincenzo DiFranco",
@@ -6568,7 +6568,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Davide Olivieri",
@@ -6593,7 +6593,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Umberto Cristiani",
@@ -6618,7 +6618,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Kevin Pio Podio",
@@ -6643,7 +6643,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giovanni De Lillo",
@@ -6668,7 +6668,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Flavio Alessio Grosso",
@@ -6693,7 +6693,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Angelo Nido",
@@ -6718,7 +6718,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Davide Nido",
@@ -6743,7 +6743,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Luca Tredanari",
@@ -6768,7 +6768,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "notes": ""
@@ -6814,7 +6814,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Francesco Scaringella",
@@ -6839,7 +6839,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Michele Lorusso",
@@ -6864,7 +6864,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Cataldo Lasorsa",
@@ -6889,7 +6889,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Stefano Di Vittorio",
@@ -6914,7 +6914,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Filippo Maria Colonna",
@@ -6939,7 +6939,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Luigi Ferrara",
@@ -6964,7 +6964,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Domenico Flavio Piccolo",
@@ -6989,7 +6989,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Davide Ferrante",
@@ -7014,7 +7014,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Gabriele DeMarco",
@@ -7039,7 +7039,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Paolo Sciscioli",
@@ -7064,7 +7064,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Nicola Mangione",
@@ -7089,7 +7089,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "away_players": [
@@ -7116,7 +7116,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Emanuele Tarantella",
@@ -7141,7 +7141,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Renato Tartaglione",
@@ -7166,7 +7166,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alessandro Ferrara Ferrara",
@@ -7191,7 +7191,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alessandro De Capua",
@@ -7216,7 +7216,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Francesco Di Santo",
@@ -7241,7 +7241,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Davide Paolo Pio Sborea-DiGennaro",
@@ -7266,7 +7266,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Simone Franciosi",
@@ -7291,7 +7291,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Conte",
@@ -7316,7 +7316,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Davide Franciosi",
@@ -7341,7 +7341,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Cristian Rinaldi",
@@ -7366,7 +7366,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Guido Caratù",
@@ -7391,7 +7391,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "notes": ""
@@ -8681,7 +8681,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Marco D'Errico",
@@ -8706,7 +8706,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Valerio L'Abbate",
@@ -8731,7 +8731,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Antonio Carlucci",
@@ -8756,7 +8756,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Angelo Manigrasso",
@@ -8781,7 +8781,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Dadahon Mohamed Montemurro",
@@ -8806,7 +8806,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Roberto Gaeta",
@@ -8831,7 +8831,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Vito Antonio Vaccaro",
@@ -8856,7 +8856,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Mattia Emiliano",
@@ -8881,7 +8881,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Stefano Stamerra",
@@ -8906,7 +8906,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Roberto Genchi",
@@ -8931,7 +8931,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Davide Lorusso",
@@ -8956,7 +8956,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "away_players": [
@@ -8983,7 +8983,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giuseppe Bozzi",
@@ -9008,7 +9008,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Massimiliano Santeramo",
@@ -9033,7 +9033,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Mario Sicolo",
@@ -9058,7 +9058,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Roberto Piccaluga",
@@ -9083,7 +9083,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Gianpiero Quaranta",
@@ -9108,7 +9108,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Sorriso Chieco",
@@ -9133,7 +9133,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Giorgio Zaccaria",
@@ -9158,7 +9158,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Paolo Caradonna",
@@ -9183,7 +9183,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Sebastiano Panebianco",
@@ -9208,7 +9208,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Alessio De Bellis",
@@ -9233,7 +9233,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       },
       {
         "Giocatore": "Luigi Loconte",
@@ -9258,7 +9258,7 @@
         "PAL_R": 0,
         "ASS": 0,
         "VAL": 0,
-        "OER": 0.0
+        "OER": 0
       }
     ],
     "notes": ""
@@ -12401,16 +12401,16 @@
     "coach_home": "",
     "coach_away": "",
     "quarters_home": [
-      0,
-      0,
-      0,
-      0
+      24,
+      14,
+      17,
+      15
     ],
     "quarters_away": [
-      0,
-      0,
-      0,
-      0
+      19,
+      22,
+      18,
+      14
     ],
     "ot_home": 0,
     "ot_away": 0,
@@ -12421,16 +12421,16 @@
     "coach_home": "",
     "coach_away": "",
     "quarters_home": [
-      0,
-      0,
-      0,
-      0
+      25,
+      13,
+      29,
+      20
     ],
     "quarters_away": [
-      0,
-      0,
-      0,
-      0
+      5,
+      9,
+      14,
+      21
     ],
     "ot_home": 0,
     "ot_away": 0,
@@ -16939,5 +16939,565 @@
     "ot_away": 0,
     "home_players": [],
     "away_players": []
+  },
+  "B02_2114": {
+    "quarters_home": [
+      16,
+      17,
+      15,
+      17
+    ],
+    "quarters_away": [
+      28,
+      16,
+      19,
+      22
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B02_2115": {
+    "quarters_home": [
+      20,
+      12,
+      17,
+      17
+    ],
+    "quarters_away": [
+      11,
+      17,
+      13,
+      18
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B02_2116": {
+    "quarters_home": [
+      15,
+      6,
+      18,
+      16
+    ],
+    "quarters_away": [
+      8,
+      7,
+      5,
+      14
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B02_2117": {
+    "quarters_home": [
+      12,
+      19,
+      10,
+      23
+    ],
+    "quarters_away": [
+      7,
+      18,
+      15,
+      15
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B02_2118": {
+    "quarters_home": [
+      11,
+      14,
+      14,
+      20
+    ],
+    "quarters_away": [
+      12,
+      16,
+      18,
+      10
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B03_2119": {
+    "quarters_home": [
+      17,
+      21,
+      21,
+      16
+    ],
+    "quarters_away": [
+      17,
+      15,
+      16,
+      13
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B03_2120": {
+    "quarters_home": [
+      12,
+      16,
+      12,
+      14
+    ],
+    "quarters_away": [
+      15,
+      8,
+      20,
+      14
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B03_2121": {
+    "quarters_home": [
+      18,
+      24,
+      18,
+      16
+    ],
+    "quarters_away": [
+      13,
+      13,
+      18,
+      10
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B03_2122": {
+    "quarters_home": [
+      20,
+      15,
+      13,
+      17
+    ],
+    "quarters_away": [
+      16,
+      20,
+      19,
+      15
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B03_2123": {
+    "quarters_home": [
+      12,
+      17,
+      13,
+      12
+    ],
+    "quarters_away": [
+      22,
+      13,
+      7,
+      15
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B04_2125": {
+    "quarters_home": [
+      13,
+      23,
+      24,
+      16
+    ],
+    "quarters_away": [
+      19,
+      22,
+      22,
+      20
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B04_2126": {
+    "quarters_home": [
+      19,
+      13,
+      11,
+      6
+    ],
+    "quarters_away": [
+      13,
+      15,
+      13,
+      11
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B04_2127": {
+    "quarters_home": [
+      15,
+      24,
+      9,
+      14
+    ],
+    "quarters_away": [
+      19,
+      11,
+      13,
+      12
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B04_2128": {
+    "quarters_home": [
+      19,
+      18,
+      26,
+      17
+    ],
+    "quarters_away": [
+      19,
+      15,
+      20,
+      12
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B05_2129": {
+    "quarters_home": [
+      12,
+      16,
+      16,
+      20
+    ],
+    "quarters_away": [
+      18,
+      11,
+      10,
+      17
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "B05_2132": {
+    "quarters_home": [
+      19,
+      20,
+      9,
+      12
+    ],
+    "quarters_away": [
+      19,
+      7,
+      13,
+      11
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C01_2219": {
+    "quarters_home": [
+      17,
+      17,
+      8,
+      9
+    ],
+    "quarters_away": [
+      21,
+      10,
+      8,
+      18
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C01_2220": {
+    "quarters_home": [
+      9,
+      24,
+      18,
+      21
+    ],
+    "quarters_away": [
+      14,
+      17,
+      12,
+      24
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C01_2221": {
+    "quarters_home": [
+      16,
+      16,
+      20,
+      25
+    ],
+    "quarters_away": [
+      17,
+      14,
+      6,
+      14
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C01_2222": {
+    "quarters_home": [
+      20,
+      14,
+      21,
+      18
+    ],
+    "quarters_away": [
+      17,
+      13,
+      11,
+      6
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C01_2223": {
+    "quarters_home": [
+      29,
+      18,
+      24,
+      20
+    ],
+    "quarters_away": [
+      18,
+      19,
+      16,
+      22
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C02_2224": {
+    "quarters_home": [
+      23,
+      23,
+      16,
+      27
+    ],
+    "quarters_away": [
+      12,
+      25,
+      17,
+      16
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C02_2225": {
+    "quarters_home": [
+      26,
+      26,
+      28,
+      20
+    ],
+    "quarters_away": [
+      15,
+      13,
+      18,
+      12
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C02_2226": {
+    "quarters_home": [
+      15,
+      8,
+      14,
+      20
+    ],
+    "quarters_away": [
+      8,
+      16,
+      19,
+      20
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C02_2227": {
+    "quarters_home": [
+      28,
+      19,
+      12,
+      16
+    ],
+    "quarters_away": [
+      16,
+      21,
+      16,
+      18
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C02_2228": {
+    "quarters_home": [
+      7,
+      6,
+      9,
+      15
+    ],
+    "quarters_away": [
+      17,
+      12,
+      17,
+      14
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C03_2229": {
+    "quarters_home": [
+      18,
+      24,
+      24,
+      25
+    ],
+    "quarters_away": [
+      20,
+      9,
+      27,
+      22
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C03_2230": {
+    "quarters_home": [
+      24,
+      13,
+      14,
+      13
+    ],
+    "quarters_away": [
+      13,
+      31,
+      22,
+      29
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C03_2231": {
+    "quarters_home": [
+      18,
+      14,
+      11,
+      9
+    ],
+    "quarters_away": [
+      13,
+      15,
+      12,
+      17
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C03_2232": {
+    "quarters_home": [
+      12,
+      12,
+      17,
+      12
+    ],
+    "quarters_away": [
+      14,
+      11,
+      17,
+      17
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C03_2233": {
+    "quarters_home": [
+      11,
+      4,
+      4,
+      9
+    ],
+    "quarters_away": [
+      20,
+      24,
+      28,
+      9
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C04_2236": {
+    "quarters_home": [
+      22,
+      13,
+      22,
+      24
+    ],
+    "quarters_away": [
+      16,
+      21,
+      11,
+      22
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C04_2237": {
+    "quarters_home": [
+      20,
+      15,
+      14,
+      23
+    ],
+    "quarters_away": [
+      25,
+      18,
+      22,
+      20
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C04_2238": {
+    "quarters_home": [
+      28,
+      18,
+      20,
+      20
+    ],
+    "quarters_away": [
+      22,
+      7,
+      11,
+      17
+    ],
+    "ot_home": 0,
+    "ot_away": 0
+  },
+  "C05_2239": {
+    "quarters_home": [
+      21,
+      20,
+      12,
+      7
+    ],
+    "quarters_away": [
+      19,
+      29,
+      26,
+      16
+    ],
+    "ot_home": 0,
+    "ot_away": 0
   }
 }
