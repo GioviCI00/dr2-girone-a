@@ -76,14 +76,41 @@ _PLAYER = re.compile(
 )
 
 
+def _unique_match_id(filename, text, games):
+    """Match an exact fixture ID, or uniquely recognize both club names."""
+    ids = re.findall(r"\b[BC][0-9]{2}_[0-9]{4}\b",filename+"\n"+text,re.I)
+    ids = sorted({m.upper() for m in ids if m.upper() in games})
+    if len(ids) == 1:
+        return ids[0]
+    if ids:
+        return None
+    try:
+        from dr2_results_import_v411 import ALIASES
+    except ImportError:
+        ALIASES = {}
+    content = norm(filename+"\n"+text)
+    possible = []
+    for mid, game in games.items():
+        def found(club):
+            variants = [club]+list(ALIASES.get(club,[]))
+            return any(
+                len(norm(name)) >= 8 and
+                len(norm(name).split()) >= 2 and
+                re.search(r"(?<![A-Z0-9])"+re.escape(norm(name))+r"(?![A-Z0-9])",content)
+                for name in variants
+            )
+        if found(game["Casa"]) and found(game["Trasferta"]):
+            possible.append(mid)
+    return possible[0] if len(possible)==1 else None
+
+
 def parse_report(text, df, filename="testo"):
     """Read player lines in distinct CASA / OSPITE sections. No silent guesses."""
     games = fixtures(df)
-    mids = re.findall(r"\b[BC][0-9]{2}_[0-9]{4}\b",filename+"\n"+text,re.I)
-    mids = sorted({m.upper() for m in mids if m.upper() in games})
-    if len(mids) != 1:
-        return [], [f"{filename}: indica l'ID gara B/C nel nome del file o nel testo."]
-    mid = mids[0]
+    mid = _unique_match_id(filename,text,games)
+    if mid is None:
+        return [], [f"{filename}: impossibile abbinare la gara. Inserisci l'ID "
+                    "partita nel nome del file o nel testo."]
     game = games[mid]
     side, rows = None, []
     for source_line in text.splitlines():
@@ -413,6 +440,13 @@ def test_scoring_only():
           "OSPITE:\nVerdi Paolo: 65\n")
     result,errors=parse_report(text,games,"B05_2222.txt")
     assert len(result)==3 and not errors,(result,errors)
+    by_names=(
+        "ASD BASKET FASANO - ASD MURGIA BASKET SANTERAMO\n"
+        "CASA:\nRossi Mario 31\nBianchi Luca 29\n"
+        "OSPITE:\nVerdi Paolo 65\n"
+    )
+    without_id,issues=parse_report(by_names,games,"referto.txt")
+    assert len(without_id)==3 and not issues,(without_id,issues)
     table={"B05_2222":{"home":valid[("B05_2222","home")]["players"],
                        "away":valid[("B05_2222","away")]["players"]}}
     score,covered=aggregate(table,games,"Girone B")
