@@ -180,17 +180,6 @@ def historical_file(cfg,path,sha):
     return data
 
 
-def comparison(current,older):
-    current=set(current)
-    previous=set(older)
-    return {
-        "Aggiunte":len(previous-current),
-        "Eliminate":len(current-previous),
-        "Modificate":sum(current_key in older and current_key in current
-                        for current_key in ()) # overwritten below by accurate diff
-    }
-
-
 def diff_counts(current, historical):
     a,b=set(current),set(historical)
     return {
@@ -236,15 +225,19 @@ def render_quality(games_df,details,scorers,cfg,read_json,write_json,on_restored
     st.markdown("### 💾 Backup degli archivi")
     snapshots={}
     origins={}
-    for path in FILES:
-        try:
-            data,_=read_json(cfg,path)
-            if not isinstance(data,dict):
-                raise ValueError("Archivio non leggibile")
-            snapshots[path]=data
-            origins[path]="GitHub"
-        except Exception as exc:
-            origins[path]=f"NON DISPONIBILE: {exc}"
+    if not cfg.get("token"):
+        st.warning("GitHub non collegato: il backup completo non può essere "
+                   "creato da archivi che non sono stati riletti dal repository.")
+    else:
+        for path in FILES:
+            try:
+                data,_=read_json(cfg,path)
+                if not isinstance(data,dict):
+                    raise ValueError("Archivio non leggibile")
+                snapshots[path]=data
+                origins[path]="GitHub"
+            except Exception as exc:
+                origins[path]=f"NON DISPONIBILE: {exc}"
     if len(snapshots)==len(FILES):
         archive=_build_backup(snapshots,f'{cfg["owner"]}/{cfg["repo"]}')
         st.download_button(
