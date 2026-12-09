@@ -111,7 +111,7 @@ jobs:
           protected.query_params["import_data"]="1"
           protected.run()
           assert len(protected.exception)==0,[str(x.message) for x in protected.exception]
-          assert any("Accesso riservato" in str(getattr(x,"message","")) for x in protected.error)
+          assert any("Accesso riservato" in str(getattr(x,"message","")) or "Accesso riservato" in str(getattr(x,"value","")) for x in protected.error), [(str(x), getattr(x,"value",None)) for x in protected.error]
           page=AppTest.from_file("app.py",default_timeout=110)
           page.query_params["import_data"]="1"
           page.session_state["staff_authenticated"]=True
