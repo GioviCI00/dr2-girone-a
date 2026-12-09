@@ -1,0 +1,51 @@
+name: DR2 v36 test formula, import and syntax
+on:
+  push:
+    branches:
+      - feature/v36-postseason-power-quarters
+    paths:
+      - '.github/workflows/test-v36.yml'
+      - '*.py'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install runtime dependencies for tests
+        run: python -m pip install pandas streamlit
+      - name: Validate syntax
+        run: python -m py_compile app.py dr2_postseason_core.py dr2_postseason_ui.py dr2_power_tables_v36.py dr2_quarters_import_v36.py dr2_playoff_simulator.py dr2_regional_dashboard.py dr2_team_profile_ui.py dr2_import_center.py
+      - name: Validate FIP formula and playout schedules
+        run: python dr2_postseason_core.py
+      - name: Validate ranking and safe quarter importer
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          from dr2_power_tables_v36 import test_table
+          from dr2_quarters_import_v36 import missing_games,validate
+          from dr2_postseason_ui import render_playoff_bracket,render_playout_lab
+          assert test_table()
+          match={"Girone":"Girone B","Giornata":1,"ID_Partita":"B01_1",
+                 "Stato":"Giocata","Casa":"Squadra A","Trasferta":"Squadra B",
+                 "Punti_Casa":70,"Punti_Trasferta":60}
+          df=pd.DataFrame([match])
+          empty=lambda mid: {"quarters_home":[0,0,0,0],"quarters_away":[0,0,0,0]}
+          template=missing_games(df,empty)
+          assert len(template)==1
+          v=template.copy()
+          v.loc[0,["P1_Casa","P2_Casa","P3_Casa","P4_Casa"]]=[15,15,20,20]
+          v.loc[0,["P1_Ospite","P2_Ospite","P3_Ospite","P4_Ospite"]]=[10,20,15,15]
+          accepted,errors=validate(v,df,empty)
+          assert not errors,errors
+          assert accepted["B01_1"]["quarters_home"]==[15,15,20,20]
+          assert accepted["B01_1"]["quarters_away"]==[10,20,15,15]
+          v.loc[0,"P4_Casa"]=21
+          bad,errors=validate(v,df,empty)
+          assert not bad and errors
+          print("OK: 33 squadre, calendario andata/ritorno, classifica Elo, CSV validated")
+          PY
