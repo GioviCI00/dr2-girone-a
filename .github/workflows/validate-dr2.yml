@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Compila il sito e i moduli
-        run: python -m py_compile app.py dr2_regional_dashboard.py dr2_playoff_simulator.py dr2_team_profile_ui.py dr2_import_center.py dr2_postseason_core.py dr2_postseason_ui.py dr2_power_tables_v36.py dr2_quarters_import_v36.py dr2_quarter_insights_v37.py dr2_match_center_v38.py dr2_records_milestones_v39.py dr2_matchup_lab_v40.py dr2_power_forecast_v41.py dr2_results_import_v411.py dr2_results_ocr_v412.py dr2_results_ocr_v413.py dr2_scorers_bc_v42.py
+        run: python -m py_compile app.py dr2_regional_dashboard.py dr2_playoff_simulator.py dr2_team_profile_ui.py dr2_import_center.py dr2_postseason_core.py dr2_postseason_ui.py dr2_power_tables_v36.py dr2_quarters_import_v36.py dr2_quarter_insights_v37.py dr2_match_center_v38.py dr2_records_milestones_v39.py dr2_matchup_lab_v40.py dr2_power_forecast_v41.py dr2_results_import_v411.py dr2_results_ocr_v412.py dr2_results_ocr_v413.py dr2_scorers_bc_v42.py dr2_race_center_v43.py dr2_home_matchday_v44.py dr2_data_quality_v45.py dr2_postseason_forecast_v47.py
       - name: Verifica runtime gara ASSI - Aurora Brindisi
         shell: bash
         run: |
@@ -159,4 +159,42 @@ jobs:
           detail=site.load_match_details_store()["C03_2230"]
           assert detail["quarters_home"]==[13,31,22,29]
           print("OK v42: import, sicurezza, archivio vuoto, A intatto")
+          PY
+
+      - name: Test full upgrade v43 v44 v45 v47
+        shell: bash
+        run: |
+          python - <<'PY'
+          from dr2_race_center_v43 import test_race_center
+          from dr2_home_matchday_v44 import test_home_matchday
+          from dr2_data_quality_v45 import test_data_quality
+          from dr2_postseason_forecast_v47 import test_postseason_forecast
+          from streamlit.testing.v1 import AppTest
+          assert test_race_center()
+          assert test_home_matchday()
+          assert test_data_quality()
+          assert test_postseason_forecast()
+          app=AppTest.from_file("app.py",default_timeout=120).run()
+          assert not app.exception,[str(e.message) for e in app.exception]
+          tabs=[str(t.label) for t in app.tabs]
+          for item in ("🏠 Home", "🏁 Race Center", "🎯 Post-season Forecast 2.0",
+                       "📅 Matchday Hub", "🏆 Playoff Lab", "🛡️ Playout Lab"):
+              assert item in tabs,(item,tabs)
+          forecast=[b for b in app.button if b.key=="pf47_run"]
+          assert len(forecast)==1
+          forecast[0].click().run()
+          assert not app.exception,[str(e.message) for e in app.exception]
+          for match in ("?data_quality=1","?data_quality=1&x=2"):
+              protected=AppTest.from_file("app.py",default_timeout=110)
+              protected.query_params["data_quality"]="1"
+              protected.run()
+              assert not protected.exception,[str(e.message) for e in protected.exception]
+              assert len(protected.error)>0, "Data Quality must be staff only"
+          staff=AppTest.from_file("app.py",default_timeout=110)
+          staff.query_params["data_quality"]="1"
+          staff.session_state["staff_authenticated"]=True
+          staff.run()
+          assert not staff.exception,[str(e.message) for e in staff.exception]
+          assert any(b.key=="dq45_history" for b in staff.button)
+          print("OK v43-v47: Race, Home, Matchday, Data Quality and forecast")
           PY
