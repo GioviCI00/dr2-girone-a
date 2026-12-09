@@ -1,0 +1,27 @@
+name: Full upgrade v43-v47 fast tests
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'dr2_race_center_v43.py'
+      - 'dr2_home_matchday_v44.py'
+      - 'dr2_data_quality_v45.py'
+      - 'dr2_postseason_forecast_v47.py'
+      - '.github/workflows/test-full-upgrade.yml'
+  workflow_dispatch:
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas streamlit
+      - name: Test rules, navigation calculations and end-to-end playoff model
+        run: |
+          python dr2_race_center_v43.py
+          python dr2_home_matchday_v44.py
+          python dr2_data_quality_v45.py
+          python dr2_postseason_forecast_v47.py
