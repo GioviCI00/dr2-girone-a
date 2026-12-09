@@ -234,8 +234,16 @@ def match_tokens_v412(tokens, width, height, fixtures, source, aliases, generic)
                                  key=lambda w: (w["y"],w["x"])),
                  "y": (current["y"]+nxt["y"])/2,
                  "text": current["text"]+" "+nxt["text"]}
+        # Only recover a genuinely missing wrapped name. Without this guard,
+        # two legitimate adjacent team rows may be mistaken for SAME-LINE
+        # labels, causing the period/score columns to be discarded.
+        existing = {
+            m["team"]
+            for original in (current, nxt)
+            for m in _detect_mentions(original, teams, aliases, generic)
+        }
         for m in _detect_mentions(combo, teams, aliases, generic):
-            if m["score"] >= .95:
+            if m["score"] >= .95 and m["team"] not in existing:
                 mentions.append(m)
 
     proposals = []
