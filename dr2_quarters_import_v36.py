@@ -102,7 +102,7 @@ def render_quarter_import(games_df,detail_getter,save_many):
         return
     st.dataframe(template[BASE_COLS],hide_index=True,use_container_width=True)
     st.download_button("⬇️ Scarica CSV delle gare mancanti",
-                       data=("\ufeff"+template.to_csv(index=False,sep=";")).encode("utf-8-sig"),
+                       data=template.to_csv(index=False,sep=";").encode("utf-8-sig"),
                        file_name="DR2_BC_parziali_mancanti.csv",mime="text/csv")
     upload=st.file_uploader("Carica CSV compilato",type=["csv"],key="q36_file")
     if upload is None:
