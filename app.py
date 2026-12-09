@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v41-3-sofascore-import"
+DATA_VERSION = "2026-12-10-v42-scorers-bc"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -1094,6 +1094,69 @@ def save_match_detail_persistent(match_id: str, detail_payload: dict) -> tuple[b
     )
     ok, msg = _github_put_json_file(cfg, DETAILS_PATH, store, f"Aggiorna dettagli partita {match_id}")
     return ok, msg, store
+
+
+def load_scorers_bc_store() -> dict:
+    """Optional independent points-only store; never rewrites detailed box scores."""
+    from dr2_scorers_bc_v42 import SCORER_PATH
+    cfg = _get_github_config()
+    if cfg["token"]:
+        try:
+            data, _ = _github_get_json_file(cfg, SCORER_PATH)
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+    local = Path(SCORER_PATH)
+    if local.is_file():
+        try:
+            data = json.loads(local.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else {}
+        except (ValueError, OSError):
+            pass
+    return {}
+
+
+def _save_scorers_bc_bulk(rows: list[dict], replace=False) -> tuple[bool, str]:
+    """Refresh official scores and existing scorers before one GitHub JSON commit."""
+    if not st.session_state.get("staff_authenticated", False):
+        return False, "Accesso riservato allo Staff."
+    cfg = _get_github_config()
+    if not cfg["token"]:
+        return False, "GITHUB_TOKEN non configurato: nessun dato pubblicato."
+    try:
+        from dr2_scorers_bc_v42 import SCORER_PATH, validate
+        current, _ = _github_get_json_file(cfg, SCORER_PATH)
+        overrides, _ = _github_get_json_file(cfg, OVERRIDES_PATH)
+        live_games = apply_overrides_to_df(build_games_df(), overrides)
+        accepted, errors, already = validate(rows, live_games, current, replace)
+        if errors:
+            return False, "Dati incoerenti: " + "; ".join(errors[:8])
+        if not accepted:
+            return True, f"Nessun cambiamento ({len(already)} tabellini già presenti)."
+        new_store = {**current}
+        for (mid, side), item in accepted.items():
+            previous = dict(new_store.get(mid, {}))
+            previous[side] = item["players"]
+            sources = dict(previous.get("sources", {}))
+            sources[side] = item["source"]
+            previous["sources"] = sources
+            previous["IMPORT_LEVEL"] = "points_only"
+            new_store[mid] = previous
+        ok, message = _github_put_json_file(
+            cfg, SCORER_PATH, new_store,
+            f"Import Marcatori B/C: {len(accepted)} tabellini squadra verificati"
+        )
+        if not ok:
+            return False, message
+        st.session_state["scorers_bc_store"] = new_store
+        Path(SCORER_PATH).write_text(
+            json.dumps(new_store, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8"
+        )
+        return True, f"Pubblicati {len(accepted)} tabellini squadra su GitHub."
+    except Exception as exc:
+        return False, f"Import Marcatori B/C interrotto: {exc}"
 
 
 def apply_overrides_to_df(df: pd.DataFrame, overrides: dict[str, dict]) -> pd.DataFrame:
@@ -5647,6 +5710,10 @@ def render_match_detail_page(
     )
     st.markdown(res_table_html, unsafe_allow_html=True)
 
+    if girone in ("Girone B", "Girone C"):
+        from dr2_scorers_bc_v42 import render_match_points
+        render_match_points(g, st.session_state.get("scorers_bc_store", {}))
+
     # Match Center 2.0: analisi esclusivamente sui dati già registrati.
     # Il pannello esistente di modifica tabellini rimane invariato.
     from dr2_match_center_v38 import render_match_center
@@ -6147,6 +6214,12 @@ def render_girone_scorers_leaderboard(
     logo_html_map: dict[str, str],
 ) -> None:
     st.markdown(STANDINGS_CSS, unsafe_allow_html=True)
+    if girone in ("Girone B", "Girone C"):
+        from dr2_scorers_bc_v42 import render_scoring_board
+        render_scoring_board(
+            girone, games_df, st.session_state.get("scorers_bc_store", {})
+        )
+        return
     st.subheader(f"🏅 Classifica Marcatori — {girone}")
     st.caption("Clicca sul nome del giocatore per aprire la sua scheda stagionale oppure sulla squadra per aprire il roster.")
 
@@ -6908,15 +6981,22 @@ def render_team_detail_page(
     from dr2_quarter_insights_v37 import render_team_quarter_profile
     render_team_quarter_profile(team_name, games_df, _get_match_detail)
 
-    # 1) Tabella Statistiche Giocatori con ordinamento interattivo
-    player_stats = compute_team_player_season_stats(team_name, games_df)
-    _render_sortable_season_stats_table(
-        team_name=team_name,
-        player_stats=player_stats,
-        key_prefix=f"tp_{team_name}",
-        title="📊 Statistiche Giocatori (Clicca sul nome per aprire la scheda)",
-        subtitle="Stagione Regolare",
-    )
+    # 1) Dati per livello: A=schede tecniche, B/C=solo punti verificati.
+    if girone in ("Girone B", "Girone C"):
+        from dr2_scorers_bc_v42 import render_scoring_board
+        render_scoring_board(
+            girone, games_df,
+            st.session_state.get("scorers_bc_store", {}), team=team_name,
+        )
+    else:
+        player_stats = compute_team_player_season_stats(team_name, games_df)
+        _render_sortable_season_stats_table(
+            team_name=team_name,
+            player_stats=player_stats,
+            key_prefix=f"tp_{team_name}",
+            title="📊 Statistiche Giocatori (Clicca sul nome per aprire la scheda)",
+            subtitle="Stagione Regolare",
+        )
 
     # 2) Calendario e Risultati della Squadra
     team_games = games_df[
@@ -7446,6 +7526,12 @@ def render_staff_sidebar(games_df: pd.DataFrame) -> None:
             st.query_params["import_data"] = "1"
             st.rerun()
 
+        if st.button("🏀 Import Marcatori B/C · Solo punti", use_container_width=True,
+                     key="sc42_sidebar"):
+            st.query_params.clear()
+            st.query_params["scorers_import"] = "1"
+            st.rerun()
+
         if st.button("📋 Carica parziali Gironi B/C (CSV)", use_container_width=True,
                      key="staff_open_quarters_v36"):
             st.query_params.clear()
@@ -7666,6 +7752,8 @@ def main() -> None:
         st.session_state["match_details_store"] = load_match_details_store()
 
     games_df = load_full_games_df()
+    if "scorers_bc_store" not in st.session_state:
+        st.session_state["scorers_bc_store"] = load_scorers_bc_store()
     logo_html_map = build_team_logo_html_map(GITHUB_RAW_BASE)
 
     render_staff_sidebar(games_df)
@@ -7711,6 +7799,17 @@ def main() -> None:
         render_results_screenshot_import(
             games_df, _get_match_detail, _ri411_save_bulk,
         )
+        return
+
+    if str(st.query_params.get("scorers_import", "") or "").strip() == "1":
+        if not st.session_state.get("staff_authenticated", False):
+            st.error("Accesso riservato allo staff.")
+            return
+        if st.button("← Torna al campionato", key="sc42_back"):
+            st.query_params.clear()
+            st.rerun()
+        from dr2_scorers_bc_v42 import render_import
+        render_import(games_df, load_scorers_bc_store, _save_scorers_bc_bulk)
         return
 
     if str(st.query_params.get("quarters_center", "") or "").strip() == "1":
