@@ -7562,8 +7562,9 @@ def main() -> None:
 
     thirds_board = compute_thirds_standings(games_df)
 
-    tab_a, tab_b, tab_c, tab_scout, tab_stats = st.tabs(
-        ["🏆 Girone A", "🏆 Girone B", "🏆 Girone C", "🎯 Scouting Pre-Gara", "📊 Stats Center"]
+    tab_a, tab_b, tab_c, tab_scout, tab_stats, tab_playoff = st.tabs(
+        ["🏆 Girone A", "🏆 Girone B", "🏆 Girone C", "🎯 Scouting Pre-Gara",
+         "📊 Stats Center", "🧩 Playoff Lab"]
     )
     for tab, girone_name in ((tab_a, "Girone A"), (tab_b, "Girone B"), (tab_c, "Girone C")):
         with tab:
@@ -7603,6 +7604,13 @@ def main() -> None:
 
         render_regional_dashboard(
             games_df, boards, rating_data, dashboard_logo_getter
+        )
+
+    with tab_playoff:
+        from dr2_playoff_simulator import render_playoff_simulator
+        render_playoff_simulator(
+            games_df, compute_standings, compute_thirds_standings,
+            list(GIRONI_TEAMS.keys())
         )
 
 
