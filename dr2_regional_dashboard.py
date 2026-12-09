@@ -143,23 +143,85 @@ def ranking(rows, metric, logo_getter):
         st.query_params["team"] = choice
         st.rerun()
 
-def elo_tab(rows, rating_data, scope):
-    st.markdown('<div class="d34-section"><div class="d34-kicker">Rating Elo · per girone</div>'
-                '<div class="d34-heading">Power Rating</div>'
-                '<div class="d34-muted">Il Rating è relativo al singolo girone: non costituisce una classifica tecnica regionale assoluta.</div></div>',unsafe_allow_html=True)
+def elo_tab(rows, rating_data, scope, logo_getter):
+    """Power Ranking visuale nello Stats Center, senza confrontare gironi diversi."""
+    st.markdown(
+        '<div class="d34-section"><div class="d34-kicker">Elo Analytics · per girone</div>'
+        '<div class="d34-heading">🏆 Power Ranking</div>'
+        '<div class="d34-muted">Podio e variazioni Elo, con possibilità di confrontare le curve storiche. '
+        'Il Rating è relativo al singolo girone.</div></div>', unsafe_allow_html=True)
     groups=["Girone A","Girone B","Girone C"] if scope=="Tutti i gironi" else [scope]
-    group=st.selectbox("Girone per il Rating",groups,key=f"d34_elo_{scope}")
+    group=st.selectbox("Seleziona girone per il Rating",groups,key=f"d35_elo_group_{scope}")
     filtered=sorted([r for r in rows if r["Girone"]==group],
                     key=lambda r:(-r["Elo"],-r["G"],r["Squadra"]))
     if not filtered:
-        st.info("Nessun dato con questo filtro.")
+        st.info("Nessuna squadra nel filtro. Prova a ridurre il minimo di gare.")
         return
     delta=rating_data.get("last_delta",{})
     played=rating_data.get("played_count",{})
-    st.dataframe(pd.DataFrame([{"#":i,"Squadra":r["Squadra"],"G":int(played.get(r["Squadra"],0)),
-                              "Elo":r["Elo"],"Variazione":fmt(delta.get(r["Squadra"],0),signed=True)}
-                              for i,r in enumerate(filtered,1)]),
-                 hide_index=True,use_container_width=True)
+    history=rating_data.get("history",{})
+    podium_cols=st.columns(3,gap="small")
+    for pos,r in enumerate(filtered[:3],1):
+        with podium_cols[pos-1]:
+            with st.container(border=True):
+                st.caption(f"#{pos} · {group}")
+                image_col,info_col=st.columns([1,2.4],vertical_alignment="center",gap="small")
+                with image_col:
+                    logo(r["Squadra"],logo_getter)
+                with info_col:
+                    st.markdown(
+                        f'<div class="d34-score">{r["Elo"]:.1f}</div>',
+                        unsafe_allow_html=True)
+                    dr=delta.get(r["Squadra"],0)
+                    color="#60e6ad" if dr>0 else "#fda4af" if dr<0 else "#b8cbdc"
+                    st.markdown(
+                        f'<div style="font-size:13px;font-weight:900;color:{color}">'
+                        f'{fmt(dr,signed=True) if r["G"] else "—"}</div>',
+                        unsafe_allow_html=True)
+                st.markdown(f'<div class="d34-team">{html.escape(r["Squadra"])}</div>',
+                            unsafe_allow_html=True)
+                st.caption(f'{r["G"]} gare · variazione ultima giornata')
+                if st.button("Apri squadra",key=f"d35_rank_open_{group}_{r['Squadra']}",
+                             use_container_width=True):
+                    st.query_params.clear()
+                    st.query_params["team"]=r["Squadra"]
+                    st.rerun()
+    st.markdown("#### Graduatoria completa")
+    st.dataframe(pd.DataFrame([
+        {"#":i,"Squadra":r["Squadra"],"Gare":int(played.get(r["Squadra"],0)),
+         "Rating Elo":r["Elo"],"Δ ultima":fmt(delta.get(r["Squadra"],0),signed=True)}
+        for i,r in enumerate(filtered,1)
+    ]), hide_index=True,use_container_width=True)
+    selection=st.multiselect("Confronta l'evoluzione di massimo tre squadre",
+                             [r["Squadra"] for r in filtered],
+                             default=[filtered[0]["Squadra"]],
+                             max_selections=3,key=f"d35_compare_{group}")
+    chart_data=[
+        {"Squadra":name,"Giornata":int(h["giornata"]),"Rating":float(h["rating"])}
+        for name in selection for h in history.get(name,[])
+    ]
+    if chart_data:
+        chart=pd.DataFrame(chart_data)
+        low=float(chart["Rating"].min())
+        high=float(chart["Rating"].max())
+        pad=max(4.0,(high-low)*.20)
+        st.vega_lite_chart(chart,{
+            "height":295,"mark":{"type":"line","strokeWidth":3,
+                                 "point":{"filled":True,"size":70}},
+            "encoding":{
+                "x":{"field":"Giornata","type":"quantitative",
+                     "axis":{"title":"Giornata","tickMinStep":1,"labelColor":"#b3cde3"}},
+                "y":{"field":"Rating","type":"quantitative",
+                     "scale":{"domain":[math.floor(low-pad),math.ceil(high+pad)],"zero":False},
+                     "axis":{"title":"Rating Elo","labelColor":"#b3cde3","gridColor":"#2d4763"}},
+                "color":{"field":"Squadra","type":"nominal",
+                         "legend":{"orient":"bottom","labelColor":"#c4d9eb"}},
+                "tooltip":[{"field":"Squadra"},{"field":"Giornata","type":"quantitative"},
+                           {"field":"Rating","type":"quantitative","format":".1f"}]
+            },"config":{"view":{"stroke":None}}
+        },use_container_width=True)
+    st.caption("I grafici usano una scala verticale adattiva; il Rating Elo non determina "
+               "direttamente le posizioni in classifica o la qualificazione ai playoff.")
 
 def render_regional_dashboard(games_df, boards, rating_data, logo_getter):
     """Statistical dashboard; no mutation and no new persistent data."""
@@ -197,4 +259,4 @@ def render_regional_dashboard(games_df, boards, rating_data, logo_getter):
         ranking(ordered(included,"Forma recente"),"Forma recente",logo_getter)
         st.caption("La forma conta le vittorie nelle ultime cinque gare disponibili, "
                    "che possono essere meno di cinque.")
-    with t5: elo_tab(included,rating_data,scope)
+    with t5: elo_tab(included,rating_data,scope,logo_getter)
