@@ -161,44 +161,11 @@ def line_scores(line, width):
 
 
 def match_tokens(tokens, width, height, fixtures, source):
-    """Recognize fixture by BOTH team names; canonical calendar sets home/away."""
-    teams = {str(f["Casa"]) for f in fixtures} | {str(f["Trasferta"]) for f in fixtures}
-    lines = lines_from_tokens(tokens)
-    anchors = []
-    for line in lines:
-        team, conf = identify_team(line["text"], teams)
-        if team:
-            anchors.append({"team": team, "y": line["y"], "conf": conf,
-                            "scores": line_scores(line, width), "line": line})
-    proposals = []
-    for f in fixtures:
-        homes = [a for a in anchors if a["team"] == str(f["Casa"])]
-        aways = [a for a in anchors if a["team"] == str(f["Trasferta"])]
-        pairs = [(abs(a["y"]-b["y"]), a, b) for a in homes for b in aways
-                 if a is not b and abs(a["y"]-b["y"]) <= max(95, height*.13)]
-        if not pairs:
-            continue
-        _, home, away = min(pairs, key=lambda item: item[0])
-        hp = home["scores"]; ap = away["scores"]
-        row = {k: None for k in SCORES+PERIODS+EXTRA}
-        row.update({"Importa": hp["final"] is not None and ap["final"] is not None,
-                    "ID_Partita": str(f["ID_Partita"]), "Fonte": source})
-        row["Punti_Casa"], row["Punti_Trasferta"] = hp["final"], ap["final"]
-        for side, data in (("C", hp), ("T", ap)):
-            if data["quarters"] is not None:
-                for q, val in enumerate(data["quarters"], 1):
-                    row[f"Q{q}_{side}"] = val
-                row[f"OT_{side}"] = data["ot"]
-        notes = []
-        if home["y"] > away["y"]:
-            notes.append("Ordine visivo invertito: controlla casa/ospite")
-        if hp["final"] is None or ap["final"] is None:
-            notes.append("Finale incompleto: correggi")
-        if hp["quarters"] is None or ap["quarters"] is None:
-            notes.append("Parziali non riconosciuti: puoi inserire solo il finale")
-        row["Nota"] = "; ".join(notes) or "Quarti e finale coerenti (verifica comunque)"
-        proposals.append(row)
-    return proposals, lines
+    """Spatial OCR v41.2: handles vertical score rows and horizontal detail layout."""
+    from dr2_results_ocr_v412 import match_tokens_v412
+    return match_tokens_v412(
+        tokens, width, height, fixtures, source, ALIASES, GENERIC
+    )
 
 
 def _is_int(v):
@@ -306,20 +273,23 @@ def verify_rows(frame, games_df, detail_getter, allow_changes=False):
     return accepted, problems, unchanged
 
 
-def _ocr_image(blob):
-    # Reuse the local OCR engine from the existing FIP Import Center.
+def _ocr_image(blob, enhanced=False):
+    """Two distinct OCR views: normal sparse text; enhanced single block fallback."""
     from dr2_import_center import _image, _ocr
+    from PIL import ImageEnhance, ImageOps, ImageFilter
     image = _image(blob)
     w, h = image.size
     if w*h > 22000000:
         raise ValueError("Immagine troppo grande (massimo 22 megapixel).")
-    # Upscale small mobile screenshots, keeping coordinate system consistent.
-    if w < 850:
-        from PIL import ImageEnhance
-        scale = min(2, 1400 / w)
+    # Upscale small phone screenshots to read small quarter digits.
+    if w < 1100:
+        scale = min(2.5, 1450 / max(w, 1))
         image = image.resize((round(w*scale), round(h*scale)))
-        image = ImageEnhance.Contrast(image).enhance(1.35)
-    tokens = _ocr(image, psm=11)
+    if enhanced:
+        image = ImageOps.autocontrast(ImageOps.grayscale(image)).convert("RGB")
+        image = ImageEnhance.Contrast(image).enhance(1.5)
+        image = image.filter(ImageFilter.UnsharpMask(radius=1, percent=120))
+    tokens = _ocr(image, psm=6 if enhanced else 11)
     return tokens, image.width, image.height
 
 
@@ -410,13 +380,46 @@ def render_results_screenshot_import(games_df, detail_getter, save_many):
             try:
                 tokens, width, height = _ocr_image(f.getvalue())
                 proposals, lines = match_tokens(tokens, width, height, fixtures, f.name)
-                drafts.extend(proposals)
-                logs.append((f.name, f"{len(proposals)} partite associate", [
-                    line["text"] for line in lines
-                ]))
+                attempts = [("OCR principale", proposals, lines)]
+                # Retry preprocessed image only when the primary OCR did not
+                # recover a usable score, keeping the safe cross-pass merge.
+                if not proposals or not any(p.get("Importa") for p in proposals):
+                    more_tokens, mw, mh = _ocr_image(f.getvalue(), enhanced=True)
+                    retry, retry_lines = match_tokens(
+                        more_tokens, mw, mh, fixtures, f.name
+                    )
+                    attempts.append(("OCR migliorato", retry, retry_lines))
+                per_image, contradictions = _merge_proposals(
+                    [p for _,rows,_ in attempts for p in rows]
+                )
+                drafts.extend(per_image)
+                for warning in contradictions:
+                    logs.append((f.name, warning, []))
+                all_text = [
+                    f"--- {label} ---\\n" + "\\n".join(l["text"] for l in ls)
+                    for label, _, ls in attempts
+                ]
+                logs.append((
+                    f.name, f"{len(per_image)} partite associate",
+                    all_text
+                ))
             except Exception as exc:
                 logs.append((f.name, f"OCR non riuscito: {exc}", []))
         combined, warnings = _merge_proposals(drafts)
+        # When a specific round is selected, include unrecognized fixtures
+        # as unchecked editable rows; the user needn't add each game manually.
+        if day != "Tutte le giornate" and len(fixtures) <= 24:
+            present = {row["ID_Partita"] for row in combined}
+            for fixture in fixtures:
+                mid = str(fixture["ID_Partita"])
+                if mid not in present:
+                    blank = {k: None for k in SCORES+PERIODS+EXTRA}
+                    blank.update({
+                        "Importa": False, "ID_Partita": mid,
+                        "Fonte": "Non riconosciuta",
+                        "Nota": "OCR non ha associato questa partita: verificare",
+                    })
+                    combined.append(blank)
         st.session_state["ri411_draft"] = combined
         st.session_state["ri411_logs"] = logs
         st.session_state["ri411_warnings"] = warnings
