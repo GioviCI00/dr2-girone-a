@@ -3750,7 +3750,7 @@ def _render_dr2_power_rating(
         '<div class="lvl-dashboard-cards">'
         '<div class="lvl-dashboard-card gold">'
         '<div class="lvl-dashboard-label">Miglior Rating del girone</div>'
-        'f'<div class="lvl-dashboard-value">{max(float(ratings.get(r["squadra"], DR2_RATING_INITIAL)) for r in rows):.1f}</div>''
+        f'<div class="lvl-dashboard-value">{max(float(ratings.get(r["squadra"], DR2_RATING_INITIAL)) for r in rows):.1f}</div>'
         '<div class="lvl-dashboard-sub">Valore più alto tra le squadre del girone; non confrontabile in assoluto con altri gironi</div>'
         '</div>'
         '<div class="lvl-dashboard-card cyan">'
