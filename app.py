@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-09-v36.2-postseason-section"
+DATA_VERSION = "2026-12-09-v37-quarter-insights"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -6882,6 +6882,9 @@ def render_team_detail_page(
 
     _tp32_render_analytics(team_name, girone, games_df, board)
 
+    from dr2_quarter_insights_v37 import render_team_quarter_profile
+    render_team_quarter_profile(team_name, games_df, _get_match_detail)
+
     # 1) Tabella Statistiche Giocatori con ordinamento interattivo
     player_stats = compute_team_player_season_stats(team_name, games_df)
     _render_sortable_season_stats_table(
@@ -7649,7 +7652,8 @@ def main() -> None:
             )
 
         render_regional_dashboard(
-            games_df, boards, rating_data, dashboard_logo_getter, logo_html_map
+            games_df, boards, rating_data, dashboard_logo_getter,
+            logo_html_map, _get_match_detail
         )
 
     with tab_postseason:
