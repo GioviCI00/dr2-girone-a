@@ -271,6 +271,13 @@ def verify_rows(frame, games_df, detail_getter, allow_changes=False):
         old_result = (str(game.Stato).strip().lower() == "giocata"
                       and (int(game.Punti_Casa), int(game.Punti_Trasferta)) != (home, away))
         old_quarters = _existing_quarters(detail_getter(mid))
+        if old_quarters and not quarters:
+            if (sum(old_quarters[0])+old_quarters[2] != home
+                    or sum(old_quarters[1])+old_quarters[3] != away):
+                problems.append(
+                    f"{mid}: il nuovo finale contraddice i quarti già registrati; "
+                    "carica anche i nuovi parziali.")
+                continue
         qconflict = bool(quarters and old_quarters and old_quarters != (
             quarters["quarters_home"], quarters["quarters_away"],
             quarters["ot_home"], quarters["ot_away"]))
@@ -334,8 +341,9 @@ def _merge_proposals(proposals):
                 if previous.get(k) is None:
                     previous[k] = row.get(k)
             previous["Fonte"] = f'{previous["Fonte"]}, {row["Fonte"]}'
-            previous["Importa"] = (previous["Punti_Casa"] is not None
-                                   and previous["Punti_Trasferta"] is not None)
+            if "discordante" not in previous["Nota"]:
+                previous["Importa"] = (previous["Punti_Casa"] is not None
+                                       and previous["Punti_Trasferta"] is not None)
     return list(by_id.values()), warnings
 
 
@@ -384,6 +392,7 @@ def render_results_screenshot_import(games_df, detail_getter, save_many):
     if st.session_state.get("ri411_signature") != signature:
         st.session_state.pop("ri411_draft", None)
         st.session_state.pop("ri411_logs", None)
+        st.session_state.pop("ri411_warnings", None)
         st.session_state["ri411_signature"] = signature
         st.session_state["ri411_revision"] = st.session_state.get("ri411_revision", 0)+1
 
