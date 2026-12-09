@@ -17,3 +17,28 @@ jobs:
           python-version: '3.11'
       - name: Compila il sito e i moduli
         run: python -m py_compile app.py dr2_regional_dashboard.py dr2_playoff_simulator.py dr2_team_profile_ui.py dr2_import_center.py dr2_postseason_core.py dr2_postseason_ui.py dr2_power_tables_v36.py dr2_quarters_import_v36.py
+      - name: Verifica runtime gara ASSI - Aurora Brindisi
+        shell: bash
+        run: |
+          python -m pip install pandas streamlit
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          at=AppTest.from_file("app.py",default_timeout=90).run()
+          assert len(at.exception)==0, [x.message for x in at.exception]
+          import app
+          games=app.load_full_games_df()
+          game=games.loc[games["ID_Partita"]=="C03_2230"]
+          assert len(game)==1
+          game=game.iloc[0]
+          assert game["Girone"]=="Girone C"
+          assert int(game["Giornata"])==3
+          assert game["Casa"]=="ASD ASSI BASKET BRINDISI"
+          assert game["Trasferta"]=="A.POL.DIL.AURORA BRINDISI"
+          assert int(game["Punti_Casa"])==95
+          assert int(game["Punti_Trasferta"])==64
+          detail=app.load_match_details_store()["C03_2230"]
+          assert detail["quarters_home"]==[13,31,22,29]
+          assert detail["quarters_away"]==[24,13,14,13]
+          print("OK: C03_2230 | ASSI Brindisi 95 - Aurora Brindisi 64 | quarti verificati")
+          PY
+
