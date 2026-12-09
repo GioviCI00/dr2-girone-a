@@ -17374,16 +17374,16 @@
   },
   "C03_2230": {
     "quarters_home": [
-      24,
-      13,
-      14,
-      13
-    ],
-    "quarters_away": [
       13,
       31,
       22,
       29
+    ],
+    "quarters_away": [
+      24,
+      13,
+      14,
+      13
     ],
     "ot_home": 0,
     "ot_away": 0
