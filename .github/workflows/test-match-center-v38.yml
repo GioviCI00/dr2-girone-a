@@ -1,0 +1,58 @@
+name: DR2 v38 Match Center QA
+on:
+  push:
+    branches:
+      - feature/v38-match-center-2
+    paths:
+      - '*.py'
+      - '.github/workflows/test-match-center-v38.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install runtime dependencies
+        run: python -m pip install pandas streamlit
+      - name: Python syntax and pure unit tests
+        run: |
+          python -m py_compile app.py dr2_match_center_v38.py dr2_quarter_insights_v37.py dr2_team_profile_ui.py dr2_regional_dashboard.py dr2_postseason_ui.py dr2_playoff_simulator.py dr2_import_center.py
+          python dr2_match_center_v38.py
+      - name: Verify actual games and full Streamlit match pages
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from streamlit.testing.v1 import AppTest
+          from dr2_match_center_v38 import analyze_periods,player_leaders
+          with open("dettagli_partite.json",encoding="utf-8") as f:
+              all_details=json.load(f)
+          # Full stats, only quarter scores, and the corrected home/away fixture.
+          examples=[
+              ("A03_1880",64,77,True),
+              ("B02_2114",65,85,False),
+              ("C03_2230",95,64,False),
+          ]
+          for mid,h,a,has_player_data in examples:
+              detail=all_details[mid]
+              check=analyze_periods(True,h,a,detail)
+              assert check["available"],(mid,check)
+              assert check["cumulative_home"][-1]==h,(mid,"home")
+              assert check["cumulative_away"][-1]==a,(mid,"away")
+              assert player_leaders(detail,"Casa",h)["with_boxscore"]==has_player_data
+          for game_id in ("A03_1880","B02_2114"):
+              at=AppTest.from_file("app.py",default_timeout=90)
+              at.query_params["match"]=game_id
+              at.run()
+              assert len(at.exception)==0,[(game_id,str(x.message)) for x in at.exception]
+              labels=[str(getattr(tab,"label","")) for tab in at.tabs]
+              for required in ("📈 Andamento","⚔️ Confronto per quarto","🏀 Protagonisti"):
+                  assert required in labels,(game_id,required,labels)
+          # No fictional chart for unplayed games.
+          empty={"quarters_home":[0]*4,"quarters_away":[0]*4}
+          assert not analyze_periods(False,0,0,empty)["available"]
+          print("OK: pages with full boxscores and only quarters; corrected fixture; future match")
+          PY
