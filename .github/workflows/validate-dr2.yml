@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Compila il sito e i moduli
-        run: python -m py_compile app.py dr2_regional_dashboard.py dr2_playoff_simulator.py dr2_team_profile_ui.py dr2_import_center.py dr2_postseason_core.py dr2_postseason_ui.py dr2_power_tables_v36.py dr2_quarters_import_v36.py dr2_quarter_insights_v37.py dr2_match_center_v38.py dr2_records_milestones_v39.py dr2_matchup_lab_v40.py dr2_power_forecast_v41.py dr2_results_import_v411.py dr2_results_ocr_v412.py dr2_results_ocr_v413.py dr2_scorers_bc_v42.py dr2_race_center_v43.py dr2_home_matchday_v44.py dr2_data_quality_v45.py dr2_postseason_forecast_v47.py dr2_player_profile_v48.py
+        run: python -m py_compile app.py dr2_regional_dashboard.py dr2_playoff_simulator.py dr2_team_profile_ui.py dr2_import_center.py dr2_postseason_core.py dr2_postseason_ui.py dr2_power_tables_v36.py dr2_quarters_import_v36.py dr2_quarter_insights_v37.py dr2_match_center_v38.py dr2_records_milestones_v39.py dr2_matchup_lab_v40.py dr2_power_forecast_v41.py dr2_results_import_v411.py dr2_results_ocr_v412.py dr2_results_ocr_v413.py dr2_scorers_bc_v42.py dr2_race_center_v43.py dr2_home_matchday_v44.py dr2_data_quality_v45.py dr2_postseason_forecast_v47.py dr2_player_profile_v48.py dr2_scouting_intelligence_v49.py
       - name: Verifica runtime gara ASSI - Aurora Brindisi
         shell: bash
         run: |
@@ -228,4 +228,32 @@ jobs:
           assert any("Scoring Only" in str(getattr(x,"value",""))
                      for x in bc.markdown)
           print("OK v48: full player page, deep links, B/C scoring-only and comparisons")
+          PY
+
+      - name: Test Scouting Intelligence v49
+        shell: bash
+        run: |
+          python - <<'PY'
+          from dr2_scouting_intelligence_v49 import (
+              test_tactical_scouting, build_report, _txt_report
+          )
+          from streamlit.testing.v1 import AppTest
+          assert test_tactical_scouting()
+          app=AppTest.from_file("app.py",default_timeout=125).run()
+          assert len(app.exception)==0,[str(x.message) for x in app.exception]
+          tabs=[str(t.label) for t in app.tabs]
+          for label in (
+              "📖 Lettura della sfida","⭐ Sorvegliati speciali",
+              "🎯 Ipotesi di piano gara","ℹ️ Fonti e limiti"
+          ):
+              assert label in tabs,(label,tabs)
+          assert any(x.key=="si49_download" for x in app.get("button")
+                     if getattr(x,"key",None)=="si49_download") or any(
+              "Scarica briefing" in str(getattr(x,"label",""))
+              for x in app.get("button")
+          ) or any("Scarica briefing" in str(getattr(x,"label",""))
+                   for x in app.get("get_button")), "Report export non visibile"
+          # Existing scouting team selection must be unchanged.
+          assert any(x.key=="scouting_opp_select" for x in app.selectbox)
+          print("OK v49: read-only narrative, evidence, watchlist and scouting UI")
           PY
