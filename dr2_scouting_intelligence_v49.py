@@ -172,9 +172,80 @@ def _pre_match(games_df,toritto,opponent):
     return subset.iloc[0].to_dict() if not subset.empty else None
 
 
+def _supplement_points_from_existing_bc_reports(
+    games_df, opponent, details, scorers, catalog
+):
+    """Use ONLY verified point totals from historical B/C boxscores already stored.
+
+    A legacy raw B/C roster is an alternate POINTS source, not a basis for
+    inferring technical statistics. It is ignored if the scorer-only archive
+    already has that team side. Match scores must be finalized and exact.
+    """
+    for game in games_df.to_dict("records"):
+        if (not _played(game) or
+                str(game.get("Girone","")) not in ("Girone B","Girone C")):
+            continue
+        mid=str(game["ID_Partita"])
+        home=str(game["Casa"])==opponent
+        away=str(game["Trasferta"])==opponent
+        if not (home or away):
+            continue
+        side="home" if home else "away"
+        from_scoring=scorers.get(mid,{})
+        if isinstance(from_scoring,dict) and from_scoring.get(side):
+            # This side is governed by the verified primary points archive.
+            continue
+        raw=details.get(mid,{})
+        roster=(raw.get("home_players" if home else "away_players",[])
+                if isinstance(raw,dict) else [])
+        if not isinstance(roster,list) or not roster:
+            continue
+        expected=_int(game["Punti_Casa"] if home else game["Punti_Trasferta"])
+        if expected is None:
+            continue
+        normalized=[]
+        seen=set()
+        for p in roster:
+            if not isinstance(p,dict):
+                normalized=[]
+                break
+            name=str(p.get("Giocatore","") or "").strip()
+            n=norm(name)
+            points=_int(p.get("PUN"))
+            if not name or not n or n in seen or points is None:
+                normalized=[]
+                break
+            seen.add(n)
+            normalized.append((name,n,points))
+        if not normalized or sum(p for _,_,p in normalized)!=expected:
+            continue
+        for name,n,points in normalized:
+            # Positive point production is an objective signal; zero-point
+            # old rosters do NOT certify an appearance.
+            if points==0 or "(n.e.)" in n:
+                continue
+            key=(opponent,n)
+            entry=catalog.setdefault(key,{
+                "player":name,"team":opponent,"group":str(game["Girone"]),
+                "level":"points","jersey":None,"games":[],
+            })
+            if any(g["id"]==mid for g in entry["games"]):
+                continue
+            entry["games"].append({
+                "id":mid,"round":int(game["Giornata"]),
+                "pts":points,"team_score":expected,
+            })
+    for (team,_),entry in catalog.items():
+        if team==opponent:
+            entry["games"].sort(key=lambda g:(g["round"],g["id"]))
+
+
 def player_watchlist(games_df, opponent, details, scorers, minimum=1):
     """Player strengths are only scoring/production profiles, never tactical skills."""
     catalog=collect_catalog(games_df,details,scorers)
+    _supplement_points_from_existing_bc_reports(
+        games_df,opponent,details,scorers,catalog
+    )
     players=[v for (team,_),v in catalog.items()
              if team==opponent and len(v["games"])>=minimum]
     watched=[]
@@ -404,6 +475,8 @@ def build_report(games_df,toritto,opponent,details,scorers):
         "I canestri da tre realizzati non danno la percentuale senza i tentativi.",
         "I parziali non dimostrano schemi, ritmo, zona, pressing o cause del calo.",
         "B/C: se sono presenti soltanto i punti, nessuna conclusione su tiri o minuti.",
+        "I referti storici B/C già salvati sono usati solo per i punti "
+        "quando la somma dei giocatori coincide con il risultato finale.",
     ]
     n_player=len(watch)
     if opp["n"]<3:
