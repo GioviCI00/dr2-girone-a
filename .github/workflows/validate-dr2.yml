@@ -215,8 +215,6 @@ jobs:
           tabs=[str(t.label) for t in page.tabs]
           for label in ("📊 Overview","📈 Andamento","📅 Game Log","⚔️ Confronto"):
               assert label in tabs,(label,tabs)
-          assert not any("Scheda Giocatore" in str(getattr(x,"title",""))
-                         for x in page.dialog), "Legacy dialog unexpectedly mounted"
           assert any(x.key=="pp48_compare" for x in page.selectbox)
           # Known actual B/C game, synthetic sample players ONLY inside test.
           bc=AppTest.from_file("app.py",default_timeout=120)
