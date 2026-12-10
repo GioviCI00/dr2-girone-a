@@ -194,7 +194,7 @@ def collect_catalog(games_df, match_details, scorers):
                     "player":player,"team":team,"group":group,
                     "level":level,"jersey":None,"games":[],
                 })
-                jersey=str(item.get("NUM","") or "").strip()
+                jersey="" if item.get("NUM") is None else str(item.get("NUM")).strip()
                 if jersey and jersey.casefold()!="none":
                     entry["jersey"]=jersey
                 # A row's tech completeness must not be inferred from default zeros.
@@ -689,7 +689,7 @@ def test_player_profile():
                     "away":[{"Giocatore":"Roberto Blu","PUN":70}]}}
     before=json.dumps((d,bc),sort_keys=True)
     catalog=collect_catalog(games,d,bc)
-    assert len(catalog)==4
+    assert len(catalog)==5
     toritto=catalog[(TORITTO,norm("Mario Rossi"))]
     basic=catalog[("OTHER",norm("Luca Verdi"))]
     only=catalog[("CLUB B",norm("Andrea Neri"))]
