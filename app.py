@@ -7039,17 +7039,15 @@ def _compute_team_quarter_profile(team_name: str, games_df: pd.DataFrame) -> dic
     n_q = 0
     pf_q = [0, 0, 0, 0]
     ps_q = [0, 0, 0, 0]
+    from dr2_scouting_intelligence_v49 import _valid_quarters
     for g in played.itertuples(index=False):
         gid = str(g.ID_Partita)
-        is_home = str(g.Casa) == team_name
         det = _get_match_detail(gid)
-        qh = det["quarters_home"]
-        qa = det["quarters_away"]
-        if sum(qh) == 0 and sum(qa) == 0:
+        validated = _valid_quarters(det, g._asdict(), team_name)
+        if validated is None:
             continue
+        my_q, opp_q = validated
         n_q += 1
-        my_q = qh if is_home else qa
-        opp_q = qa if is_home else qh
         for i in range(4):
             pf_q[i] += int(my_q[i])
             ps_q[i] += int(opp_q[i])
@@ -7383,33 +7381,45 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
 
     # 5) Giocatori Chiave dell'Avversaria & Tabellino Completo Ordinabile
     st.markdown(f"### ⭐ Giocatori Chiave & Statistiche Stagionali — {opp_team}")
-    opp_pstats = compute_team_player_season_stats(opp_team, games_df)
-    if not opp_pstats:
-        st.warning(f"Nessun tabellino individuale registrato finora per {opp_team}.")
-    else:
-        top_scorers = sorted(opp_pstats, key=lambda x: (-x["PPG"], -x["PUN"]))[:3]
-        k_cols = st.columns(len(top_scorers))
-        for idx_s, sp in enumerate(top_scorers):
-            with k_cols[idx_s]:
-                j_disp = _format_jersey_display(sp.get("NUM"), empty_placeholder="")
-                num_lbl = f"{j_disp} " if j_disp else ""
-                st.markdown(
-                    '<div class="kpi-card" style="text-align:left;border-left:4px solid #fbbf24;">'
-                    f'<div class="kpi-label">TOP REALIZZATORE #{idx_s + 1}</div>'
-                    f'<div style="font-size:15px;font-weight:900;color:#ffffff;margin-top:3px;">{num_lbl}{html_lib.escape(sp["Giocatore"])}</div>'
-                    f'<div style="font-size:18px;font-weight:900;color:#fbbf24;margin-top:4px;">{sp["PPG"]:.1f} PPG <span style="font-size:11px;color:#94a3b8;">({sp["PUN"]} PT in {sp["G"]}G)</span></div>'
-                    f'<div style="font-size:11px;color:#cbd5e1;margin-top:3px;">2PT R: {sp["2PT_R"]} • 3PT R: {sp["3PT_R"]} • TL: {sp["TL_R"]}/{sp["TL_T"]} ({sp["TL_PCT"]}%) • Falli: {sp["F_C"]}</div>'
-                    '</div>',
-                    unsafe_allow_html=True,
-                )
-
-        _render_sortable_season_stats_table(
-            team_name=opp_team,
-            player_stats=opp_pstats,
-            key_prefix=f"scouting_{opp_team}",
-            title=f"📋 Tabellino Completo Giocatori — {opp_team}",
-            subtitle="Clicca su un giocatore per lo storico gare",
+    if opp_girone in ("Girone B", "Girone C"):
+        st.caption(
+            "Nei gironi B/C sono disponibili soltanto i punti dei giocatori "
+            "effettivamente importati: nessuna media minuti, tiri o presenza "
+            "è inferita dai dati assenti."
         )
+        from dr2_scorers_bc_v42 import render_scoring_board
+        render_scoring_board(
+            opp_girone, games_df,
+            st.session_state.get("scorers_bc_store", {}), team=opp_team,
+        )
+    else:
+        opp_pstats = compute_team_player_season_stats(opp_team, games_df)
+        if not opp_pstats:
+            st.warning(f"Nessun tabellino individuale registrato finora per {opp_team}.")
+        else:
+            top_scorers = sorted(opp_pstats, key=lambda x: (-x["PPG"], -x["PUN"]))[:3]
+            k_cols = st.columns(len(top_scorers))
+            for idx_s, sp in enumerate(top_scorers):
+                with k_cols[idx_s]:
+                    j_disp = _format_jersey_display(sp.get("NUM"), empty_placeholder="")
+                    num_lbl = f"{j_disp} " if j_disp else ""
+                    st.markdown(
+                        '<div class="kpi-card" style="text-align:left;border-left:4px solid #fbbf24;">'
+                        f'<div class="kpi-label">TOP REALIZZATORE #{idx_s + 1}</div>'
+                        f'<div style="font-size:15px;font-weight:900;color:#ffffff;margin-top:3px;">{num_lbl}{html_lib.escape(sp["Giocatore"])}</div>'
+                        f'<div style="font-size:18px;font-weight:900;color:#fbbf24;margin-top:4px;">{sp["PPG"]:.1f} PPG <span style="font-size:11px;color:#94a3b8;">({sp["PUN"]} PT in {sp["G"]}G)</span></div>'
+                        f'<div style="font-size:11px;color:#cbd5e1;margin-top:3px;">2PT R: {sp["2PT_R"]} • 3PT R: {sp["3PT_R"]} • TL: {sp["TL_R"]}/{sp["TL_T"]} ({sp["TL_PCT"]}%) • Falli: {sp["F_C"]}</div>'
+                        '</div>',
+                        unsafe_allow_html=True,
+                    )
+
+            _render_sortable_season_stats_table(
+                team_name=opp_team,
+                player_stats=opp_pstats,
+                key_prefix=f"scouting_{opp_team}",
+                title=f"📋 Tabellino Completo Giocatori — {opp_team}",
+                subtitle="Clicca su un giocatore per lo storico gare",
+            )
 
     # 6) Precedenti Diretti & Ultime 5 Gare
     h2h_games = games_df[
