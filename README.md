@@ -3,6 +3,36 @@
 Dashboard interattiva del campionato di Divisione Regionale 2 pugliese, con
 classifiche, calendario, Rating Elo, analisi dei quarti e simulazioni post-season.
 
+## v49 — Scouting Intelligence: lettura della partita
+
+Nel tab **🎯 Scouting Pre-Gara**, per ogni avversaria selezionata compare
+ora una relazione **automatica e spiegabile**, senza interventi manuali.
+
+- **📖 Lettura della sfida:** attacco/difesa medi, forma recente,
+  casa/trasferta e quarti con parziali coerenti con il risultato.
+- **⭐ Sorvegliati speciali:** fino a cinque giocatori individuati dai punti
+  realmente registrati. I 'punti di forza' riguardano soltanto aspetti
+  dimostrabili (punti, canestri da 2/3 realizzati, liberi tentati,
+  minutaggio e quintetti ove disponibili), con campione esplicito.
+- **🎯 Ipotesi di piano gara:** possibili controlli difensivi/offensivi,
+  sempre da verificare su video, allenamenti o durante la partita.
+- **ℹ️ Fonti e limiti:** numero di gare, quarti affidabili, carenze dati e
+  differenze di copertura tra i gironi.
+- **Esportazione:** briefing prepartita TXT consultabile con lo staff.
+
+### Distinzione essenziale
+
+I tabellini non permettono di conoscere difesa individuale, letture
+tattiche, mano dominante, schemi utilizzati o causa di un calo per quarto:
+queste caratteristiche **non vengono dichiarate come fatti**. La somma dei
+canestri da tre realizzati non equivale alla percentuale senza i tentativi.
+Per i gironi B e C, in assenza di marcatori importati, il sistema
+non inventa nomi di giocatori da tenere d'occhio.
+
+Il modulo legge soltanto dati già presenti nei tre gironi, senza
+scrivere risultati o alterare le statistiche precedenti.
+I quattro quarti vengono utilizzati solo se coerenti con il finale.
+
 ## v48 — Player Profile 2.0
 
 Le schermate giocatore ora hanno una **pagina dedicata**, responsive e
