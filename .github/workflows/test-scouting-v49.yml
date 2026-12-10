@@ -1,0 +1,20 @@
+name: Scouting Intelligence v49 fast tests
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'dr2_scouting_intelligence_v49.py'
+      - '.github/workflows/test-scouting-v49.yml'
+  workflow_dispatch:
+jobs:
+  scouting:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas streamlit
+      - run: python -m py_compile dr2_scouting_intelligence_v49.py
+      - run: python dr2_scouting_intelligence_v49.py
