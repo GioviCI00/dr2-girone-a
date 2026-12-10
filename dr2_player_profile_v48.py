@@ -188,6 +188,18 @@ def collect_catalog(games_df, match_details, scorers):
                 score=_positive_int(item.get("PUN"))
                 if score is None:
                     continue
+                if level!="points":
+                    duration=_minutes(item.get("MIN"))
+                    evidence=(
+                        score>0 or bool(item.get("SF"))
+                        or (duration is not None and duration>0)
+                        or any(_positive_int(item.get(k)) not in (None,0)
+                               for k in ("F_C","2PT_R","3PT_R","TL_R","TL_T"))
+                    )
+                    if not evidence:
+                        # An unnamed/DNP-like zero line does not establish
+                        # a real appearance, even if the row is not marked N.E.
+                        continue
                 seen_this_side.add(name_key)
                 key=(team,name_key)
                 entry=catalog.setdefault(key,{
@@ -255,6 +267,8 @@ def summary(info):
         "stddev":statistics.pstdev(nums) if count>=2 else None,
         "minutes_avg":None,"fouls_avg":None,"tl_pct":None,
         "r2":None,"r3":None,"tlr":None,"composition":None,
+        "r2_pct":None,"r3_pct":None,
+        "reb_avg":None,"ass_avg":None,"eff_avg":None,
     }
     if info["level"]=="points":
         return result
@@ -267,6 +281,29 @@ def summary(info):
     tt=sum(g["tlt"] for g in attempted)
     if tt>0 and all(g["tlr"]<=g["tlt"] for g in attempted):
         result["tl_pct"]=100*tr/tt
+    if info["level"]=="full":
+        for shot,att,out_key in (
+            ("r2","r2t","r2_pct"),("r3","r3t","r3_pct")
+        ):
+            valid=[g for g in logs if g[shot] is not None and g[att] is not None]
+            attempts=sum(g[att] for g in valid)
+            makes=sum(g[shot] for g in valid)
+            if (len(valid)==len(logs) and attempts>0
+                    and all(g[shot]<=g[att] for g in valid)):
+                result[out_key]=100*makes/attempts
+        for key,out_key in (
+            ("reb","reb_avg"),("ass","ass_avg"),("eff","eff_avg")
+        ):
+            values=[]
+            for g in logs:
+                try:
+                    value=float(g[key])
+                    if math.isfinite(value):
+                        values.append(value)
+                except (TypeError,ValueError):
+                    pass
+            if values:
+                result[out_key]=sum(values)/len(values)
     if logs and all(
         g["r2"] is not None and g["r3"] is not None and g["tlr"] is not None
         for g in logs
@@ -291,6 +328,7 @@ def compare_metrics(one,two):
                           and a["minutes_avg"] is not None and b["minutes_avg"] is not None,
         "shared_ppg":one["level"]!="points" and two["level"]!="points"
                           and a["avg"] is not None and b["avg"] is not None,
+        "both_full":one["level"]=="full" and two["level"]=="full",
     }
 
 
@@ -376,7 +414,7 @@ def _overview(info,s):
         ("Punti censiti",s["points"]),
         ("Partite con voce",s["rows"]),
         ("Miglior gara",s["max"] if s["max"] is not None else "—"),
-        ("Punti/gara",_fmt(s["avg"]) if info["level"]!="points" else "N/D"),
+        ("Punti/gara censita",_fmt(s["avg"]) if info["level"]!="points" else "N/D"),
     ]
     st.markdown(_stat_tiles(entries),unsafe_allow_html=True)
     st.caption(
@@ -440,15 +478,20 @@ def _overview(info,s):
     st.markdown('<div class="pp48-insight-grid">'+''.join(cards)+'</div>',
                 unsafe_allow_html=True)
     if info["level"]=="full":
-        vals=[g for g in info["games"] if g["reb"] is not None and g["ass"] is not None]
-        if vals:
-            st.markdown("#### Statistiche avanzate Toritto")
-            x,y,z=st.columns(3)
-            x.metric("Rimbalzi / voce",_fmt(sum(g["reb"] for g in vals)/len(vals)))
-            y.metric("Assist / voce",_fmt(sum(g["ass"] for g in vals)/len(vals)))
-            efficiency=[float(g["eff"]) for g in vals if g["eff"] is not None]
-            z.metric("Valutazione / voce",_fmt(sum(efficiency)/len(efficiency)) if efficiency else "—")
-            st.caption("Solo dati completi effettivamente registrati per gli atleti del Toritto.")
+        st.markdown("#### Statistiche avanzate Toritto")
+        c1,c2,c3=st.columns(3)
+        c1.metric("Rimbalzi / voce",_fmt(s["reb_avg"]))
+        c2.metric("Assist / voce",_fmt(s["ass_avg"]))
+        c3.metric("Valutazione / voce",_fmt(s["eff_avg"]))
+        st.markdown("#### Precisione al tiro")
+        x,y,z=st.columns(3)
+        x.metric("Tiri da 2",_fmt(s["r2_pct"],"%"))
+        y.metric("Tiri da 3",_fmt(s["r3_pct"],"%"))
+        z.metric("Tiri liberi",_fmt(s["tl_pct"],"%"))
+        st.caption(
+            "Percentuali calcolate soltanto dove sono presenti i tentativi "
+            "verificati. Le celle non disponibili restano vuote (—)."
+        )
 
 
 def _trend(info,s):
@@ -458,8 +501,10 @@ def _trend(info,s):
         cols.update({
             "Minuti":"minutes","Tiri da 3 segnati":"r3",
             "Tiri da 2 segnati":"r2","Tiri liberi realizzati":"tlr",
-            "Falli commessi":"fouls",
+            "Falli commessi":"fouls","Plus/Minus":"pm",
         })
+    if info["level"]=="full":
+        cols.update({"Rimbalzi":"reb","Assist":"ass","Valutazione":"eff"})
     choice=st.selectbox("Statistica da visualizzare",list(cols),key="pp48_trend_stat")
     key=cols[choice]
     values=[g[key] for g in info["games"] if g.get(key) is not None]
@@ -515,8 +560,11 @@ def _game_log(info):
             })
         if info["level"]=="full":
             record.update({
+                "2PT tentati":g["r2t"] if g["r2t"] is not None else "—",
+                "3PT tentati":g["r3t"] if g["r3t"] is not None else "—",
                 "Rimbalzi":g["reb"] if g["reb"] is not None else "—",
                 "Assist":g["ass"] if g["ass"] is not None else "—",
+                "Valutazione":g["eff"] if g["eff"] is not None else "—",
             })
         frame.append(record)
     st.dataframe(pd.DataFrame(frame),hide_index=True,width="stretch")
@@ -559,6 +607,24 @@ def _comparison(info,catalog):
         display.append(("Media per voce censita",_fmt(first["avg"]),_fmt(second["avg"])))
     if metrics["shared_minutes"]:
         display.append(("Minuti per voce",_fmt(first["minutes_avg"]),_fmt(second["minutes_avg"])))
+    if info["level"]!="points" and contender["level"]!="points":
+        for name,key in (
+            ("Tiri da 2 realizzati","r2"),
+            ("Tiri da 3 realizzati","r3"),
+            ("Tiri liberi (%)","tl_pct"),
+        ):
+            if first[key] is not None and second[key] is not None:
+                display.append((name,_fmt(first[key]),_fmt(second[key])))
+    if metrics["both_full"]:
+        for name,key in (
+            ("Tiri da 2 (%)","r2_pct"),
+            ("Tiri da 3 (%)","r3_pct"),
+            ("Rimbalzi / voce","reb_avg"),
+            ("Assist / voce","ass_avg"),
+            ("Valutazione / voce","eff_avg"),
+        ):
+            if first[key] is not None and second[key] is not None:
+                display.append((name,_fmt(first[key]),_fmt(second[key])))
     st.dataframe(pd.DataFrame([
         {"Statistica":x,info["player"]:a,contender["player"]:b}
         for x,a,b in display
