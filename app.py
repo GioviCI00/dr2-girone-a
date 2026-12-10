@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-10-v48-player-profile"
+DATA_VERSION = "2026-12-10-v49-scouting-intelligence"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -7200,6 +7200,18 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
         f'<div style="font-size:12px;color:#93c5fd;font-weight:800;">{opp_pos}° {opp_girone} • {opp_rec["pts"] if opp_rec else 0} PT</div></div>'
         '</div></div>',
         unsafe_allow_html=True,
+    )
+
+    # v49: text-based scouting intelligence based strictly on available
+    # team results, valid quarters and verified player statistics.
+    # It does not replace the original detailed statistical comparisons.
+    from dr2_scouting_intelligence_v49 import render_tactical_report
+    render_tactical_report(
+        games_df,
+        HIGHLIGHT_TEAM,
+        opp_team,
+        st.session_state.get("match_details_store", {}),
+        st.session_state.get("scorers_bc_store", {}),
     )
 
     # 2) Metriche Comparative con card visive ad alto contrasto
