@@ -7,6 +7,8 @@ no unauthorized harvesting from external sport websites.
 from __future__ import annotations
 
 import csv
+import html as html_lib
+from urllib.parse import quote
 import hashlib
 import io
 import re
@@ -270,6 +272,48 @@ def aggregate(store,games_df,girone=None,team=None):
     return sorted(data.values(),key=lambda r:(-r["Punti"],r["Giocatore"])),covered
 
 
+def _render_scorers_linked(rows, season=False):
+    """Names link to the public Player Profile 2.0 page.
+
+    Do not represent a scored-game listing as official appearances.
+    """
+    header=(
+        "<th>Squadra</th><th>Giocatore</th><th>Punti censiti</th>"
+        + ("<th>Gare con voce</th>" if season else "")
+    )
+    items=[]
+    for row in rows:
+        club=str(row.get("Squadra",""))
+        person=str(row.get("Giocatore",""))
+        href="?team="+quote(club,safe="")+"&player="+quote(person,safe="")
+        pts=int(row.get("Punti",0))
+        seen=int(row.get("Gare censite",0))
+        items.append(
+            "<tr>"
+            f'<td>{html_lib.escape(club)}</td>'
+            f'<td><a href="{html_lib.escape(href,quote=True)}" target="_self" '
+            'style="color:#76d6ff;font-weight:800;text-decoration:underline">'
+            f'{html_lib.escape(person)}</a></td>'
+            f'<td style="font-weight:900;color:#facc75">{pts}</td>'
+            +(f"<td>{seen}</td>" if season else "")
+            +"</tr>"
+        )
+    st.markdown(
+        '<div style="overflow-x:auto;border:1px solid #335170;'
+        'border-radius:13px;background:#102338">'
+        '<table style="width:100%;border-collapse:collapse;font-size:13px;'
+        'color:#eaf5ff;text-align:left">'
+        '<thead><tr style="color:#c3d6e8;background:#183754">'
+        +header+'</tr></thead><tbody>'
+        + "".join(
+            row.replace("<tr>",'<tr style="border-top:1px solid #29425c">')
+            .replace("<td>",'<td style="padding:10px 12px">')
+            for row in items
+        )+'</tbody></table></div>',
+        unsafe_allow_html=True,
+    )
+
+
 def render_match_points(match,store):
     mid=str(match["ID_Partita"])
     record=store.get(mid,{})
@@ -287,7 +331,7 @@ def render_match_points(match,store):
     st.markdown("### 🏀 Marcatori — Solo punti")
     st.caption("I dati non disponibili (minuti, tiri, rimbalzi, assist, falli) non equivalgono a zero. "
                "Non è garantita la presenza dei giocatori con zero punti.")
-    st.dataframe(pd.DataFrame(details),hide_index=True,width="stretch")
+    _render_scorers_linked(details)
     return True
 
 
@@ -316,7 +360,7 @@ def render_scoring_board(girone, games_df, store, team=None):
                                key=f"sc42_filter_{girone}")
         if selected!="Tutte":
             rows=[r for r in rows if r["Squadra"]==selected]
-    st.dataframe(pd.DataFrame(rows),hide_index=True,width="stretch")
+    _render_scorers_linked(rows, season=True)
 
 
 def render_import(games_df,load_store,save_rows):
