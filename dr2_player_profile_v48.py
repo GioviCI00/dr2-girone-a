@@ -62,6 +62,9 @@ CSS = """
 .pp48-insight-note{font-size:11px;color:#aac0d7;margin-top:5px;line-height:1.5}
 .pp48-note{color:#abc8dc;font-size:12px;line-height:1.6}
 .pp48-link{color:#83d7ff !important;text-decoration:underline}
+div[data-baseweb="tab-list"]{overflow-x:auto !important;flex-wrap:nowrap !important;
+ scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+div[data-baseweb="tab-list"] button{min-width:max-content;white-space:nowrap;flex-shrink:0}
 @media(max-width:720px){
  .pp48-hero{padding:14px}.pp48-row{gap:12px}
  .pp48-portrait{height:94px;width:78px;border-radius:11px}.pp48-portrait span{font-size:35px}
