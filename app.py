@@ -30,7 +30,7 @@ st.set_page_config(
 # CONFIGURAZIONE
 # ==========================================
 
-DATA_VERSION = "2026-12-10-v47-full-upgrade"
+DATA_VERSION = "2026-12-10-v48-player-profile"
 OUR_TEAM = "New Virtus Basket Toritto"
 HIGHLIGHT_TEAM = "AGS DIL. TORITTO"
 STAFF_PASSWORD = os.environ.get("DR2_STAFF_PASSWORD", "dr2puglia")
@@ -7886,12 +7886,25 @@ def main() -> None:
         render_match_detail_page(match_param, games_df, logo_html_map)
         return
 
+    if team_param and player_param:
+        # Legacy ?team=...&player=... links now open the full responsive
+        # Player Profile 2.0 page rather than an overlay on the team page.
+        from dr2_player_profile_v48 import render_profile
+        render_profile(
+            team_param,
+            player_param,
+            games_df,
+            st.session_state.get("match_details_store", {}),
+            st.session_state.get("scorers_bc_store", {}),
+            logo_html_map,
+        )
+        return
+
     if team_param:
         render_team_detail_page(
             team_param,
             games_df,
             logo_html_map,
-            selected_player=player_param,
         )
         return
 
