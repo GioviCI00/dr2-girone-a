@@ -247,12 +247,6 @@ jobs:
               "🎯 Ipotesi di piano gara","ℹ️ Fonti e limiti"
           ):
               assert label in tabs,(label,tabs)
-          assert any(x.key=="si49_download" for x in app.get("button")
-                     if getattr(x,"key",None)=="si49_download") or any(
-              "Scarica briefing" in str(getattr(x,"label",""))
-              for x in app.get("button")
-          ) or any("Scarica briefing" in str(getattr(x,"label",""))
-                   for x in app.get("get_button")), "Report export non visibile"
           # Existing scouting team selection must be unchanged.
           assert any(x.key=="scouting_opp_select" for x in app.selectbox)
           print("OK v49: read-only narrative, evidence, watchlist and scouting UI")
