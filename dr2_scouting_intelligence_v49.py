@@ -744,6 +744,23 @@ def test_tactical_scouting():
         len(p["evidence"])<=2 for p in points["players"]
     )
     assert all("Da tre:" not in x for p in points["players"] for x in p["evidence"])
+    # A legacy B boxscore may be used for POINTS ONLY when it reconciles
+    # to the match final, even if the separate B/C scorer store is still empty.
+    legacy={**details,
+            "B05_9999":{"home_players":[
+                {"Giocatore":"Paul Score","PUN":30,"3PT_R":8},
+                {"Giocatore":"Leo Other","PUN":40,"3PT_R":5}
+            ],"away_players":[]}}
+    from_legacy=build_report(df,tor,"BASKET B",legacy,{})
+    assert from_legacy["players"]
+    assert all(
+        "Da tre:" not in x
+        for p in from_legacy["players"] for x in p["evidence"]
+    ), "Legacy B/C only permits points, never imported shot breakdown."
+    invalid_legacy={**legacy,"B05_9999":{"home_players":[
+        {"Giocatore":"Paul Score","PUN":31}
+    ]}}
+    assert not build_report(df,tor,"BASKET B",invalid_legacy,{})["players"]
     broken={**details}
     match=next(g for g in df.to_dict("records") if g["Girone"]=="Girone A")
     corrupted={**broken[match["ID_Partita"]],"quarters_home":[0,0,0,0]}
