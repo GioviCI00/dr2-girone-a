@@ -3,6 +3,37 @@
 Dashboard interattiva del campionato di Divisione Regionale 2 pugliese, con
 classifiche, calendario, Rating Elo, analisi dei quarti e simulazioni post-season.
 
+## v48 — Player Profile 2.0
+
+Le schermate giocatore ora hanno una **pagina dedicata**, responsive e
+raggiungibile dai collegamenti preesistenti
+`?team=nome_squadra&player=nome_atleta`.
+
+Quattro sezioni: **Overview** (KPI, composizione dei punti e Player Insights),
+**Andamento** (grafici delle voci censite), **Game Log** (filtri per
+campo e avversaria, collegamento al Match Center), **Confronto**
+fra due giocatori con limitazioni statistiche esplicitate.
+
+- **A.G.S.D. Toritto**: Full Stats, dove realmente presenti.
+- **Altre squadre Girone A**: Basic Stats: minuti, quintetti,
+  punti, 2/3 realizzati, TL realizzati/tentati, falli e +/-.
+  I tentativi da 2 e 3 non vengono inferiti dalle realizzazioni.
+- **Gironi B/C**: Scoring Only. Le medie punti stagionali e le presenze
+  complessive non vengono inventate a partire dai soli marcatori.
+- I confronti tra profili mostrano valori comuni e copertura effettiva,
+  senza equiparare campioni di partite diversi.
+
+Le fotografie dei giocatori sono **opzionali**. Il file
+`foto_giocatori.json` supporta soltanto immagini HTTPS esplicitamente
+registrate tramite la chiave:
+`"NOME UFFICIALE SQUADRA|Nome Cognome": "https://..." `.
+Quando una foto non è disponibile, appare un avatar neutro. Nessuna
+fotografia è stata creata o abbinata automaticamente.
+
+Le statistiche delle partite salvate nei JSON originali **non vengono
+modificate** dall'aggiornamento. I vecchi collegamenti ai giocatori
+continuano ad aprire i profili.
+
 ## Aggiornamento integrato v43–v47 (senza Social Graphics Studio v46)
 
 | Modulo | Posizione nel sito | Funzionalità |
