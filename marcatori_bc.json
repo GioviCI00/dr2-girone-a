@@ -2394,5 +2394,72 @@
       "away": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B02_2116": {
+    "home": [
+      {
+        "Giocatore": "Agostino Caldarola",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Angelo Calo'",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Fabrizio Spinelli",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Francesco Teofilo",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Mario Vacca",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mirco Moschettini",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Roberto Colombo",
+        "PUN": 11
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Daniele Camassa",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Daniele Mastrovito",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Domenico Massafra",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Fabian Buzukja",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Fabio Carrieri",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Luigi Fanigliulo",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mauro Fuocolare",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 14/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 14/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
