@@ -3771,5 +3771,72 @@
       "away": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C01_2221": {
+    "home": [
+      {
+        "Giocatore": "Carlo Monosi",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Francesco Calo'",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Gabriele Cannoletta",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Gaetano Montinaro",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Marco Talamonti",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Matteo Marcuccio",
+        "PUN": 35
+      },
+      {
+        "Giocatore": "Nicola Murrone",
+        "PUN": 16
+      },
+      {
+        "Giocatore": "Raffaele Visaggi",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessandro Cioffi",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Carmine Bianco",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Cristian Diso",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Matteo Cardogna",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Paolo Della Tommasa",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Simone Carachino",
+        "PUN": 6
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
