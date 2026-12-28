@@ -408,5 +408,167 @@
       "away": "FIP Stats Gold — tabellino 19/12/2026, consultazione autorizzata"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C07_2251": {
+    "home": [
+      {
+        "Giocatore": "Alberto Albano",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Alessandro Quaranta",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Antonio Serpentino",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Claudio D'Amicis",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Luca Romeo Bellanova",
+        "PUN": 23
+      },
+      {
+        "Giocatore": "Matteo Rocco Calò",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Stefano Manfredi",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Stefano Panzera",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Valerio Pecoraro",
+        "PUN": 10
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Antonio Turco",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Daniel Galati",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Davide Repossi",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Edoardo Mastria",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Marco Buccarello",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Marco Preite",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Roberto Sabato",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Sokol Trungu",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Stefano Accogli",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
+  },
+  "C07_2253": {
+    "home": [
+      {
+        "Giocatore": "Alessio Flores",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Andrea Rochira",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Cosimo Piliego",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Davide Rizzo",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Davide Roma",
+        "PUN": 18
+      },
+      {
+        "Giocatore": "Gega Maisuradze",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Mario Galasso",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Mattia Sirianni",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Riccardo Quaranta",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Samuele Invidia",
+        "PUN": 4
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessandro Carrozzini",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Alessandro Cioffi",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Cristian Diso",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Diego Baglivo",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Marco Bianco",
+        "PUN": 20
+      },
+      {
+        "Giocatore": "Matteo Cardogna",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Paolo Della Tommasa",
+        "PUN": 6
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
