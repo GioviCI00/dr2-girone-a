@@ -3191,5 +3191,76 @@
       "away": "FIP Stats Gold — tabellino 29/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B04_2127": {
+    "home": [
+      {
+        "Giocatore": "Alessio Patrimia",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Davide Maglio",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Enrico Convertino",
+        "PUN": 23
+      },
+      {
+        "Giocatore": "Federico Di Candio",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Gianpietro Paolo Lippolis",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Leonardo Mansueto",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Leonardo Viesti",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Mirco Campanelli",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Paolo Iacobino",
+        "PUN": 3
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Andrea Calianno",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Domenico Massafra",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Fabian Buzukja",
+        "PUN": 18
+      },
+      {
+        "Giocatore": "Luca Cassano",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Marco Buonfrate",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Mauro Fuocolare",
+        "PUN": 3
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 29/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 29/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
