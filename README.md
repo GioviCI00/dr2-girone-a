@@ -3,6 +3,31 @@
 Dashboard interattiva del campionato di Divisione Regionale 2 pugliese, con
 classifiche, calendario, Rating Elo, analisi dei quarti e simulazioni post-season.
 
+## v50 — Import strutturato CSV/Boxscore (Toritto)
+
+In **Area Staff → DR2 Import Center**, scegli **CSV / Boxscore Basketball
+Stats Assistant (completo)** per importare le statistiche complete di entrambe
+le squadre nelle gare del Toritto, senza OCR.
+
+1. Esporta il boxscore in CSV da Basketball Stats Assistant; carica i due
+   file (oppure lo stesso CSV in entrambe le schede, selezionando i due blocchi).
+2. Seleziona separatore, riga di intestazione, ultima riga e righe non giocatore
+   da escludere. Controlla l'associazione tra colonne sorgente e campi DR2.
+3. Correggi le celle in anteprima. I valori mancanti restano vuoti; SF richiede
+   cinque titolari e MIN è mm:ss. I numeri 0 e 00 sono distinti.
+4. Controlla il risultato indipendente e, quando noti, i quarti e i supplementari.
+   Il salvataggio è bloccato se i dati obbligatori sono incompleti o incoerenti.
+5. Conferma espressamente la partita e il boxscore. La pubblicazione su GitHub
+   avviene con un unico commit dei soli file necessari, senza force e con
+   rilettura dello stato remoto; date, altri match e dati non sostituiti restano
+   invariati. In caso di conflitto, ricarica e ricontrolla.
+
+**Limite attuale:** nessun export BSA CSV reale è stato disponibile per i test.
+Le intestazioni sono proposte attraverso alias comuni, mai assunte come
+certificazione dello schema. Le fixture sintetiche testano parsing, controlli
+e salvataggio atomico simulato. Il percorso PDF e quello FIP Stats continuano
+a essere disponibili; il CSV non richiede Tesseract.
+
 ## v49 — Scouting Intelligence: lettura della partita
 
 Nel tab **🎯 Scouting Pre-Gara**, per ogni avversaria selezionata compare

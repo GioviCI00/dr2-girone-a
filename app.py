@@ -1096,6 +1096,25 @@ def save_match_detail_persistent(match_id: str, detail_payload: dict) -> tuple[b
     return ok, msg, store
 
 
+def _save_structured_boxscore(row, payload, home_points, away_points):
+    """Pubblica il CSV in una sola transazione GitHub, senza riscrivere altre gare."""
+    if not st.session_state.get("staff_authenticated", False):
+        return False, "Accesso riservato allo Staff.", {}, {}
+    from dr2_structured_import import atomic_boxscore_commit
+    mid = str(row["ID_Partita"])
+    base = build_games_df()
+    fixture = base.loc[base["ID_Partita"].astype(str) == mid]
+    if len(fixture) != 1:
+        return False, "Partita non trovata.", {}, {}
+    fixture = fixture.iloc[0].to_dict()
+    snapshot = st.session_state.get("match_details_store", {})
+    fixture["_detail_is_default"] = mid in DEFAULT_ROUND3_DETAILS and snapshot.get(mid) == DEFAULT_ROUND3_DETAILS[mid]
+    return atomic_boxscore_commit(
+        _get_github_config(), row.to_dict(), payload, home_points, away_points,
+        snapshot, fixture, DETAILS_PATH, OVERRIDES_PATH,
+    )
+
+
 def load_scorers_bc_store() -> dict:
     """Optional independent points-only store; never rewrites detailed box scores."""
     from dr2_scorers_bc_v42 import SCORER_PATH
@@ -7858,6 +7877,7 @@ def main() -> None:
                 _get_match_detail,
                 save_match_detail_persistent,
                 save_game_override_persistent,
+                _save_structured_boxscore,
             )
         except ImportError as exc:
             st.error(f"Modulo Import Center non installato: {exc}. Aggiungi dr2_import_center.py al repository.")
