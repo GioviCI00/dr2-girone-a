@@ -712,5 +712,84 @@
       "away": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B07_2141": {
+    "home": [
+      {
+        "Giocatore": "Daniel Casabuono",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Danilo Panzetta",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Davide De Pasquale",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Domenico Dibenedetto",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Fabrizio Mandrillo",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Gian Paolo Orfino",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Lorenzo Dibenedetto",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Luca Amatulli",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Mattia Pannella",
+        "PUN": 11
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alexandro Cofano",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Angelo Caroli",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Antonio Arpino",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Claudio Argentieri",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Emanuele Apruzzi",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Emanuele Tanzarella",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Flavio Argentiero",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Marco Lanzillotti",
+        "PUN": 7
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 19/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 19/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
