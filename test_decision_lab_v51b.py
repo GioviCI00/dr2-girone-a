@@ -56,6 +56,27 @@ class LabTest(unittest.TestCase):
         self.assertGreater(rows[0]["Vittoria casa (%)"],50)
         self.assertIsNone(forecast_fixtures(games,{},1)[0]["Vittoria casa (%)"])
 
+    def test_recent_form_graphics(self):
+        from dr2_decision_lab_v51b import scouting_recent_table
+        records=[
+            {"mid":"a/2","round":2,"date":"27/12/2026","opponent":"A & B","home":False,"win":True,"scored":65,"conceded":55,"margin":10},
+            {"mid":"a1","round":4,"date":"20/12/2026","opponent":"C","home":True,"win":False,"scored":50,"conceded":60,"margin":-10},
+        ]
+        markup=scouting_recent_table(records,{"board::A & B":'<img src="logo.png" alt="Logo">'})
+        self.assertIn('sc51-form-row sc51-w',markup)
+        self.assertIn('sc51-form-row sc51-l',markup)
+        self.assertIn('aria-label="Vittoria"',markup)
+        self.assertIn('aria-label="Sconfitta"',markup)
+        self.assertIn('>+10<',markup)
+        self.assertIn('>-10<',markup)
+        self.assertIn('Trasferta',markup)
+        self.assertIn('Casa',markup)
+        self.assertIn('A &amp; B',markup)
+        self.assertIn('logo.png',markup)
+        self.assertIn('href="?match=a%2F2"',markup)
+        self.assertLess(markup.index("27/12/2026"),markup.index("20/12/2026"))
+        self.assertIn("@media(max-width:850px)",markup)
+
     def test_full_real_repository_main(self):
         from pathlib import Path
         import hashlib
@@ -69,6 +90,14 @@ class LabTest(unittest.TestCase):
             self.assertIn(label,text)
         self.assertTrue(any("Player Lab" in x.value for x in at.subheader))
         self.assertTrue(any(x.key=="sc51_next_dossier" for x in at.button))
+        recent=[x.value for x in at.markdown if 'role="table" aria-label="Ultime cinque gare' in x.value]
+        self.assertEqual(len(recent),1)
+        self.assertIn('sc51-form-row',recent[0])
+        self.assertIn('sc51-rival-logo',recent[0])
+        self.assertIn('href="?match=',recent[0])
+        self.assertRegex(recent[0],r'<img[^>]+src=')
+        self.assertGreaterEqual(recent[0].count('role="row" class="sc51-form-row'),1)
+        self.assertLessEqual(recent[0].count('role="row" class="sc51-form-row'),5)
         self.assertTrue(any(x.key=="pf41_run" for x in at.button))
         # Verify navigation filters rerun the full shared page without crashing.
         at.selectbox(key="pl51_group").set_value("Girone B").run()
