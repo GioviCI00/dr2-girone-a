@@ -1,1 +1,345 @@
-{}
+{
+  "B01_2109": {
+    "home": [
+      {
+        "Giocatore": "Daniele Camassa",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Daniele Mastrovito",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Danilo Santoro",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Domenico Massafra",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Fabian Buzukja",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Luca Cassano",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Marco Buonfrate",
+        "PUN": 4
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Domenico Barozzi",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Domenico Lopedota",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Giovanni Cesano",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Michele Ciaccia",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Nicolas Parrulli",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Salvatore Castellano",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Samuele Loconsole",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Tommaso Rosano",
+        "PUN": 22
+      },
+      {
+        "Giocatore": "Vincenzo De Bartolo",
+        "PUN": 11
+      }
+    ],
+    "sources": {
+      "home": "https://altamurasport.altervista.org/dream-basket-altamura-esordio-vincente-martina-franca-62-41/",
+      "away": "https://altamurasport.altervista.org/dream-basket-altamura-esordio-vincente-martina-franca-62-41/"
+    },
+    "IMPORT_LEVEL": "points_only"
+  },
+  "B02_2115": {
+    "home": [
+      {
+        "Giocatore": "Domenico Barozzi",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Domenico Lopedota",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Salvatore Castellano",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Samuele Loconsole",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Tommaso Rosano",
+        "PUN": 19
+      },
+      {
+        "Giocatore": "Vincenzo De Bartolo",
+        "PUN": 15
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessandro Miccoli",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Andrea Spinelli",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Dario Notarangelo",
+        "PUN": 18
+      },
+      {
+        "Giocatore": "Domenico Ditoma",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Marco Ardito",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Mattia Francesco Aldini",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Nicolò Capurso",
+        "PUN": 7
+      }
+    ],
+    "sources": {
+      "home": "https://altamurasport.altervista.org/dream-basket-altamura-basket-fasano-66-59-dr2/",
+      "away": "https://altamurasport.altervista.org/dream-basket-altamura-basket-fasano-66-59-dr2/"
+    },
+    "IMPORT_LEVEL": "points_only"
+  },
+  "B03_2122": {
+    "home": [
+      {
+        "Giocatore": "Arcangelo Sarli",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Brian Prisciano",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Emanuele Fago",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Francesco Murgolo",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Luca D'Ippolito",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Paolo Massari",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Pietro Appeso",
+        "PUN": 16
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Fabio Saverio Chironna",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Michele Ciaccia",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Salvatore Castellano",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Samuele Loconsole",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Tommaso Rosano",
+        "PUN": 18
+      },
+      {
+        "Giocatore": "Vincenzo De Bartolo",
+        "PUN": 24
+      }
+    ],
+    "sources": {
+      "home": "https://altamurasport.altervista.org/support-taranto-dream-basket-altamura-65-70/",
+      "away": "https://altamurasport.altervista.org/support-taranto-dream-basket-altamura-65-70/"
+    },
+    "IMPORT_LEVEL": "points_only"
+  },
+  "B06_2136": {
+    "home": [
+      {
+        "Giocatore": "Domenico Barozzi",
+        "PUN": 19
+      },
+      {
+        "Giocatore": "Domenico Lopedota",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Luigi Rella",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Michele Ciaccia",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Pietro Cacciapaglia",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Samuele Loconsole",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Tommaso Rosano",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Vincenzo De Bartolo",
+        "PUN": 19
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Enrico Convertino",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Federico Di Candio",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Leonardo Mansueto",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Mirco Campanelli",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Piero Gallo",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Roberto D'Elia",
+        "PUN": 1
+      }
+    ],
+    "sources": {
+      "home": "https://altamurasport.altervista.org/dream-basket-altamura-mottola-76-39/",
+      "away": "https://altamurasport.altervista.org/dream-basket-altamura-mottola-76-39/"
+    },
+    "IMPORT_LEVEL": "points_only"
+  },
+  "B07_2139": {
+    "home": [
+      {
+        "Giocatore": "Agostino Caldarola",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Angelo Calò",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Fabrizio Spinelli",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Francesco Teofilo",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Mario Vacca",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Michele Meuli",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Mirco Moschettini",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Roberto Colombo",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Stefano Cacucci",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Giovanni Cesano",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Michele Ciaccia",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Pietro Cacciapaglia",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Salvatore Castellano",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Samuele Loconsole",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Tommaso Rosano",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Vincenzo De Bartolo",
+        "PUN": 15
+      }
+    ],
+    "sources": {
+      "home": "https://altamurasport.altervista.org/putignano-dream-basket-altamura-60-53/",
+      "away": "https://altamurasport.altervista.org/putignano-dream-basket-altamura-60-53/"
+    },
+    "IMPORT_LEVEL": "points_only"
+  }
+}
