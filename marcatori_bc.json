@@ -1253,5 +1253,84 @@
       "away": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B06_2138": {
+    "home": [
+      {
+        "Giocatore": "Alexandro Cofano",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Angelo Caroli",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Antonio Arpino",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Claudio Argentieri",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Emanuele Apruzzi",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Emanuele Tanzarella",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Flavio Argentiero",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Marco Lanzillotti",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mirko Zito",
+        "PUN": 9
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Erasmo Difonzo",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Fabio Solazzo",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Flavio Soranna",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Giacomo Natale Ascenzione",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Lorenzo Petrera",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Rocco Solazzo",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Stefano Stano",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Vito Dario Pappadà",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
