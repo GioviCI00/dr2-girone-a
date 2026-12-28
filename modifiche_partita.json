@@ -435,5 +435,10 @@
     "Stato": "Giocata",
     "Punti_Casa": 73,
     "Punti_Trasferta": 67
+  },
+  "C03_2233": {
+    "Stato": "Giocata",
+    "Punti_Casa": 28,
+    "Punti_Trasferta": 80
   }
 }
