@@ -2749,5 +2749,76 @@
       "away": "FIP Stats Gold — tabellino 21/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B03_2123": {
+    "home": [
+      {
+        "Giocatore": "Daniele Caponio",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Erasmo Difonzo",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Fabio Cassano",
+        "PUN": 16
+      },
+      {
+        "Giocatore": "Fabio Solazzo",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Giacomo Natale Ascenzione",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Lorenzo Petrera",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Stefano Stano",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Vito Dario Pappada'",
+        "PUN": 7
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Agostino Caldarola",
+        "PUN": 16
+      },
+      {
+        "Giocatore": "Angelo Calo'",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Fabrizio Spinelli",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Francesco Teofilo",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Mario Vacca",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mirco Moschettini",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Roberto Colombo",
+        "PUN": 6
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
