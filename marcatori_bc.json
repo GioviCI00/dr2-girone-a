@@ -2319,5 +2319,80 @@
       "away": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B01_2111": {
+    "home": [
+      {
+        "Giocatore": "Arcangelo Sarli",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Brian Prisciano",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Emanuele Fago",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Francesco Murgolo",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Giuseppe Fiorucci",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Luca D'Ippolito",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Paolo Massari",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Pietro Appeso",
+        "PUN": 14
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Daniel Casabuono",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Danilo Panzetta",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Davide De Pasquale",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Fabrizio Mandrillo",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Gian Paolo Orfino",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Luca Amatulli",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Mattia Pannella",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Stefano Petraroli",
+        "PUN": 6
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
