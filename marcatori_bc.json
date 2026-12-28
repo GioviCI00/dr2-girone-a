@@ -1415,5 +1415,76 @@
       "away": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C06_2248": {
+    "home": [
+      {
+        "Giocatore": "Andrea Cobianchi",
+        "PUN": 22
+      },
+      {
+        "Giocatore": "Cristiano Ranieri",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Marco Caloro",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Matteo Perrucci",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Raffaele Enrico Greco",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Simone Paciullo",
+        "PUN": 20
+      },
+      {
+        "Giocatore": "Stefano Carassi",
+        "PUN": 14
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Andrea Dante Paciulli",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Andrea Durini",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Andrea Pinto",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Claudio Cataldo",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Giacomo Salerno",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Giovanni Casavola",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Giulio Giordano",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Riccardo Rizzo",
+        "PUN": 7
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
