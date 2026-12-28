@@ -2090,5 +2090,68 @@
       "away": "FIP Stats Gold — tabellino 06/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B01_2112": {
+    "home": [
+      {
+        "Giocatore": "Alessandro Miccoli",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Antonio Gimmi",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Dario Notarangelo",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Donatello Lacirignola",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Mattia Francesco Aldini",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Nicolò Capurso",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Agostino Caldarola",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Angelo Calò",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Fabrizio Spinelli",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Francesco Teofilo",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Mario Vacca",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Mirco Moschettini",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Stefano Cacucci",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 07/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 07/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
