@@ -7174,6 +7174,17 @@ def _compute_team_lineup_insights(team_name: str, games_df: pd.DataFrame) -> dic
     }
 
 
+def _render_optional_v51(label, renderer, *args):
+    """Protect legacy navigation from independently failing enhancements."""
+    try:
+        import dr2_decision_lab_v51b as decision
+        getattr(decision, renderer)(*args)
+    except Exception:
+        import logging
+        logging.getLogger(__name__).exception("V51 section failed: %s", label)
+        st.warning(f"{label} temporaneamente non disponibile. Le viste originali restano consultabili.")
+
+
 def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) -> None:
     st.markdown(STANDINGS_CSS, unsafe_allow_html=True)
     st.markdown(MATCH_DETAIL_CSS, unsafe_allow_html=True)
@@ -7185,15 +7196,20 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
     )
 
     girone_a_teams = [t["squadra"] for t in GIRONI_TEAMS.get("Girone A", []) if t["squadra"] != HIGHLIGHT_TEAM]
-    upcoming_toritto = games_df[
-        ((games_df["Casa"] == HIGHLIGHT_TEAM) | (games_df["Trasferta"] == HIGHLIGHT_TEAM))
-        & (games_df["Stato"].astype(str).str.strip().str.lower() != "giocata")
-    ].sort_values(by=["Giornata", "ID_Partita"])
+    try:
+        from dr2_decision_lab_v51b import pending_games
+        upcoming_toritto = pending_games(games_df, HIGHLIGHT_TEAM)
+    except Exception:
+        upcoming_toritto = games_df[
+            ((games_df["Casa"] == HIGHLIGHT_TEAM) | (games_df["Trasferta"] == HIGHLIGHT_TEAM))
+            & (games_df["Stato"].astype(str).str.strip().str.lower() != "giocata")
+        ].sort_values(by=["Giornata", "ID_Partita"])
+        upcoming_toritto = upcoming_toritto.to_dict("records")
 
     default_opp = girone_a_teams[0]
     next_game_info = ""
-    if not upcoming_toritto.empty:
-        nxt = upcoming_toritto.iloc[0]
+    if upcoming_toritto:
+        nxt = upcoming_toritto[0]
         default_opp = str(nxt["Trasferta"]) if str(nxt["Casa"]) == HIGHLIGHT_TEAM else str(nxt["Casa"])
         where_lbl = "in Casa" if str(nxt["Casa"]) == HIGHLIGHT_TEAM else "in Trasferta"
         next_game_info = f"Prossimo impegno ufficiale: Giornata {int(nxt['Giornata'])} ({nxt['Data']}) — {where_lbl}"
@@ -7204,6 +7220,11 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
             if item["squadra"] != HIGHLIGHT_TEAM:
                 all_other_teams.append(item["squadra"])
 
+    if next_game_info:
+        def _select_next_opponent():
+            st.session_state["scouting_opp_select"] = default_opp
+        st.button("📋 Apri dossier prossima gara", key="sc51_next_dossier",
+                  on_click=_select_next_opponent)
     sel_col1, sel_col2 = st.columns([2.2, 1.8])
     with sel_col1:
         default_idx = all_other_teams.index(default_opp) if default_opp in all_other_teams else 0
@@ -7248,6 +7269,9 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
         '</div></div>',
         unsafe_allow_html=True,
     )
+
+    _render_optional_v51("Forma recente avversaria", "render_scouting_dossier",
+                         games_df, opp_team, st.session_state.get("match_details_store", {}))
 
     # v49: text-based scouting intelligence based strictly on available
     # team results, valid quarters and verified player statistics.
@@ -8023,10 +8047,11 @@ def main() -> None:
                 compute_dr2_power_ratings(games_df)
             )
         with h_matchday:
-            render_matchday_hub(
-                games_df, compute_standings,
-                compute_dr2_power_ratings(games_df)
-            )
+            matchday_ratings = compute_dr2_power_ratings(games_df)
+            render_matchday_hub(games_df, compute_standings, matchday_ratings)
+            _render_optional_v51("Analisi della giornata", "render_matchday_selection",
+                                games_df, st.session_state.get("match_details_store", {}),
+                                st.session_state.get("scorers_bc_store", {}), matchday_ratings)
 
     def postseason_logo_getter(team_name: str):
         filename = next(
@@ -8076,10 +8101,16 @@ def main() -> None:
                 cfg["branch"], cfg["token"]
             )
 
-        render_regional_dashboard(
-            games_df, boards, rating_data, dashboard_logo_getter,
-            logo_html_map, _get_match_detail
-        )
+        stats_region, stats_players = st.tabs(["📊 Analisi regionale", "🧪 Player Lab"])
+        with stats_region:
+            render_regional_dashboard(
+                games_df, boards, rating_data, dashboard_logo_getter,
+                logo_html_map, _get_match_detail
+            )
+        with stats_players:
+            _render_optional_v51("Player Lab", "render_player_lab", games_df,
+                                 st.session_state.get("match_details_store", {}),
+                                 st.session_state.get("scorers_bc_store", {}))
 
     with tab_postseason:
         st.markdown("### 🏆 Post-season")
@@ -8115,9 +8146,10 @@ def main() -> None:
             current_boards = {
                 g: compute_standings(g, games_df) for g in GIRONI_TEAMS
             }
-            render_power_forecast(
-                games_df, current_boards, compute_dr2_power_ratings(games_df)
-            )
+            forecast_ratings = compute_dr2_power_ratings(games_df)
+            render_power_forecast(games_df, current_boards, forecast_ratings)
+            _render_optional_v51("Pronostici prossime gare", "render_current_fixture_forecasts",
+                                games_df, forecast_ratings.get("ratings", {}))
 
         with sub_race:
             from dr2_race_center_v43 import render_race_center
