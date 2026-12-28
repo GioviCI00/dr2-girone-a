@@ -1486,5 +1486,80 @@
       "away": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C06_2246": {
+    "home": [
+      {
+        "Giocatore": "Alessandro Carrozzini",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Alessandro Cioffi",
+        "PUN": 18
+      },
+      {
+        "Giocatore": "Carmine Bianco",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Cristian Diso",
+        "PUN": 16
+      },
+      {
+        "Giocatore": "Marco Bianco",
+        "PUN": 27
+      },
+      {
+        "Giocatore": "Matteo Cardogna",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Simone Carachino",
+        "PUN": 11
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Cosimo Iacomelli",
+        "PUN": 16
+      },
+      {
+        "Giocatore": "Davide De Giovanni",
+        "PUN": 24
+      },
+      {
+        "Giocatore": "Giovanni Vaglio",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Lorenzo Mannarini",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Luca Quarta",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Matteo Mazzotta",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Mirko Leopizzi",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Riccardo Francone",
+        "PUN": 21
+      },
+      {
+        "Giocatore": "Salvatore Alessio Sanfratello",
+        "PUN": 6
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 13/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 13/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
