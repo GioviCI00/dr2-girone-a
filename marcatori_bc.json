@@ -570,5 +570,88 @@
       "away": "FIP Stats Gold — tabellino, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C07_2252": {
+    "home": [
+      {
+        "Giocatore": "Andrea Dante Paciulli",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Andrea Durini",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Andrea Pinto",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Claudio Cataldo",
+        "PUN": 22
+      },
+      {
+        "Giocatore": "Filippo Massari",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Filippo Tondi",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Giovanni Casavola",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Giulio Giordano",
+        "PUN": 28
+      },
+      {
+        "Giocatore": "Riccardo Leucci",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Riccardo Rizzo",
+        "PUN": 4
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessio Fusco",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Antonio Zecca",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Domenico Ciracì",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Francesco Pironaci",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Francesco Tortorella",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Giorgio Quaranta",
+        "PUN": 18
+      },
+      {
+        "Giocatore": "Riccardo Palmisano",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Walter Masi",
+        "PUN": 11
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
