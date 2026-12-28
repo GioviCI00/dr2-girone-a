@@ -1561,5 +1561,76 @@
       "away": "FIP Stats Gold — tabellino 13/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C06_2247": {
+    "home": [
+      {
+        "Giocatore": "Antonio Turco",
+        "PUN": 19
+      },
+      {
+        "Giocatore": "Daniel Galati",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Davide Repossi",
+        "PUN": 21
+      },
+      {
+        "Giocatore": "Edoardo Mastria",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Roberto Sabato",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Stefano Accogli",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessio Maggio",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Antimo Della Corte",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Enrico Cito",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Gabriele Colella",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Giulio Olive",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Giuseppe Di Girolamo",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Lorenzo Argentiero",
+        "PUN": 25
+      },
+      {
+        "Giocatore": "Michele Mazzarese",
+        "PUN": 29
+      },
+      {
+        "Giocatore": "Salvatore Pio Cinieri",
+        "PUN": 6
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 13/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 13/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
