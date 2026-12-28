@@ -4537,5 +4537,76 @@
       "away": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C03_2233": {
+    "home": [
+      {
+        "Giocatore": "Antonio Turco",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Davide Repossi",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Edoardo Mastria",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Riccardo De Paolis",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Roberto Sabato",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Cosimo Iacomelli",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Davide De Giovanni",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Giovanni Vaglio",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Lorenzo Mannarini",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Luca Quarta",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Matteo Califfati",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Mirko Leopizzi",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Riccardo Francone",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Salvatore Alessio Sanfratello",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Umberto Onorato",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
