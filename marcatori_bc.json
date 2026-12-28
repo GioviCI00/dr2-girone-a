@@ -2978,5 +2978,80 @@
       "away": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B04_2125": {
+    "home": [
+      {
+        "Giocatore": "Alessandro Lodedo",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Alessio Damiano Palma",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Francesco Principalli",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Giuliano Urso",
+        "PUN": 26
+      },
+      {
+        "Giocatore": "Pierleo Carlucci",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Raoul Ciraci'",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Rocco Santoro",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Vito Lorenzo Laneve",
+        "PUN": 13
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Erasmo Difonzo",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Fabio Solazzo",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Flavio Soranna",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Giacomo Natale Ascenzione",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Lorenzo Petrera",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Rocco Solazzo",
+        "PUN": 16
+      },
+      {
+        "Giocatore": "Stefano Stano",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Vito Stasolla",
+        "PUN": 8
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 28/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 28/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
