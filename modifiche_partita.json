@@ -250,5 +250,185 @@
     "Stato": "Giocata",
     "Punti_Casa": 69,
     "Punti_Trasferta": 57
+  },
+  "A06_1892": {
+    "Data": "Dom 13/12/2026 18:30",
+    "Stato": "Giocata",
+    "Punti_Casa": 44,
+    "Punti_Trasferta": 53
+  },
+  "A06_1894": {
+    "Data": "Sab 12/12/2026 19:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 73,
+    "Punti_Trasferta": 59
+  },
+  "A06_1895": {
+    "Data": "Dom 13/12/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 78,
+    "Punti_Trasferta": 80
+  },
+  "A06_1896": {
+    "Data": "Gio 17/12/2026 20:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 72,
+    "Punti_Trasferta": 69
+  },
+  "A07_1897": {
+    "Data": "Sab 19/12/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 56,
+    "Punti_Trasferta": 60
+  },
+  "A07_1898": {
+    "Data": "Dom 20/12/2026 19:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 67,
+    "Punti_Trasferta": 58
+  },
+  "A07_1899": {
+    "Data": "Dom 20/12/2026 18:30",
+    "Stato": "Giocata",
+    "Punti_Casa": 67,
+    "Punti_Trasferta": 54
+  },
+  "A07_1901": {
+    "Data": "Dom 20/12/2026 17:30",
+    "Stato": "Giocata",
+    "Punti_Casa": 74,
+    "Punti_Trasferta": 62
+  },
+  "B06_2134": {
+    "Data": "Sab 12/12/2026 18:45",
+    "Stato": "Giocata",
+    "Punti_Casa": 65,
+    "Punti_Trasferta": 78
+  },
+  "B06_2135": {
+    "Data": "Sab 12/12/2026 19:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 95,
+    "Punti_Trasferta": 50
+  },
+  "B06_2136": {
+    "Data": "Dom 13/12/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 76,
+    "Punti_Trasferta": 39
+  },
+  "B06_2137": {
+    "Data": "Sab 12/12/2026 20:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 48,
+    "Punti_Trasferta": 94
+  },
+  "B06_2138": {
+    "Data": "Sab 12/12/2026 19:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 61,
+    "Punti_Trasferta": 46
+  },
+  "B07_2139": {
+    "Data": "Sab 19/12/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 60,
+    "Punti_Trasferta": 53
+  },
+  "B07_2140": {
+    "Data": "Dom 20/12/2026 18:30",
+    "Stato": "Giocata",
+    "Punti_Casa": 67,
+    "Punti_Trasferta": 45
+  },
+  "B07_2141": {
+    "Data": "Sab 19/12/2026 19:30",
+    "Stato": "Giocata",
+    "Punti_Casa": 58,
+    "Punti_Trasferta": 61
+  },
+  "B07_2142": {
+    "Data": "Dom 20/12/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 72,
+    "Punti_Trasferta": 64
+  },
+  "B07_2143": {
+    "Data": "Dom 20/12/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 80,
+    "Punti_Trasferta": 57
+  },
+  "C06_2244": {
+    "Data": "Sab 12/12/2026 16:30",
+    "Stato": "Giocata",
+    "Punti_Casa": 79,
+    "Punti_Trasferta": 81
+  },
+  "C06_2245": {
+    "Data": "Dom 13/12/2026 18:30",
+    "Stato": "Giocata",
+    "Punti_Casa": 56,
+    "Punti_Trasferta": 51
+  },
+  "C06_2246": {
+    "Data": "Dom 13/12/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 107,
+    "Punti_Trasferta": 103
+  },
+  "C06_2247": {
+    "Data": "Dom 13/12/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 70,
+    "Punti_Trasferta": 103
+  },
+  "C06_2248": {
+    "Data": "Sab 12/12/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 84,
+    "Punti_Trasferta": 72
+  },
+  "C07_2249": {
+    "Data": "Sab 19/12/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 73,
+    "Punti_Trasferta": 77
+  },
+  "C07_2250": {
+    "Data": "Dom 20/12/2026 20:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 40,
+    "Punti_Trasferta": 56
+  },
+  "C07_2251": {
+    "Data": "Ven 18/12/2026 20:30",
+    "Stato": "Giocata",
+    "Punti_Casa": 101,
+    "Punti_Trasferta": 53
+  },
+  "C07_2252": {
+    "Data": "Sab 19/12/2026 18:30",
+    "Stato": "Giocata",
+    "Punti_Casa": 91,
+    "Punti_Trasferta": 74
+  },
+  "C07_2253": {
+    "Data": "Sab 19/12/2026 18:00",
+    "Stato": "Giocata",
+    "Punti_Casa": 63,
+    "Punti_Trasferta": 65
+  },
+  "A06_1893": {
+    "Data": "Sab 23/01/2027 20:00",
+    "Stato": "Da giocare",
+    "Punti_Casa": 0,
+    "Punti_Trasferta": 0
+  },
+  "A07_1900": {
+    "Data": "Mar 05/01/2027 21:30",
+    "Stato": "Da giocare",
+    "Punti_Casa": 0,
+    "Punti_Trasferta": 0
   }
 }
