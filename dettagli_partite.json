@@ -17217,7 +17217,7 @@
       9,
       24,
       18,
-      21
+      22
     ],
     "quarters_away": [
       14,
@@ -17226,7 +17226,8 @@
       24
     ],
     "ot_home": 0,
-    "ot_away": 0
+    "ot_away": 0,
+    "import_source": "FIP Stats Gold — parziali verificati"
   },
   "C01_2221": {
     "quarters_home": [
