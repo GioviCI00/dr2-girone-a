@@ -20687,5 +20687,22 @@
     "ot_away": 0,
     "import_source": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato",
     "notes": "Basic Stats FIP Stats: minuti, quintetto, punti, liberi, canestri da 2 e 3 realizzati, falli commessi e plus/minus. Tentativi da 2 e 3 e altre statistiche non disponibili."
+  },
+  "C07_2250": {
+    "quarters_home": [
+      9,
+      10,
+      15,
+      6
+    ],
+    "quarters_away": [
+      15,
+      8,
+      11,
+      22
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "import_source": "FIP Stats Gold — parziali verificati"
   }
 }
