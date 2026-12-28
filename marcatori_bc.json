@@ -2224,5 +2224,100 @@
       "away": "FIP Stats Gold — tabellino 07/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B01_2110": {
+    "home": [
+      {
+        "Giocatore": "Erasmo Difonzo",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Fabio Cassano",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Fabio Solazzo",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Felice Lovecchio",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Flavio Soranna",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Giacomo Natale Ascenzione",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Giorgio Giandomenico",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Lorenzo Petrera",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Pasquale Caggiano",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Vito Stasolla",
+        "PUN": 4
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessio Patrimia",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Carmine Sponsale",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Davide Maglio",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Enrico Convertino",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Federico Di Candio",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Giuseppe Resta",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Leonardo Mansueto",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Leonardo Viesti",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Mirco Campanelli",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Paolo Iacobino",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Pietro Gallo",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
