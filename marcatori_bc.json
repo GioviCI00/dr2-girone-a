@@ -1695,5 +1695,96 @@
       "away": "FIP Stats Gold — tabellino 13/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C05_2241": {
+    "home": [
+      {
+        "Giocatore": "Alessio Flores",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Andrea Rochira",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Andrea Vignone",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Cosimo Piliego",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Davide Rizzo",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Davide Roma",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Gega Maisuradze",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Mattia Sirianni",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Riccardo Quaranta",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Samuele Invidia",
+        "PUN": 9
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessio Fusco",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Antonio Zecca",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Davide Cuomo",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Francesco Pironaci",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Francesco Tortorella",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Giorgio Quaranta",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Riccardo Palmisano",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Simone Guadalupi",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Tommaso Rubino",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Walter Masi",
+        "PUN": 8
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 05/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 05/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
