@@ -4367,5 +4367,104 @@
       "away": "FIP Stats Gold — tabellino 21/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C03_2230": {
+    "home": [
+      {
+        "Giocatore": "Andrea Cobianchi",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Antonio Graziano",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Antonio Marzo",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Cristiano Ranieri",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Daniele Greco",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Marco Caloro",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Matteo Perrucci",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mirko Musaro'",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Raffaele Enrico Greco",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Simone Paciullo",
+        "PUN": 29
+      },
+      {
+        "Giocatore": "Stefano Carassi",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessio Flores",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Andrea Rochira",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Andrea Vignone",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Cosimo Piliego",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Davide Rizzo",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Davide Roma",
+        "PUN": 16
+      },
+      {
+        "Giocatore": "Gega Maisuradze",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Lorenzo Mancino",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Mario Galasso",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mattiavito Palma",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Riccardo Quaranta",
+        "PUN": 3
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 21/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 21/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
