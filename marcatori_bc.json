@@ -1786,5 +1786,76 @@
       "away": "FIP Stats Gold — tabellino 05/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C05_2243": {
+    "home": [
+      {
+        "Giocatore": "Antimo Della Corte",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Enrico Cito",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Gabriele Colella",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Giulio Olive",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Giuseppe Di Girolamo",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Lorenzo Argentiero",
+        "PUN": 23
+      },
+      {
+        "Giocatore": "Michele Mazzarese",
+        "PUN": 22
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessandro Balsamo",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Andrea Fazzina",
+        "PUN": 23
+      },
+      {
+        "Giocatore": "Bryan Caramia",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Francesco Petracca",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Giulio Santoro",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Maurizio Gianluca Guerra",
+        "PUN": 18
+      },
+      {
+        "Giocatore": "Pierpaolo Picardi",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Stefano Carecci",
+        "PUN": 4
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 05/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 05/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
