@@ -3688,5 +3688,88 @@
       "away": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C01_2222": {
+    "home": [
+      {
+        "Giocatore": "Andrea Cobianchi",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Antonio Sardella",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Cristiano Ranieri",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Daniele Greco",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Marcello Ruggiero",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Marco Caloro",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Raffaele Enrico Greco",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Simone Paciullo",
+        "PUN": 26
+      },
+      {
+        "Giocatore": "Stefano Carassi",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Andrea Karol Santoro",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Cosimo Iacomelli",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Davide De Giovanni",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Diego Dinoi",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Lorenzo Mannarini",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Luca Quarta",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Mirko Leopizzi",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Riccardo Francone",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Salvatore Alessio Sanfratello",
+        "PUN": 8
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
