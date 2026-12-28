@@ -653,5 +653,64 @@
       "away": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C07_2250": {
+    "home": [
+      {
+        "Giocatore": "Cosimo Iacomelli",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Davide De Giovanni",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Luca Quarta",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Mirko Leopizzi",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Riccardo Francone",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Salvatore Alessio Sanfratello",
+        "PUN": 8
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Andrea Fazzina",
+        "PUN": 19
+      },
+      {
+        "Giocatore": "Andrea Karol Santoro",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Francesco Petracca",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Giulio Santoro",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Maurizio Gianluca Guerra",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Stefano Pomposelli",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
