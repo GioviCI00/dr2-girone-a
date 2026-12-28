@@ -2007,5 +2007,88 @@
       "away": "FIP Stats Gold — tabellino 05/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C05_2239": {
+    "home": [
+      {
+        "Giocatore": "Carlo Monosi",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Gabriele Cannoletta",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Gaetano Montinaro",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Lorenzo Cannoletta",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Matteo Marcuccio",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Mattia Silio",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Nicola Murrone",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Simone Maggiore",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Andrea Cobianchi",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Antonio Marzo",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Antonio Sardella",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Cristiano Ranieri",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Daniele Greco",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Marco Caloro",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Matteo Perrucci",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Raffaele Enrico Greco",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Simone Paciullo",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Stefano Carassi",
+        "PUN": 16
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 06/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 06/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
