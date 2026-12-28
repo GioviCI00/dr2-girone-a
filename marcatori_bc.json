@@ -4912,5 +4912,76 @@
       "away": "FIP Stats Gold — tabellino 28/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C04_2234": {
+    "home": [
+      {
+        "Giocatore": "Antonio Zecca",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Davide Cuomo",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Francesco Tortorella",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Giorgio Quaranta",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Jury Cosimo Cleti",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Riccardo Palmisano",
+        "PUN": 22
+      },
+      {
+        "Giocatore": "Tommaso Rubino",
+        "PUN": 21
+      },
+      {
+        "Giocatore": "Walter Masi",
+        "PUN": 14
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Antonio Turco",
+        "PUN": 18
+      },
+      {
+        "Giocatore": "Cheikh Abdoulahi Mbaye",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Daniel Galati",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Davide Repossi",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Edoardo Mastria",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Marco Buccarello",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Marco Preite",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 29/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 29/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
