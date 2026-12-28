@@ -17431,11 +17431,12 @@
     "quarters_away": [
       20,
       24,
-      28,
+      27,
       9
     ],
     "ot_home": 0,
-    "ot_away": 0
+    "ot_away": 0,
+    "import_source": "FIP Stats Gold — parziali verificati"
   },
   "C04_2236": {
     "quarters_home": [
