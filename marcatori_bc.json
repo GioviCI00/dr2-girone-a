@@ -1087,5 +1087,88 @@
       "away": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B06_2135": {
+    "home": [
+      {
+        "Giocatore": "Alessandro Miccoli",
+        "PUN": 16
+      },
+      {
+        "Giocatore": "Antonio Gimmi",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Dario Notarangelo",
+        "PUN": 24
+      },
+      {
+        "Giocatore": "Domenico Ditoma",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Marco Ardito",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Marco Santoro",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Mattia Francesco Aldini",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Mirko Cervellera",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Nicolò Capurso",
+        "PUN": 12
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Arcangelo Sarli",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Brian Prisciano",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Emanuele Fago",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Francesco Murgolo",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Giuseppe Fiorucci",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Luca D'Ippolito",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Matteo Fumagalli",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mauro Conte",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Saverio Ditrizio",
+        "PUN": 3
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
