@@ -341,5 +341,72 @@
       "away": "https://altamurasport.altervista.org/putignano-dream-basket-altamura-60-53/"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C07_2249": {
+    "home": [
+      {
+        "Giocatore": "Alessio Maggio",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Antimo Della Corte",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Enrico Cito",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Giulio Olive",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Giuseppe Di Girolamo",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Lorenzo Argentiero",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Michele Mazzarese",
+        "PUN": 29
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Francesco Calò",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Gabriele De Carlo",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Gaetano Montinaro",
+        "PUN": 24
+      },
+      {
+        "Giocatore": "Lorenzo Cannoletta",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Matteo Marcuccio",
+        "PUN": 22
+      },
+      {
+        "Giocatore": "Nicola Murrone",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Raffaele Visaggi",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 19/12/2026, consultazione autorizzata",
+      "away": "FIP Stats Gold — tabellino 19/12/2026, consultazione autorizzata"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
