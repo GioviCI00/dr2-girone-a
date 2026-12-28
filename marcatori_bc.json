@@ -2891,5 +2891,92 @@
       "away": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B03_2121": {
+    "home": [
+      {
+        "Giocatore": "Alexmarzio Savino",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Gabriel Magarinos",
+        "PUN": 19
+      },
+      {
+        "Giocatore": "Giuseppe Lioce",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Joseph Palmisano",
+        "PUN": 22
+      },
+      {
+        "Giocatore": "Lorenzo Amodio",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Luca Palumbo",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Mattia L'Oliva",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Nicola Signorile",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Nicolo’ Ciavarella",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Nicolo’ Giovinazzi",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Vitandrea Palumbo",
+        "PUN": 4
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alexandro Cofano",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Antonio Arpino",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Claudio Argentieri",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Emanuele Apruzzi",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Emanuele Tanzarella",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Flavio D'Amico",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Marco Lanzillotti",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Quirico Monaco",
+        "PUN": 3
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
