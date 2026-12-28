@@ -17592,7 +17592,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": -9,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "4",
@@ -17605,7 +17606,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": 1,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "7",
@@ -17618,7 +17620,8 @@
         "3PT_R": 0,
         "F_C": 4,
         "PM": -1,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "8",
@@ -17631,7 +17634,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": -3,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "10",
@@ -17644,7 +17648,8 @@
         "3PT_R": 2,
         "F_C": 4,
         "PM": -9,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "11",
@@ -17657,7 +17662,8 @@
         "3PT_R": 0,
         "F_C": 0,
         "PM": -2,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "12",
@@ -17670,7 +17676,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": -2,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "13",
@@ -17683,7 +17690,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": 3,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "16",
@@ -17696,7 +17704,8 @@
         "3PT_R": 2,
         "F_C": 1,
         "PM": 9,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "18",
@@ -17709,7 +17718,8 @@
         "3PT_R": 0,
         "F_C": 0,
         "PM": -8,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "20",
@@ -17722,7 +17732,8 @@
         "3PT_R": 1,
         "F_C": 1,
         "PM": 2,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "32",
@@ -17735,7 +17746,8 @@
         "3PT_R": 0,
         "F_C": 3,
         "PM": -1,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       }
     ],
     "away_players": [
@@ -17750,7 +17762,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": -5,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "1",
@@ -17763,7 +17776,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": 6,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "3",
@@ -17776,7 +17790,8 @@
         "3PT_R": 0,
         "F_C": 3,
         "PM": 1,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "6",
@@ -17789,7 +17804,8 @@
         "3PT_R": 0,
         "F_C": 0,
         "PM": -1,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "7",
@@ -17802,7 +17818,8 @@
         "3PT_R": 2,
         "F_C": 2,
         "PM": 2,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "8",
@@ -17815,7 +17832,8 @@
         "3PT_R": 0,
         "F_C": 0,
         "PM": -9,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "9",
@@ -17828,7 +17846,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": 11,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "10",
@@ -17841,7 +17860,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": 8,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "17",
@@ -17854,7 +17874,8 @@
         "3PT_R": 0,
         "F_C": 0,
         "PM": 10,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "23",
@@ -17867,7 +17888,8 @@
         "3PT_R": 0,
         "F_C": 0,
         "PM": -5,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "30",
@@ -17880,7 +17902,8 @@
         "3PT_R": 3,
         "F_C": 2,
         "PM": 2,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "77",
@@ -17893,7 +17916,8 @@
         "3PT_R": 0,
         "F_C": 0,
         "PM": 0,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       }
     ],
     "import_source": "FIP Stats Gold — tabellino 19/12/2026, riutilizzo autorizzato",
@@ -17928,7 +17952,8 @@
         "3PT_R": 0,
         "F_C": 5,
         "PM": 4,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "1",
@@ -17941,7 +17966,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": 3,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "4",
@@ -17954,7 +17980,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": 13,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "5",
@@ -17967,7 +17994,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": -10,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "7",
@@ -17980,7 +18008,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": 11,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "8",
@@ -17993,7 +18022,8 @@
         "3PT_R": 3,
         "F_C": 0,
         "PM": 9,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "12",
@@ -18006,7 +18036,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": -3,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "24",
@@ -18019,7 +18050,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": -10,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "31",
@@ -18032,7 +18064,8 @@
         "3PT_R": 0,
         "F_C": 3,
         "PM": 14,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "34",
@@ -18045,7 +18078,8 @@
         "3PT_R": 1,
         "F_C": 1,
         "PM": 7,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "42",
@@ -18058,7 +18092,8 @@
         "3PT_R": 0,
         "F_C": 4,
         "PM": 8,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       }
     ],
     "away_players": [
@@ -18073,7 +18108,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": -12,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "3",
@@ -18086,7 +18122,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": -7,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "8",
@@ -18099,7 +18136,8 @@
         "3PT_R": 1,
         "F_C": 0,
         "PM": -5,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "9",
@@ -18112,7 +18150,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": 0,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "10",
@@ -18125,7 +18164,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": 6,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "18",
@@ -18138,7 +18178,8 @@
         "3PT_R": 0,
         "F_C": 0,
         "PM": -8,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "22",
@@ -18151,7 +18192,8 @@
         "3PT_R": 0,
         "F_C": 5,
         "PM": 2,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "30",
@@ -18164,7 +18206,8 @@
         "3PT_R": 2,
         "F_C": 4,
         "PM": -10,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "31",
@@ -18177,7 +18220,8 @@
         "3PT_R": 3,
         "F_C": 2,
         "PM": -3,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "44",
@@ -18190,7 +18234,8 @@
         "3PT_R": 1,
         "F_C": 4,
         "PM": -5,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "77",
@@ -18203,7 +18248,8 @@
         "3PT_R": 2,
         "F_C": 2,
         "PM": -3,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       }
     ],
     "import_source": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato",
@@ -18226,9 +18272,334 @@
     ],
     "ot_home": 0,
     "ot_away": 0,
-    "home_players": [],
-    "away_players": [],
-    "import_source": "LVScore – tabellino per quarti"
+    "home_players": [
+      {
+        "NUM": "0",
+        "Giocatore": "Gianpiero Quaranta",
+        "MIN": "22:06",
+        "PUN": 6,
+        "TL_R": 0,
+        "TL_T": 0,
+        "2PT_R": 3,
+        "3PT_R": 0,
+        "F_C": 1,
+        "PM": 11,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "00",
+        "Giocatore": "Alessandro Marino",
+        "MIN": "00:00",
+        "PUN": 0,
+        "TL_R": 0,
+        "TL_T": 0,
+        "2PT_R": 0,
+        "3PT_R": 0,
+        "F_C": 0,
+        "PM": 0,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "3",
+        "Giocatore": "Alessio De Bellis",
+        "MIN": "00:32",
+        "PUN": 0,
+        "TL_R": 0,
+        "TL_T": 0,
+        "2PT_R": 0,
+        "3PT_R": 0,
+        "F_C": 0,
+        "PM": 2,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "7",
+        "Giocatore": "Riccardo Cannarella",
+        "MIN": "29:29",
+        "PUN": 13,
+        "TL_R": 7,
+        "TL_T": 8,
+        "2PT_R": 3,
+        "3PT_R": 0,
+        "F_C": 1,
+        "PM": 10,
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "8",
+        "Giocatore": "Sorriso Chieco",
+        "MIN": "18:33",
+        "PUN": 2,
+        "TL_R": 0,
+        "TL_T": 0,
+        "2PT_R": 1,
+        "3PT_R": 0,
+        "F_C": 2,
+        "PM": 8,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "9",
+        "Giocatore": "Giuseppe Bozzi",
+        "MIN": "33:47",
+        "PUN": 10,
+        "TL_R": 0,
+        "TL_T": 2,
+        "2PT_R": 2,
+        "3PT_R": 2,
+        "F_C": 1,
+        "PM": 10,
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "10",
+        "Giocatore": "Mario Sicolo",
+        "MIN": "30:43",
+        "PUN": 7,
+        "TL_R": 0,
+        "TL_T": 2,
+        "2PT_R": 2,
+        "3PT_R": 1,
+        "F_C": 3,
+        "PM": 8,
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "12",
+        "Giocatore": "Massimiliano Santeramo",
+        "MIN": "24:10",
+        "PUN": 12,
+        "TL_R": 2,
+        "TL_T": 3,
+        "2PT_R": 5,
+        "3PT_R": 0,
+        "F_C": 1,
+        "PM": 16,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "16",
+        "Giocatore": "Roberto Gianni Piccaluga",
+        "MIN": "24:50",
+        "PUN": 10,
+        "TL_R": 4,
+        "TL_T": 4,
+        "2PT_R": 3,
+        "3PT_R": 0,
+        "F_C": 4,
+        "PM": 3,
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "23",
+        "Giocatore": "Daniele Colapinto",
+        "MIN": "00:00",
+        "PUN": 0,
+        "TL_R": 0,
+        "TL_T": 0,
+        "2PT_R": 0,
+        "3PT_R": 0,
+        "F_C": 0,
+        "PM": 0,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "32",
+        "Giocatore": "Marco Urso",
+        "MIN": "15:50",
+        "PUN": 7,
+        "TL_R": 2,
+        "TL_T": 2,
+        "2PT_R": 1,
+        "3PT_R": 1,
+        "F_C": 2,
+        "PM": -3,
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
+      }
+    ],
+    "away_players": [
+      {
+        "NUM": "1",
+        "Giocatore": "Nicola Maldera",
+        "MIN": "14:49",
+        "PUN": 2,
+        "TL_R": 0,
+        "TL_T": 2,
+        "2PT_R": 1,
+        "3PT_R": 0,
+        "F_C": 2,
+        "PM": -5,
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "2",
+        "Giocatore": "Marco D'Imperio",
+        "MIN": "34:06",
+        "PUN": 7,
+        "TL_R": 3,
+        "TL_T": 6,
+        "2PT_R": 2,
+        "3PT_R": 0,
+        "F_C": 1,
+        "PM": -8,
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "3",
+        "Giocatore": "Jacopo Francesco Turturo",
+        "MIN": "02:02",
+        "PUN": 4,
+        "TL_R": 1,
+        "TL_T": 1,
+        "2PT_R": 0,
+        "3PT_R": 1,
+        "F_C": 1,
+        "PM": -4,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "8",
+        "Giocatore": "Giuseppe Barile",
+        "MIN": "21:00",
+        "PUN": 7,
+        "TL_R": 2,
+        "TL_T": 2,
+        "2PT_R": 1,
+        "3PT_R": 1,
+        "F_C": 3,
+        "PM": -5,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "9",
+        "Giocatore": "Giovanni Lavacca",
+        "MIN": "25:55",
+        "PUN": 8,
+        "TL_R": 0,
+        "TL_T": 0,
+        "2PT_R": 4,
+        "3PT_R": 0,
+        "F_C": 1,
+        "PM": -2,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "13",
+        "Giocatore": "Alessandro Eremita",
+        "MIN": "25:24",
+        "PUN": 14,
+        "TL_R": 6,
+        "TL_T": 7,
+        "2PT_R": 4,
+        "3PT_R": 0,
+        "F_C": 4,
+        "PM": -9,
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "16",
+        "Giocatore": "Cataldo Iannone",
+        "MIN": "21:36",
+        "PUN": 2,
+        "TL_R": 2,
+        "TL_T": 2,
+        "2PT_R": 0,
+        "3PT_R": 0,
+        "F_C": 2,
+        "PM": -12,
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "17",
+        "Giocatore": "Carmine Berardi",
+        "MIN": "27:01",
+        "PUN": 4,
+        "TL_R": 0,
+        "TL_T": 0,
+        "2PT_R": 2,
+        "3PT_R": 0,
+        "F_C": 3,
+        "PM": -9,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "18",
+        "Giocatore": "Roberto Ricci",
+        "MIN": "00:00",
+        "PUN": 0,
+        "TL_R": 0,
+        "TL_T": 0,
+        "2PT_R": 0,
+        "3PT_R": 0,
+        "F_C": 0,
+        "PM": 0,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "19",
+        "Giocatore": "Luca Basile",
+        "MIN": "00:00",
+        "PUN": 0,
+        "TL_R": 0,
+        "TL_T": 0,
+        "2PT_R": 0,
+        "3PT_R": 0,
+        "F_C": 0,
+        "PM": 0,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "20",
+        "Giocatore": "Luca Lovero",
+        "MIN": "28:07",
+        "PUN": 6,
+        "TL_R": 0,
+        "TL_T": 0,
+        "2PT_R": 0,
+        "3PT_R": 2,
+        "F_C": 0,
+        "PM": -10,
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
+      },
+      {
+        "NUM": "24",
+        "Giocatore": "Giuseppe Di Terlizzi",
+        "MIN": "00:00",
+        "PUN": 0,
+        "TL_R": 0,
+        "TL_T": 0,
+        "2PT_R": 0,
+        "3PT_R": 0,
+        "F_C": 0,
+        "PM": 0,
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
+      }
+    ],
+    "import_source": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato",
+    "notes": "Basic Stats FIP Stats: minuti, quintetto, punti, liberi, canestri da 2 e 3 realizzati, falli commessi e plus/minus. Tentativi da 2 e 3 e altre statistiche non disponibili. Plus/minus Matteotti: somma -64 nella fonte (differenza attesa -65)."
   },
   "A07_1901": {
     "coach_home": "",
@@ -18259,7 +18630,8 @@
         "3PT_R": 0,
         "F_C": 3,
         "PM": 2,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "4",
@@ -18272,7 +18644,8 @@
         "3PT_R": 0,
         "F_C": 0,
         "PM": 12,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "6",
@@ -18285,7 +18658,8 @@
         "3PT_R": 0,
         "F_C": 0,
         "PM": -5,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "8",
@@ -18298,7 +18672,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": 10,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "9",
@@ -18311,7 +18686,8 @@
         "3PT_R": 2,
         "F_C": 0,
         "PM": 4,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "10",
@@ -18324,7 +18700,8 @@
         "3PT_R": 4,
         "F_C": 1,
         "PM": 0,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "11",
@@ -18337,7 +18714,8 @@
         "3PT_R": 0,
         "F_C": 3,
         "PM": 3,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "13",
@@ -18350,7 +18728,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": 6,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "18",
@@ -18363,7 +18742,8 @@
         "3PT_R": 2,
         "F_C": 0,
         "PM": 4,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "30",
@@ -18376,7 +18756,8 @@
         "3PT_R": 0,
         "F_C": 4,
         "PM": 6,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "33",
@@ -18389,7 +18770,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": 14,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "34",
@@ -18402,7 +18784,8 @@
         "3PT_R": 0,
         "F_C": 3,
         "PM": 4,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       }
     ],
     "away_players": [
@@ -18417,7 +18800,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": -1,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "4",
@@ -18430,7 +18814,8 @@
         "3PT_R": 1,
         "F_C": 1,
         "PM": -32,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "5",
@@ -18443,7 +18828,8 @@
         "3PT_R": 0,
         "F_C": 0,
         "PM": -13,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "7",
@@ -18456,7 +18842,8 @@
         "3PT_R": 1,
         "F_C": 0,
         "PM": 14,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "14",
@@ -18469,7 +18856,8 @@
         "3PT_R": 0,
         "F_C": 4,
         "PM": 0,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "19",
@@ -18482,7 +18870,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": -15,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "21",
@@ -18495,7 +18884,8 @@
         "3PT_R": 0,
         "F_C": 2,
         "PM": -9,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "30",
@@ -18508,7 +18898,8 @@
         "3PT_R": 0,
         "F_C": 0,
         "PM": 2,
-        "SF": false
+        "SF": false,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "33",
@@ -18521,7 +18912,8 @@
         "3PT_R": 2,
         "F_C": 2,
         "PM": 0,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "35",
@@ -18534,7 +18926,8 @@
         "3PT_R": 0,
         "F_C": 3,
         "PM": 4,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "77",
@@ -18547,7 +18940,8 @@
         "3PT_R": 1,
         "F_C": 2,
         "PM": 5,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       },
       {
         "NUM": "90",
@@ -18560,7 +18954,8 @@
         "3PT_R": 0,
         "F_C": 1,
         "PM": -15,
-        "SF": true
+        "SF": true,
+        "IMPORT_LEVEL": "reduced"
       }
     ],
     "import_source": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato",
