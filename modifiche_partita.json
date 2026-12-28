@@ -430,5 +430,10 @@
     "Stato": "Da giocare",
     "Punti_Casa": 0,
     "Punti_Trasferta": 0
+  },
+  "C01_2220": {
+    "Stato": "Giocata",
+    "Punti_Casa": 73,
+    "Punti_Trasferta": 67
   }
 }
