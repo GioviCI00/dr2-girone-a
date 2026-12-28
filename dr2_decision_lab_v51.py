@@ -50,7 +50,7 @@ def render_scouting_form(report):
         "Campo":"Casa" if r["home"] else "Trasferta",
         "Esito":"V" if r["win"] else "S","Risultato":f'{r["scored"]}-{r["conceded"]}',"Diff.":r["margin"]
     } for r in last]),hide_index=True,use_container_width=True)
-    st.caption("Ordine cronologico delle date registrate quando disponibili; le gare senza data seguono l'ordine della giornata. Nessun dato tattico dedotto dai punteggi.")
+    st.caption("Ordine cronologico delle date registrate; se mancano date nel campione si usa l’ordine della giornata. Nessun dato tattico dedotto dai punteggi.")
     if opp["q_sample"]:
         q=opp["q_diff"]
         best=max(range(4),key=lambda i:q[i])
@@ -239,8 +239,10 @@ def render_matchday_analysis(played,details,scorers,history):
         from dr2_match_center_v38 import analyze_periods
         g=next(x for x in played if str(x["ID_Partita"])==mid)
         q=analyze_periods(True,int(g["Punti_Casa"]),int(g["Punti_Trasferta"]),details[mid])
-        chart=pd.DataFrame({g["Casa"]:q["cumulative_home"],g["Trasferta"]:q["cumulative_away"]},index=q["labels"])
+        chart=pd.DataFrame({g["Casa"]:q["cumulative_home"],g["Trasferta"]:q["cumulative_away"]},
+                           index=pd.Index(range(len(q["labels"])),name="Periodo"))
         st.line_chart(chart,use_container_width=True)
+        st.caption("0 = inizio, 1–4 = quarti, 5 = totale supplementari (se presenti). Punti cumulati ai soli fine-periodo.")
     else:
         st.caption("N/D: nessun parziale coerente con il finale.")
 

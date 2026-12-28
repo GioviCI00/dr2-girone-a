@@ -7202,6 +7202,11 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
             if item["squadra"] != HIGHLIGHT_TEAM:
                 all_other_teams.append(item["squadra"])
 
+    if next_game_info:
+        def _select_next_opponent():
+            st.session_state["scouting_opp_select"] = default_opp
+        st.button("📋 Apri dossier prossima gara", key="sc51_next_dossier",
+                  on_click=_select_next_opponent)
     sel_col1, sel_col2 = st.columns([2.2, 1.8])
     with sel_col1:
         default_idx = all_other_teams.index(default_opp) if default_opp in all_other_teams else 0
