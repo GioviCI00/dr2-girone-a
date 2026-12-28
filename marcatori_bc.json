@@ -2153,5 +2153,76 @@
       "away": "FIP Stats Gold — tabellino 07/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B01_2113": {
+    "home": [
+      {
+        "Giocatore": "Alexandro Cofano",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Angelo Caroli",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Antonio Arpino",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Claudio Argentieri",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Emanuele Apruzzi",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Marco Lanzillotti",
+        "PUN": 20
+      },
+      {
+        "Giocatore": "Matteo Putignano",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Quirico Monaco",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessandro Lodedo",
+        "PUN": 20
+      },
+      {
+        "Giocatore": "Allan Vinicius Fidelcino Correa",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Antonio Dellisanti",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Francesco Principalli",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Gianfranco Pio Barletta",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Rocco Santoro",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Vito Lorenzo Laneve",
+        "PUN": 15
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 07/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 07/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
