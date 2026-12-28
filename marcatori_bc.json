@@ -2536,5 +2536,72 @@
       "away": "FIP Stats Gold — tabellino 15/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B02_2117": {
+    "home": [
+      {
+        "Giocatore": "Alessio Patrimia",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Enrico Convertino",
+        "PUN": 18
+      },
+      {
+        "Giocatore": "Federico Di Candio",
+        "PUN": 21
+      },
+      {
+        "Giocatore": "Leonardo Mansueto",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Leonardo Viesti",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Mirco Campanelli",
+        "PUN": 7
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Arcangelo Sarli",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Brian Prisciano",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Emanuele Fago",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Luca D'Ippolito",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Luca Mineo",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Matteo Fumagalli",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Paolo Massari",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Pietro Appeso",
+        "PUN": 9
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 15/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 15/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
