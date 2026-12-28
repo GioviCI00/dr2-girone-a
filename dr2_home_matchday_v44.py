@@ -163,7 +163,7 @@ def matchday_stats(games_df,group,day,ratings):
     return subset,played,{"wide":widest,"avg_margin":sum(margins)/len(margins)}
 
 
-def render_matchday_hub(games_df,compute_standings,rating_data):
+def render_matchday_hub(games_df,compute_standings,rating_data,details=None,scorers=None):
     st.markdown(CSS,unsafe_allow_html=True)
     st.markdown(
         '<div class="h44-hero"><div class="h44-kicker">DR2 Puglia · v44</div>'
@@ -194,6 +194,8 @@ def render_matchday_hub(games_df,compute_standings,rating_data):
             st.markdown(f'{wide["Casa"]} {int(wide["Punti_Casa"])}–'
                         f'{int(wide["Punti_Trasferta"])} {wide["Trasferta"]}')
             st.caption("È una statistica descrittiva, non un giudizio sul livello tecnico.")
+    from dr2_decision_lab_v51 import render_matchday_analysis
+    render_matchday_analysis(played, details or {}, scorers or {}, rating_data.get("history",{}))
     for g,scope in (
         [("Girone A","Girone A"),("Girone B","Girone B"),("Girone C","Girone C")]
         if group=="Tutti" else [(group,group)]
