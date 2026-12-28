@@ -1332,5 +1332,88 @@
       "away": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C06_2244": {
+    "home": [
+      {
+        "Giocatore": "Alessandro Balsamo",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Andrea Fazzina",
+        "PUN": 28
+      },
+      {
+        "Giocatore": "Bryan Caramia",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Francesco Petracca",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Gianmarco Forleo",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Giulio Santoro",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Maurizio Gianluca Guerra",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Stefano Carecci",
+        "PUN": 4
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessio Flores",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Andrea Rochira",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Andrea Vignone",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Cosimo Piliego",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Davide Rizzo",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Davide Roma",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Gega Maisuradze",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Lorenzo Mancino",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mattia Sirianni",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Riccardo Quaranta",
+        "PUN": 7
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
