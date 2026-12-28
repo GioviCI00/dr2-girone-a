@@ -18024,5 +18024,21 @@
     "home_players": [],
     "away_players": [],
     "import_source": "LVScore – tabellino per quarti"
+  },
+  "C07_2253": {
+    "quarters_home": [
+      20,
+      10,
+      20,
+      13
+    ],
+    "quarters_away": [
+      14,
+      21,
+      14,
+      16
+    ],
+    "ot_home": 0,
+    "ot_away": 0
   }
 }
