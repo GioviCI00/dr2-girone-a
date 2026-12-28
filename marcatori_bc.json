@@ -4114,5 +4114,92 @@
       "away": "FIP Stats Gold — tabellino 14/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C02_2225": {
+    "home": [
+      {
+        "Giocatore": "Alessandro Carrozzini",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Alessandro Cioffi",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Alessandro Morelli",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Carmine Bianco",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Cristian Diso",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Giorgio Vergaro",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Giulio Makovec",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Marco Bianco",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Paolo Della Tommasa",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Riccardo Nuzzo",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Simone Carachino",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Simone De Paolis",
+        "PUN": 5
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Antonio Turco",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Davide Repossi",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Edoardo Mastria",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Marco Buccarello",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Riccardo De Paolis",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Roberto Sabato",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Stefano Accogli",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 14/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 14/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
