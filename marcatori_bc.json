@@ -3838,5 +3838,80 @@
       "away": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C01_2223": {
+    "home": [
+      {
+        "Giocatore": "Andrea Dante Paciulli",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Andrea Pinto",
+        "PUN": 24
+      },
+      {
+        "Giocatore": "Claudio Cataldo",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Giacomo Salerno",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Giovanni Casavola",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Giulio Giordano",
+        "PUN": 25
+      },
+      {
+        "Giocatore": "Matteo Lucio Riotti",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Riccardo Leucci",
+        "PUN": 9
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessandro Balsamo",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Andrea Fazzina",
+        "PUN": 31
+      },
+      {
+        "Giocatore": "Bryan Caramia",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Francesco Petracca",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Gianmarco Forleo",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Giulio Santoro",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Maurizio Gianluca Guerra",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Pierpaolo Picardi",
+        "PUN": 9
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
