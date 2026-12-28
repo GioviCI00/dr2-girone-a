@@ -4754,5 +4754,88 @@
       "away": "FIP Stats Gold — tabellino 28/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C04_2238": {
+    "home": [
+      {
+        "Giocatore": "Andrea Dante Paciulli",
+        "PUN": 20
+      },
+      {
+        "Giocatore": "Andrea Durini",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Andrea Pinto",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Claudio Cataldo",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Fausto Raffaele De Donno",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Giacomo Salerno",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Giulio Giordano",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Marco Ingrosso",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Riccardo Leucci",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Riccardo Rizzo",
+        "PUN": 6
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessandro Cioffi",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Carmine Bianco",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Cristian Diso",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Giulio Makovec",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Marco Bianco",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Paolo Della Tommasa",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Riccardo Nuzzo",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Simone Carachino",
+        "PUN": 12
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 28/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 28/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
