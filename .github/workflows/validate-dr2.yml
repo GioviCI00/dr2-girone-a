@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - main
+      - fix/v51-hot-reload-safe
     paths:
       - '*.py'
       - '.github/workflows/validate-dr2.yml'
@@ -155,10 +156,23 @@ jobs:
           assert any(x.key=="sc42_extract" for x in route.button)
           # Stored raw A stats and historical details must remain unchanged.
           import app as site
-          assert site.load_scorers_bc_store()=={}
+          import json
+          from pathlib import Path
+          persisted=json.loads(Path(SCORER_PATH).read_text(encoding="utf-8"))
+          store=site.load_scorers_bc_store()
+          assert store==persisted, "Lettura archivio B/C differente dal JSON persistito"
+          games=site.load_full_games_df().set_index("ID_Partita")
+          for mid,record in store.items():
+              game=games.loc[mid]
+              assert game["Girone"] in ("Girone B","Girone C")
+              assert str(game["Stato"]).strip().casefold()=="giocata"
+              for side,score in (("home","Punti_Casa"),("away","Punti_Trasferta")):
+                  players=record.get(side,[])
+                  if players:
+                      assert sum(int(x["PUN"]) for x in players)==int(game[score]), (mid,side)
           detail=site.load_match_details_store()["C03_2230"]
           assert detail["quarters_home"]==[13,31,22,29]
-          print("OK v42: import, sicurezza, archivio vuoto, A intatto")
+          print("OK v42: import, sicurezza, archivio B/C coerente e A intatto")
           PY
 
       - name: Test full upgrade v43 v44 v45 v47
