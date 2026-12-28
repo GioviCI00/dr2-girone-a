@@ -530,27 +530,41 @@ def _for_store(rows: list[dict],level:str)->list[dict]:
     return result
 
 
-def render_import_center(games_df:pd.DataFrame, get_detail, save_detail, save_override)->None:
+def render_import_center(games_df:pd.DataFrame, get_detail, save_detail, save_override, save_structured=None)->None:
     """Da chiamare SOLO dopo l'autenticazione staff; non esegue salvataggi da solo."""
-    if not IMPORT_READY:
-        st.error("Import Center: installa le dipendenze OCR/PDF. Dettaglio: " + IMPORT_ERROR)
-        return
     st.markdown('### 📥 DR2 Import Center')
-    st.caption('OCR locale • 3 sezioni confermate separatamente • importazione solo dopo controllo')
-    try:
-        pytesseract.get_tesseract_version()
-    except Exception as exc:
-        st.error(f"Motore Tesseract non disponibile sul server: {exc}. Installa packages.txt.")
-        return
-    mode=st.radio('Origine dei dati', ['Screenshot FIP Stats (ridotto)', 'PDF Basketball Stats Assistant (completo)'],horizontal=True,key='dr2_ic_mode')
+    st.caption('CSV strutturato o OCR locale • importazione solo dopo controllo')
+    csv_mode = 'CSV / Boxscore Basketball Stats Assistant (completo)'
+    modes = ['Screenshot FIP Stats (ridotto)', 'PDF Basketball Stats Assistant (completo)']
+    if save_structured is not None:
+        modes.append(csv_mode)
+    mode=st.radio('Origine dei dati', modes,horizontal=True,key='dr2_ic_mode')
+    if mode != csv_mode:
+        if not IMPORT_READY:
+            st.error("Import Center: installa le dipendenze OCR/PDF. Dettaglio: " + IMPORT_ERROR)
+            return
+        try:
+            pytesseract.get_tesseract_version()
+        except Exception as exc:
+            st.error(f"Motore Tesseract non disponibile sul server: {exc}. Installa packages.txt.")
+            return
     gr=st.selectbox('Girone', ['Girone A','Girone B','Girone C'],key='dr2_ic_girone')
     filtered=games_df[games_df['Girone']==gr].sort_values(by=['Giornata','ID_Partita'])
+    if mode == csv_mode:
+        # Le statistiche complete sono disponibili soltanto per le gare Toritto.
+        filtered=filtered[filtered['Casa'].astype(str).str.contains('TORITTO',case=False,regex=False)
+                          | filtered['Trasferta'].astype(str).str.contains('TORITTO',case=False,regex=False)]
+        st.caption('Modalità completa: partite dell’A.G.S.D. Toritto.')
     opts={f"G{int(r.Giornata):02d} • {r.Casa} vs {r.Trasferta}":str(r.ID_Partita) for r in filtered.itertuples(index=False)}
     if not opts:
         st.info('Nessuna partita disponibile.'); return
     label=st.selectbox('Seleziona partita',list(opts),key='dr2_ic_match')
     mid=opts[label]; row=filtered[filtered['ID_Partita'].astype(str)==mid].iloc[0]
     st.caption(f"**Casa:** {row['Casa']}  |  **Ospite:** {row['Trasferta']}")
+    if mode == csv_mode:
+        from dr2_structured_import import render_structured_import
+        render_structured_import(row, get_detail, save_structured)
+        return
     level='full' if mode.startswith('PDF') else 'reduced'
     skey='dr2_import_state_'+mid+'_'+level
     state=st.session_state.setdefault(skey,{'home':None,'away':None,'general':None,'confirmed':{},'warnings':[]})
