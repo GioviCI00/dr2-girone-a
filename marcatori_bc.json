@@ -2674,5 +2674,80 @@
       "away": "FIP Stats Gold — tabellino 15/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B03_2120": {
+    "home": [
+      {
+        "Giocatore": "Daniele Mastrovito",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Domenico Massafra",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Fabian Buzukja",
+        "PUN": 21
+      },
+      {
+        "Giocatore": "Luca Cassano",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Marco Buonfrate",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mauro Fuocolare",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Tommaso Cito",
+        "PUN": 8
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Danilo Panzetta",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Davide De Pasquale",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Fabrizio Mandrillo",
+        "PUN": 16
+      },
+      {
+        "Giocatore": "Gian Paolo Orfino",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Luca Amatulli",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Luca Carelli",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Marco Ventrella",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Mattia Pannella",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Stefano Petraroli",
+        "PUN": 9
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 21/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 21/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
