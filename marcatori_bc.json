@@ -3546,5 +3546,72 @@
       "away": "FIP Stats Gold — tabellino 06/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C01_2220": {
+    "home": [
+      {
+        "Giocatore": "Enrico Cito",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Giulio Olive",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Giuseppe Di Girolamo",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Lorenzo Argentiero",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Michele Mazzarese",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Tomas Palazzo",
+        "PUN": 12
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessio Fusco",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Antonio Zecca",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Davide Cuomo",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Francesco Pironaci",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Francesco Tortorella",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Giorgio Quaranta",
+        "PUN": 21
+      },
+      {
+        "Giocatore": "Simone Guadalupi",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Walter Masi",
+        "PUN": 9
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 07/11/2026, 73 punti (risultato già registrato sul sito: 72); riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 07/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
