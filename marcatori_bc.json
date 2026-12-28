@@ -4837,5 +4837,80 @@
       "away": "FIP Stats Gold — tabellino 28/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C04_2236": {
+    "home": [
+      {
+        "Giocatore": "Davide De Giovanni",
+        "PUN": 16
+      },
+      {
+        "Giocatore": "Giovanni Vaglio",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Lorenzo Mannarini",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Luca Quarta",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Matteo Mazzotta",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mirko Leopizzi",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Riccardo Francone",
+        "PUN": 21
+      },
+      {
+        "Giocatore": "Salvatore Alessio Sanfratello",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Umberto Onorato",
+        "PUN": 1
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Francesco Calo'",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Gabriele Cannoletta",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Gaetano Montinaro",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Lorenzo Cannoletta",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Matteo Marcuccio",
+        "PUN": 20
+      },
+      {
+        "Giocatore": "Mattia Silio",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Nicola Murrone",
+        "PUN": 8
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 28/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 28/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
