@@ -1012,5 +1012,80 @@
       "away": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B06_2134": {
+    "home": [
+      {
+        "Giocatore": "Andrea Calianno",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Daniele Mastrovito",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Domenico Massafra",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Fabio Carrieri",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Fatjon Pajolli",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Luca Cassano",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Luigi Fanigliulo",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Marco Buonfrate",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Marco Neglia",
+        "PUN": 4
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alexmarzio Savino",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Gabriel Magarinos",
+        "PUN": 39
+      },
+      {
+        "Giocatore": "Joseph Palmisano",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mattia L'Oliva",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Nicola Signorile",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Nicolo’ Ciavarella",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Nicolo’ Giovinazzi",
+        "PUN": 8
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
