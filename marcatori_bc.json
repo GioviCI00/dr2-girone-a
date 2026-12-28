@@ -1632,5 +1632,68 @@
       "away": "FIP Stats Gold — tabellino 13/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C06_2245": {
+    "home": [
+      {
+        "Giocatore": "Carlo Monosi",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Francesco Calò",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Gabriele Cannoletta",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Gaetano Montinaro",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Lorenzo Cannoletta",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Matteo Marcuccio",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Nicola Murrone",
+        "PUN": 7
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessandro Quaranta",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Andrea Pagliara",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Antonio Serpentino",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Claudio D'Amicis",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Luca Romeo Bellanova",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Stefano Panzera",
+        "PUN": 6
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 13/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 13/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
