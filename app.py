@@ -7270,6 +7270,8 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
         unsafe_allow_html=True,
     )
 
+    # Optional visual context: existing logos, without changing the renderer API.
+    st.session_state["sc51_recent_logo_map"] = logo_html_map
     _render_optional_v51("Forma recente avversaria", "render_scouting_dossier",
                          games_df, opp_team, st.session_state.get("match_details_store", {}))
 

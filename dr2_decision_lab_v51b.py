@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+import html
 import math
 import re
 from urllib.parse import quote
@@ -34,6 +35,101 @@ def pending_games(games_df,team=None):
     return sorted(rows,key=calendar_key)
 
 
+RECENT_FORM_CSS = """
+<style>
+.sc51-form{--sc51-border:#36506e;margin:12px 0 16px;color:#e8f0fc;
+  font-size:13px;font-variant-numeric:tabular-nums;overflow-x:auto}
+.sc51-form-head,.sc51-form-row{display:grid;grid-template-columns:
+  minmax(100px,.95fr) minmax(160px,2fr) minmax(86px,.8fr) minmax(92px,.9fr) 64px 76px;
+  gap:10px;align-items:center;padding:11px 14px;min-width:650px}
+.sc51-form-head{color:#fbbf24;font-size:10px;text-transform:uppercase;
+  font-weight:800;letter-spacing:.55px;border-bottom:1px solid #37516b;
+  text-align:center;margin-bottom:8px}
+.sc51-form-head>div:nth-child(-n+2){text-align:left}
+.sc51-form-row{background:linear-gradient(110deg,#142c48,#0e2037);
+  border:1px solid var(--sc51-border);border-radius:11px;margin:6px 0;
+  box-shadow:0 3px 8px #030b1740;text-align:center;transition:border-color .15s,background .15s;
+  box-sizing:border-box}
+.sc51-form-row.sc51-w{border-left:4px solid #4ade80}
+.sc51-form-row.sc51-l{border-left:4px solid #fb7185}
+.sc51-form-row:hover,.sc51-form-row:focus-within{border-color:#7abffa;background:#193451}
+.sc51-date,.sc51-rival{text-align:left;min-width:0}
+.sc51-rnd{display:block;color:#fbbf24;font-weight:900;font-size:11px;letter-spacing:.4px}
+.sc51-date-line{font-size:11px;color:#c3d5eb;line-height:1.35;overflow-wrap:anywhere}
+.sc51-rival{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.35;
+  font-weight:800;overflow-wrap:anywhere}
+.sc51-rival-logo{display:flex;flex:0 0 34px;align-items:center;justify-content:center;
+  width:34px;height:34px;border-radius:7px;background:#243b58;overflow:hidden}
+.sc51-rival-logo img{display:block;width:30px!important;height:30px!important;object-fit:contain}
+.sc51-venue{color:#c3d5eb;font-size:11px;font-weight:700}
+.sc51-score{font-size:20px;line-height:1;font-weight:900;text-decoration:none!important;
+  color:#fff!important;white-space:nowrap;letter-spacing:-.3px}
+.sc51-score:hover,.sc51-score:focus-visible{color:#fbbf24!important;text-decoration:underline!important}
+.sc51-badge{display:inline-flex;align-items:center;justify-content:center;min-width:34px;
+  font-size:12px;font-weight:900;padding:4px 8px;border-radius:999px;border:1px solid}
+.sc51-badge.win{color:#b4f8d0;background:#0d4935;border-color:#22865f}
+.sc51-badge.loss{color:#ffd2da;background:#542536;border-color:#ad4b66}
+.sc51-diff{font-size:15px;font-weight:900}
+.sc51-diff.positive{color:#9df4b8}.sc51-diff.negative{color:#ffb0bd}
+.sc51-form-caption{font-size:10px;color:#adc4df;margin:7px 4px;line-height:1.4}
+@media(max-width:850px){
+  .sc51-form-head{display:none}
+  .sc51-form-row{grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,.8fr);
+    gap:9px 6px;padding:12px 10px;text-align:left;min-width:0}
+  .sc51-date{grid-column:1/2;grid-row:1}
+  .sc51-rival{grid-column:2/4;grid-row:1}
+  .sc51-venue{grid-column:1/2;grid-row:2}
+  .sc51-form-row>div:nth-child(4){grid-column:2/3;grid-row:2}
+  .sc51-score{font-size:19px}
+  .sc51-result{grid-column:3/4;grid-row:2;justify-self:end}
+  .sc51-diff{grid-column:3/4;grid-row:3;justify-self:end;font-size:12px}
+  .sc51-diff:before{content:"Diff. ";color:#adc4df;font-weight:600}
+  .sc51-rival-logo{flex:0 0 30px;width:30px;height:30px}
+}
+</style>
+"""
+
+
+def scouting_recent_table(records, logo_map=None):
+    """Render the already selected chronological results without changing values."""
+    logos=logo_map or {}
+    head=("Giornata / Data","Avversaria","Campo","Risultato","Esito","Diff.")
+    rows=[]
+    for r in records:
+        rival=str(r["opponent"])
+        logo=logos.get(f"board::{rival}","🏀")
+        mid=quote(str(r["mid"]),safe="")
+        win=bool(r["win"])
+        outcome="V" if win else "S"
+        label="Vittoria" if win else "Sconfitta"
+        side="Casa" if r["home"] else "Trasferta"
+        margin=int(r["margin"])
+        rows.append(
+            f'<div role="row" class="sc51-form-row {"sc51-w" if win else "sc51-l"}">'
+            f'<div role="cell" class="sc51-date"><span class="sc51-rnd">G{int(r["round"]):02d}</span>'
+            f'<span class="sc51-date-line">{html.escape(str(r.get("date","") or "N/D"))}</span></div>'
+            f'<div role="cell" class="sc51-rival"><span class="sc51-rival-logo" aria-hidden="true">{logo}</span>'
+            f'<span>{html.escape(rival)}</span></div>'
+            f'<div role="cell" class="sc51-venue">{side}</div>'
+            f'<div role="cell"><a class="sc51-score" href="?match={mid}" target="_self" '
+            f'aria-label="Apri gara: {int(r["scored"])} a {int(r["conceded"])}">'
+            f'{int(r["scored"])}<span style="color:#a7bfd9;padding:0 3px">–</span>{int(r["conceded"])}</a></div>'
+            f'<div role="cell" class="sc51-result"><span class="sc51-badge {"win" if win else "loss"}" '
+            f'aria-label="{label}" title="{label}">{outcome}</span></div>'
+            f'<div role="cell" class="sc51-diff {"positive" if margin>0 else "negative"}">{margin:+d}</div>'
+            '</div>'
+        )
+    header=''.join(f'<div role="columnheader">{h}</div>' for h in head)
+    return (
+        RECENT_FORM_CSS
+        + '<div class="sc51-form" role="table" aria-label="Ultime cinque gare dell’avversaria">'
+        + f'<div role="row" class="sc51-form-head">{header}</div>'
+        + "".join(rows)
+        + '<div class="sc51-form-caption">Risultati dalla prospettiva della squadra analizzata: punti fatti – punti subiti. Clicca sul punteggio per aprire il referto.</div>'
+        + '</div>'
+    )
+
+
 def render_scouting_form(report):
     opp=report["opp"]
     last=opp["records"][-5:][::-1]
@@ -45,11 +141,8 @@ def render_scouting_form(report):
     a.metric("Vittorie",f'{sum(x["win"] for x in last)}/{len(last)}')
     b.metric("Attacco",f'{sum(x["scored"] for x in last)/len(last):.1f}')
     c.metric("Difesa",f'{sum(x["conceded"] for x in last)/len(last):.1f}')
-    st.dataframe(pd.DataFrame([{
-        "G":r["round"],"Data":r.get("date",""),"Avversaria":r["opponent"],
-        "Campo":"Casa" if r["home"] else "Trasferta",
-        "Esito":"V" if r["win"] else "S","Risultato":f'{r["scored"]}-{r["conceded"]}',"Diff.":r["margin"]
-    } for r in last]),hide_index=True,use_container_width=True)
+    st.markdown(scouting_recent_table(last, st.session_state.get("sc51_recent_logo_map", {})),
+                unsafe_allow_html=True)
     st.caption("Ordine cronologico delle date registrate; se mancano date nel campione si usa l’ordine della giornata. Nessun dato tattico dedotto dai punteggi.")
     if opp["q_sample"]:
         q=opp["q_diff"]
