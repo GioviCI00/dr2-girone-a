@@ -1170,5 +1170,88 @@
       "away": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B06_2137": {
+    "home": [
+      {
+        "Giocatore": "Alessandro Lodedo",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Alessio Damiano Palma",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Antonio Dellisanti",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Donato Pentassuglia",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Francesco Principalli",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Giuseppe Leo",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Pierleo Carlucci",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Rocco Santoro",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Vito Lorenzo Laneve",
+        "PUN": 6
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Agostino Caldarola",
+        "PUN": 27
+      },
+      {
+        "Giocatore": "Angelo Calò",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Fabrizio Spinelli",
+        "PUN": 16
+      },
+      {
+        "Giocatore": "Francesco Teofilo",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Mario Vacca",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Michele Meuli",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Paky Sorino",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Riccardo Annese",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Roberto Colombo",
+        "PUN": 6
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 12/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
