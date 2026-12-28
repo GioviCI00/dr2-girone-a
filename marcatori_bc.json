@@ -874,5 +874,76 @@
       "away": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B07_2143": {
+    "home": [
+      {
+        "Giocatore": "Alexmarzio Savino",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Gabriel Magarinos",
+        "PUN": 29
+      },
+      {
+        "Giocatore": "Giuseppe Lioce",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Joseph Palmisano",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Lorenzo Amodio",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Luca Palumbo",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Mattia L'Oliva",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Nicolo’ Ciavarella",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Nicolo’ Giovinazzi",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Vito Napoletano",
+        "PUN": 9
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessandro Miccoli",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Donatello Lacirignola",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mattia Francesco Aldini",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Mirko Cervellera",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Nicolò Capurso",
+        "PUN": 26
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
