@@ -2461,5 +2461,80 @@
       "away": "FIP Stats Gold — tabellino 14/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B02_2118": {
+    "home": [
+      {
+        "Giocatore": "Daniel Casabuono",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Danilo Panzetta",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Davide De Pasquale",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Fabrizio Mandrillo",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Gian Paolo Orfino",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Lorenzo Dibenedetto",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Mattia Pannella",
+        "PUN": 6
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Erasmo Difonzo",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Fabio Cassano",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Federico Difonzo",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Felice Lovecchio",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Flavio Soranna",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Giacomo Natale Ascenzione",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Lorenzo Petrera",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Pasquale Caggiano",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Samuele Ficarra",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 15/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 15/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
