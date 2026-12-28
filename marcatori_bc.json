@@ -791,5 +791,88 @@
       "away": "FIP Stats Gold — tabellino 19/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B07_2142": {
+    "home": [
+      {
+        "Giocatore": "Arcangelo Sarli",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Brian Prisciano",
+        "PUN": 20
+      },
+      {
+        "Giocatore": "Emanuele Fago",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Francesco Murgolo",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Giuseppe Fiorucci",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Luca D'Ippolito",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Luca Mineo",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Matteo Fumagalli",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Pietro Appeso",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Saverio Ditrizio",
+        "PUN": 3
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Andrea Calianno",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Daniele Mastrovito",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Domenico Massafra",
+        "PUN": 20
+      },
+      {
+        "Giocatore": "Fatjon Pajolli",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Luca Cassano",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Marco Buonfrate",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Marco Neglia",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Mauro Fuocolare",
+        "PUN": 3
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 20/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
