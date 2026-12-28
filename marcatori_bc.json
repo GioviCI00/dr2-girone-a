@@ -3341,5 +3341,76 @@
       "away": "FIP Stats Gold — tabellino 05/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B05_2133": {
+    "home": [
+      {
+        "Giocatore": "Agostino Caldarola",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Angelo Calo'",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Fabrizio Spinelli",
+        "PUN": 19
+      },
+      {
+        "Giocatore": "Francesco Teofilo",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Michele Meuli",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Roberto Colombo",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Stefano Cacucci",
+        "PUN": 13
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Daniel Casabuono",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Davide De Pasquale",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Domenico Dibenedetto",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Fabrizio Mandrillo",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Gian Paolo Orfino",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Giordano Padovan",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Lorenzo Dibenedetto",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Luca Carelli",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 05/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 05/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
