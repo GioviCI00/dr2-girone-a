@@ -3475,5 +3475,76 @@
       "away": "FIP Stats Gold — tabellino 06/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B05_2132": {
+    "home": [
+      {
+        "Giocatore": "Alessio Patrimia",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Enrico Convertino",
+        "PUN": 18
+      },
+      {
+        "Giocatore": "Federico Di Candio",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Gianpietro Paolo Lippolis",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Leonardo Mansueto",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Paolo Iacobino",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Pietro Gallo",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Antonio Arpino",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Claudio Argentieri",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Emanuele Apruzzi",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Flavio Argentiero",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Flavio D'Amico",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Marco Lanzillotti",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Matteo Putignano",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Mirko Zito",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 06/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 06/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
