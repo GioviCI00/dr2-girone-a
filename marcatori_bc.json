@@ -3412,5 +3412,68 @@
       "away": "FIP Stats Gold — tabellino 05/12/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B05_2129": {
+    "home": [
+      {
+        "Giocatore": "Erasmo Difonzo",
+        "PUN": 20
+      },
+      {
+        "Giocatore": "Fabio Cassano",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Fabio Solazzo",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Flavio Soranna",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Lorenzo Petrera",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Rocco Solazzo",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Vito Stasolla",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Daniele Mastrovito",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Domenico Massafra",
+        "PUN": 21
+      },
+      {
+        "Giocatore": "Fatjon Pajolli",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Gabriele Miola",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Luigi Fanigliulo",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Marco Neglia",
+        "PUN": 6
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 06/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 06/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
