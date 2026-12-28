@@ -3262,5 +3262,84 @@
       "away": "FIP Stats Gold — tabellino 29/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B05_2131": {
+    "home": [
+      {
+        "Giocatore": "Antonio Catapano",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Arcangelo Sarli",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Brian Prisciano",
+        "PUN": 16
+      },
+      {
+        "Giocatore": "Emanuele Fago",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Francesco Murgolo",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Giuseppe Fiorucci",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Luca D'Ippolito",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Luca Mineo",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Paolo Massari",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Pietro Appeso",
+        "PUN": 11
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessandro Lodedo",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Francesco Principalli",
+        "PUN": 17
+      },
+      {
+        "Giocatore": "Gianfranco Pio Barletta",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Giuliano Urso",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Raoul Ciraci'",
+        "PUN": 28
+      },
+      {
+        "Giocatore": "Rocco Santoro",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Vito Lorenzo Laneve",
+        "PUN": 8
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 05/12/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 05/12/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
