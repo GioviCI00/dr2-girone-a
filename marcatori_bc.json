@@ -3613,5 +3613,80 @@
       "away": "FIP Stats Gold — tabellino 07/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C01_2219": {
+    "home": [
+      {
+        "Giocatore": "Antonio Turco",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Daniel Galati",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Davide Repossi",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Edoardo Mastria",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Marco Buccarello",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Riccardo De Paolis",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Roberto Sabato",
+        "PUN": 5
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessandro Cito",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Andrea Vignone",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Davide Rizzo",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Davide Roma",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Francesco Pio Arpino",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Gega Maisuradze",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Lorenzo Mancino",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Mattia Sirianni",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Samuele Invidia",
+        "PUN": 7
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 08/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
