@@ -7185,15 +7185,13 @@ def render_scouting_page(games_df: pd.DataFrame, logo_html_map: dict[str, str]) 
     )
 
     girone_a_teams = [t["squadra"] for t in GIRONI_TEAMS.get("Girone A", []) if t["squadra"] != HIGHLIGHT_TEAM]
-    upcoming_toritto = games_df[
-        ((games_df["Casa"] == HIGHLIGHT_TEAM) | (games_df["Trasferta"] == HIGHLIGHT_TEAM))
-        & (games_df["Stato"].astype(str).str.strip().str.lower() != "giocata")
-    ].sort_values(by=["Giornata", "ID_Partita"])
+    from dr2_decision_lab_v51 import pending_games
+    upcoming_toritto = pending_games(games_df, HIGHLIGHT_TEAM)
 
     default_opp = girone_a_teams[0]
     next_game_info = ""
-    if not upcoming_toritto.empty:
-        nxt = upcoming_toritto.iloc[0]
+    if upcoming_toritto:
+        nxt = upcoming_toritto[0]
         default_opp = str(nxt["Trasferta"]) if str(nxt["Casa"]) == HIGHLIGHT_TEAM else str(nxt["Casa"])
         where_lbl = "in Casa" if str(nxt["Casa"]) == HIGHLIGHT_TEAM else "in Trasferta"
         next_game_info = f"Prossimo impegno ufficiale: Giornata {int(nxt['Giornata'])} ({nxt['Data']}) — {where_lbl}"
@@ -8024,8 +8022,9 @@ def main() -> None:
             )
         with h_matchday:
             render_matchday_hub(
-                games_df, compute_standings,
-                compute_dr2_power_ratings(games_df)
+                games_df, compute_standings, compute_dr2_power_ratings(games_df),
+                st.session_state.get("match_details_store", {}),
+                st.session_state.get("scorers_bc_store", {}),
             )
 
     def postseason_logo_getter(team_name: str):
@@ -8076,10 +8075,16 @@ def main() -> None:
                 cfg["branch"], cfg["token"]
             )
 
-        render_regional_dashboard(
-            games_df, boards, rating_data, dashboard_logo_getter,
-            logo_html_map, _get_match_detail
-        )
+        stats_region, stats_players = st.tabs(["📊 Analisi regionale", "🧪 Player Lab"])
+        with stats_region:
+            render_regional_dashboard(
+                games_df, boards, rating_data, dashboard_logo_getter,
+                logo_html_map, _get_match_detail
+            )
+        with stats_players:
+            from dr2_decision_lab_v51 import render_player_lab
+            render_player_lab(games_df, st.session_state.get("match_details_store", {}),
+                              st.session_state.get("scorers_bc_store", {}))
 
     with tab_postseason:
         st.markdown("### 🏆 Post-season")

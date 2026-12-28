@@ -64,16 +64,23 @@ def _team_results(games_df, team):
     played=games_df[
         (games_df["Stato"].astype(str).str.strip().str.casefold()=="giocata")
         & ((games_df["Casa"]==team) | (games_df["Trasferta"]==team))
-    ].sort_values(["Giornata","ID_Partita"])
+    ]
+    from dr2_decision_lab_v51 import calendar_date
     result=[]
-    for g in played.to_dict("records"):
+    rows=played.to_dict("records")
+    # Prefer actual dates, or nominal round consistently if dates are incomplete.
+    if rows and all(calendar_date(g.get("Data")) is not None for g in rows):
+        rows.sort(key=lambda g:(calendar_date(g.get("Data")),str(g["ID_Partita"])))
+    else:
+        rows.sort(key=lambda g:(int(g["Giornata"]),str(g["ID_Partita"])))
+    for g in rows:
         home=str(g["Casa"])==team
         scored=_int(g["Punti_Casa"] if home else g["Punti_Trasferta"])
         conceded=_int(g["Punti_Trasferta"] if home else g["Punti_Casa"])
         if scored is None or conceded is None or scored==conceded:
             continue
         result.append({
-            "mid":str(g["ID_Partita"]),"round":int(g["Giornata"]),
+            "mid":str(g["ID_Partita"]),"round":int(g["Giornata"]),"date":str(g.get("Data","")),
             "scored":scored,"conceded":conceded,"margin":scored-conceded,
             "win":scored>conceded,"home":home,
             "opponent":str(g["Trasferta"] if home else g["Casa"]),
@@ -168,8 +175,10 @@ def _pre_match(games_df,toritto,opponent):
             ((games_df["Casa"]==toritto) & (games_df["Trasferta"]==opponent))
             | ((games_df["Casa"]==opponent) & (games_df["Trasferta"]==toritto))
         )
-    ].sort_values(["Giornata","ID_Partita"])
-    return subset.iloc[0].to_dict() if not subset.empty else None
+    ]
+    from dr2_decision_lab_v51 import pending_games
+    rows=pending_games(subset)
+    return rows[0] if rows else None
 
 
 def _supplement_points_from_existing_bc_reports(
@@ -395,7 +404,7 @@ def build_report(games_df,toritto,opponent,details,scorers):
                 f"Margine medio ultime {opp['last5_n']} gare "
                 f"{opp['last5']:+.1f}, contro {opp['margin']:+.1f} "
                 f"stagionale (variazione {variance:+.1f}).",
-                "Ultime gare registrate per giornata, non andamento "
+                "Ultime gare registrate in ordine di data (o giornata se le date sono incomplete), non andamento "
                 "possesso per possesso."
             ))
         if meeting is not None:
@@ -608,6 +617,8 @@ def render_tactical_report(games_df,toritto,opponent,details,scorers):
         "🎯 Ipotesi di piano gara","ℹ️ Fonti e limiti"
     ])
     with reading:
+        from dr2_decision_lab_v51 import render_scouting_form
+        render_scouting_form(report)
         st.markdown("#### Indicatori realmente osservati")
         st.markdown(
             '<div class="si49-grid">'

@@ -443,6 +443,8 @@ def render_power_forecast(games_df: pd.DataFrame, boards: dict, rating_data: dic
                              key="pf41_trials")
     st.caption(SCENARIOS[mode][1])
     ratings = rating_data.get("ratings", {})
+    from dr2_decision_lab_v51 import render_fixture_forecasts
+    render_fixture_forecasts(games_df, ratings, SCENARIOS[mode][0])
     try:
         sig = _signature(games_df, boards, ratings, n, mode)
     except (KeyError, ValueError, TypeError) as exc:
