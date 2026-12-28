@@ -6248,16 +6248,29 @@ def render_girone_scorers_leaderboard(
     logo_html_map: dict[str, str],
 ) -> None:
     st.markdown(STANDINGS_CSS, unsafe_allow_html=True)
-    if girone in ("Girone B", "Girone C"):
-        from dr2_scorers_bc_v42 import render_scoring_board
-        render_scoring_board(
-            girone, games_df, st.session_state.get("scorers_bc_store", {})
-        )
-        return
+    points_only = girone in ("Girone B", "Girone C")
     st.subheader(f"🏅 Classifica Marcatori — {girone}")
     st.caption("Clicca sul nome del giocatore per aprire la sua scheda stagionale oppure sulla squadra per aprire il roster.")
 
-    scorers = compute_girone_scorers(girone, games_df)
+    if points_only:
+        from dr2_scorers_bc_v42 import aggregate
+        rows, covered = aggregate(st.session_state.get("scorers_bc_store", {}), games_df, girone)
+        total = 2 * len(games_df[
+            (games_df["Girone"] == girone)
+            & games_df["Stato"].astype(str).str.casefold().eq("giocata")
+        ])
+        st.caption(
+            f"Copertura: {len(covered)}/{total} tabellini squadra. "
+            "Solo punti censiti; VOCI = gare con voce registrata, non presenze ufficiali. "
+            "N/D = dato non disponibile."
+        )
+        scorers = [
+            {"Giocatore": r["Giocatore"], "Squadra": r["Squadra"],
+             "PUN": r["Punti"], "VOCI": r["Gare censite"]}
+            for r in rows
+        ]
+    else:
+        scorers = compute_girone_scorers(girone, games_df)
     if not scorers:
         st.info(f"Nessun tabellino individuale ancora inserito per le partite del {girone}.")
         return
@@ -6267,7 +6280,7 @@ def render_girone_scorers_leaderboard(
     with f1:
         sort_choice = st.selectbox(
             "Ordina classifica marcatori per",
-            [
+            ["Punti Totali (PUN)", "Giocatore (A-Z)"] if points_only else [
                 "Punti Totali (PUN)",
                 "Media Punti (PPG)",
                 "Tiri da 3 Segnati (3PT R)",
@@ -6323,8 +6336,16 @@ def render_girone_scorers_leaderboard(
         return
 
     top_scorer = filtered[0]
-    best_avg = max(filtered, key=lambda x: (x["PPG"], x["PUN"]))
-    best_3pt = max(filtered, key=lambda x: (x["3PT_R"], x["PUN"]))
+    if points_only:
+        # The KPI remains the scorer with most recorded points even after A-Z sorting.
+        top_scorer = max(filtered, key=lambda x: x["PUN"])
+    else:
+        best_avg = max(filtered, key=lambda x: (x["PPG"], x["PUN"]))
+        best_3pt = max(filtered, key=lambda x: (x["3PT_R"], x["PUN"]))
+    avg_value = "N/D" if points_only else f'{best_avg["PPG"]:.1f} <span style="font-size:13px;">PPG</span>'
+    avg_sub = "Presenze non rilevate" if points_only else f'{html_lib.escape(best_avg["Giocatore"])} ({html_lib.escape(best_avg["Squadra"])})'
+    three_value = "N/D" if points_only else f'{best_3pt["3PT_R"]} <span style="font-size:13px;">3PT</span>'
+    three_sub = "Tiri da 3 non rilevati" if points_only else f'{html_lib.escape(best_3pt["Giocatore"])} ({html_lib.escape(best_3pt["Squadra"])})'
 
     kpi_html = (
         '<div class="lvl-kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">'
@@ -6335,13 +6356,13 @@ def render_girone_scorers_leaderboard(
         '</div>'
         '<div class="lvl-kpi-card green">'
         '<div class="lvl-kpi-lbl">🔥 Miglior Media Punti</div>'
-        f'<div class="lvl-kpi-val" style="color:#4ade80;">{best_avg["PPG"]:.1f} <span style="font-size:13px;">PPG</span></div>'
-        f'<div class="lvl-kpi-sub">{html_lib.escape(best_avg["Giocatore"])} ({html_lib.escape(best_avg["Squadra"])})</div>'
+        f'<div class="lvl-kpi-val" style="color:#4ade80;">{avg_value}</div>'
+        f'<div class="lvl-kpi-sub">{avg_sub}</div>'
         '</div>'
         '<div class="lvl-kpi-card blue">'
         '<div class="lvl-kpi-lbl">🎯 Leader Tiri da 3</div>'
-        f'<div class="lvl-kpi-val" style="color:#38bdf8;">{best_3pt["3PT_R"]} <span style="font-size:13px;">3PT</span></div>'
-        f'<div class="lvl-kpi-sub">{html_lib.escape(best_3pt["Giocatore"])} ({html_lib.escape(best_3pt["Squadra"])})</div>'
+        f'<div class="lvl-kpi-val" style="color:#38bdf8;">{three_value}</div>'
+        f'<div class="lvl-kpi-sub">{three_sub}</div>'
         '</div>'
         '</div>'
     )
@@ -6351,7 +6372,7 @@ def render_girone_scorers_leaderboard(
         '<div class="board-box" style="overflow-x:auto;">',
         '<div class="scorers-head" style="min-width:920px;">'
         '<div>POS</div><div>LOGO</div><div class="left">GIOCATORE</div><div class="left">SQUADRA</div>'
-        '<div>G</div><div>SF</div><div>2PT R</div><div>3PT R</div><div>TL R/T</div><div>TL %</div>'
+        f'<div>{"VOCI" if points_only else "G"}</div><div>SF</div><div>2PT R</div><div>3PT R</div><div>TL R/T</div><div>TL %</div>'
         '<div>PPG</div><div>PUN</div>'
         '</div>',
     ]
@@ -6381,8 +6402,13 @@ def render_girone_scorers_leaderboard(
         num_pill = f'<span class="sc-num-pill">{j_disp}</span>' if j_disp else ""
         safe_pl = html_lib.escape(s["Giocatore"])
         safe_sq = html_lib.escape(sq)
-        tl_rt = f"{s['TL_R']}/{s['TL_T']}" if s["TL_T"] > 0 else "0/0"
-        tl_pct_disp = f"{s['TL_PCT']}%" if s["TL_T"] > 0 else "—"
+        tl_rt = "N/D" if points_only else (f"{s['TL_R']}/{s['TL_T']}" if s["TL_T"] > 0 else "0/0")
+        tl_pct_disp = "N/D" if points_only else (f"{s['TL_PCT']}%" if s["TL_T"] > 0 else "—")
+        gp_disp = s["VOCI"] if points_only else s["G"]
+        sf_disp = "N/D" if points_only else s["SF"]
+        two_disp = "N/D" if points_only else s["2PT_R"]
+        three_disp = "N/D" if points_only else s["3PT_R"]
+        ppg_disp = "N/D" if points_only else f'{s["PPG"]:.1f}'
 
         html.append(
             f'<div class="scorer-row {row_cls}" style="min-width:920px;">'
@@ -6394,13 +6420,13 @@ def render_girone_scorers_leaderboard(
             f'<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'
             f'<a class="scorer-team-link" href="?team={sq_enc}" target="_self">{safe_sq}</a>'
             f'</div>'
-            f'<div class="b-val">{s["G"]}</div>'
-            f'<div class="b-val">{s["SF"]}</div>'
-            f'<div class="b-val">{s["2PT_R"]}</div>'
-            f'<div class="b-val" style="color:#38bdf8;">{s["3PT_R"]}</div>'
+            f'<div class="b-val">{gp_disp}</div>'
+            f'<div class="b-val">{sf_disp}</div>'
+            f'<div class="b-val">{two_disp}</div>'
+            f'<div class="b-val" style="color:#38bdf8;">{three_disp}</div>'
             f'<div class="b-val">{tl_rt}</div>'
             f'<div class="b-val" style="color:#cbd5e1;">{tl_pct_disp}</div>'
-            f'<div class="b-val" style="color:#4ade80;font-weight:900;">{s["PPG"]:.1f}</div>'
+            f'<div class="b-val" style="color:#4ade80;font-weight:900;">{ppg_disp}</div>'
             f'<div class="b-pts">{s["PUN"]}</div>'
             f'</div>'
         )
