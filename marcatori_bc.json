@@ -3124,5 +3124,72 @@
       "away": "FIP Stats Gold — tabellino 29/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B04_2128": {
+    "home": [
+      {
+        "Giocatore": "Alexmarzio Savino",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Gabriel Magarinos",
+        "PUN": 34
+      },
+      {
+        "Giocatore": "Giuseppe Lioce",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Joseph Palmisano",
+        "PUN": 22
+      },
+      {
+        "Giocatore": "Luca Palumbo",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Mattia L'Oliva",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Nicolo’ Ciavarella",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Arcangelo Sarli",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Brian Prisciano",
+        "PUN": 26
+      },
+      {
+        "Giocatore": "Emanuele Fago",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Francesco Murgolo",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Giuseppe Fiorucci",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Luca D'Ippolito",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Pietro Appeso",
+        "PUN": 6
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 29/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 29/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
