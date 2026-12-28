@@ -17499,5 +17499,530 @@
     ],
     "ot_home": 0,
     "ot_away": 0
+  },
+  "A06_1892": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      8,
+      13,
+      14,
+      9
+    ],
+    "quarters_away": [
+      12,
+      12,
+      15,
+      14
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "A06_1895": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      18,
+      30,
+      7,
+      23
+    ],
+    "quarters_away": [
+      22,
+      16,
+      23,
+      19
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "A06_1896": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      20,
+      16,
+      23,
+      13
+    ],
+    "quarters_away": [
+      19,
+      18,
+      23,
+      9
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "A07_1897": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      23,
+      14,
+      8,
+      11
+    ],
+    "quarters_away": [
+      16,
+      12,
+      15,
+      17
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "A07_1898": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      17,
+      17,
+      11,
+      22
+    ],
+    "quarters_away": [
+      11,
+      11,
+      15,
+      21
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "A07_1899": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      14,
+      12,
+      21,
+      20
+    ],
+    "quarters_away": [
+      17,
+      11,
+      16,
+      10
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "A07_1901": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      26,
+      26,
+      9,
+      13
+    ],
+    "quarters_away": [
+      14,
+      10,
+      15,
+      23
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "B06_2134": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      14,
+      17,
+      14,
+      20
+    ],
+    "quarters_away": [
+      29,
+      19,
+      18,
+      12
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "B06_2135": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      27,
+      16,
+      26,
+      26
+    ],
+    "quarters_away": [
+      23,
+      11,
+      7,
+      9
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "B06_2136": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      13,
+      18,
+      23,
+      22
+    ],
+    "quarters_away": [
+      6,
+      19,
+      6,
+      8
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "B06_2137": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      15,
+      20,
+      6,
+      7
+    ],
+    "quarters_away": [
+      26,
+      28,
+      21,
+      19
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "B06_2138": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      7,
+      19,
+      14,
+      21
+    ],
+    "quarters_away": [
+      10,
+      10,
+      20,
+      6
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "B07_2139": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      14,
+      19,
+      14,
+      13
+    ],
+    "quarters_away": [
+      14,
+      13,
+      15,
+      11
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "B07_2140": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      10,
+      21,
+      18,
+      18
+    ],
+    "quarters_away": [
+      13,
+      11,
+      14,
+      7
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "B07_2141": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      20,
+      10,
+      18,
+      10
+    ],
+    "quarters_away": [
+      15,
+      16,
+      16,
+      14
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "B07_2142": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      25,
+      13,
+      13,
+      21
+    ],
+    "quarters_away": [
+      6,
+      19,
+      14,
+      25
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "B07_2143": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      24,
+      21,
+      18,
+      17
+    ],
+    "quarters_away": [
+      20,
+      16,
+      5,
+      16
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "C06_2244": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      20,
+      21,
+      21,
+      17
+    ],
+    "quarters_away": [
+      17,
+      14,
+      24,
+      26
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "C06_2245": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      16,
+      10,
+      25,
+      5
+    ],
+    "quarters_away": [
+      19,
+      10,
+      11,
+      11
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "CheckLive – tabellino per quarti"
+  },
+  "C06_2246": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      32,
+      29,
+      16,
+      30
+    ],
+    "quarters_away": [
+      26,
+      17,
+      24,
+      36
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "C06_2247": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      17,
+      13,
+      18,
+      22
+    ],
+    "quarters_away": [
+      23,
+      20,
+      31,
+      29
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "C06_2248": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      28,
+      24,
+      16,
+      16
+    ],
+    "quarters_away": [
+      21,
+      19,
+      12,
+      20
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "C07_2249": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      13,
+      21,
+      18,
+      21
+    ],
+    "quarters_away": [
+      17,
+      16,
+      21,
+      23
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "C07_2251": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      26,
+      28,
+      29,
+      18
+    ],
+    "quarters_away": [
+      10,
+      18,
+      12,
+      13
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
+  },
+  "C07_2252": {
+    "coach_home": "",
+    "coach_away": "",
+    "quarters_home": [
+      30,
+      16,
+      15,
+      30
+    ],
+    "quarters_away": [
+      12,
+      16,
+      17,
+      29
+    ],
+    "ot_home": 0,
+    "ot_away": 0,
+    "home_players": [],
+    "away_players": [],
+    "import_source": "LVScore – tabellino per quarti"
   }
 }
