@@ -2820,5 +2820,76 @@
       "away": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "B03_2119": {
+    "home": [
+      {
+        "Giocatore": "Alessandro Miccoli",
+        "PUN": 12
+      },
+      {
+        "Giocatore": "Antonio Gimmi",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Dario Notarangelo",
+        "PUN": 27
+      },
+      {
+        "Giocatore": "Marco Ardito",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Mattia Francesco Aldini",
+        "PUN": 9
+      },
+      {
+        "Giocatore": "Mirko Cervellera",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Nicolo' Capurso",
+        "PUN": 9
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessio Patrimia",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Enrico Convertino",
+        "PUN": 18
+      },
+      {
+        "Giocatore": "Federico Di Candio",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Gianpietro Paolo Lippolis",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Leonardo Mansueto",
+        "PUN": 18
+      },
+      {
+        "Giocatore": "Leonardo Viesti",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Mirco Campanelli",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Pietro Gallo",
+        "PUN": 2
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
