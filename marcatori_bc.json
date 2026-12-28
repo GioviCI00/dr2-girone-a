@@ -3980,5 +3980,76 @@
       "away": "FIP Stats Gold — tabellino 14/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C02_2224": {
+    "home": [
+      {
+        "Giocatore": "Cosimo Iacomelli",
+        "PUN": 20
+      },
+      {
+        "Giocatore": "Davide De Giovanni",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Diego Dinoi",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Giovanni Vaglio",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Lorenzo Mannarini",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Luca Quarta",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Matteo Mazzotta",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Riccardo Francone",
+        "PUN": 23
+      },
+      {
+        "Giocatore": "Salvatore Alessio Sanfratello",
+        "PUN": 6
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Alessio Maggio",
+        "PUN": 3
+      },
+      {
+        "Giocatore": "Antimo Della Corte",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Enrico Cito",
+        "PUN": 23
+      },
+      {
+        "Giocatore": "Giulio Olive",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Lorenzo Argentiero",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Michele Mazzarese",
+        "PUN": 23
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 14/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 14/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
