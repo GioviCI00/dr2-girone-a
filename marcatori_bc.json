@@ -4466,5 +4466,76 @@
       "away": "FIP Stats Gold — tabellino 21/11/2026, riutilizzo autorizzato dall'utente"
     },
     "IMPORT_LEVEL": "points_only"
+  },
+  "C03_2232": {
+    "home": [
+      {
+        "Giocatore": "Alessandro Quaranta",
+        "PUN": 1
+      },
+      {
+        "Giocatore": "Andrea Pagliara",
+        "PUN": 2
+      },
+      {
+        "Giocatore": "Antonio Serpentino",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Claudio D'Amicis",
+        "PUN": 7
+      },
+      {
+        "Giocatore": "Marco Centonze",
+        "PUN": 8
+      },
+      {
+        "Giocatore": "Matteo Rocco Calo'",
+        "PUN": 10
+      },
+      {
+        "Giocatore": "Stefano Panzera",
+        "PUN": 13
+      },
+      {
+        "Giocatore": "Valerio Pecoraro",
+        "PUN": 2
+      }
+    ],
+    "away": [
+      {
+        "Giocatore": "Andrea Durini",
+        "PUN": 6
+      },
+      {
+        "Giocatore": "Andrea Pinto",
+        "PUN": 11
+      },
+      {
+        "Giocatore": "Claudio Cataldo",
+        "PUN": 14
+      },
+      {
+        "Giocatore": "Fausto Raffaele De Donno",
+        "PUN": 4
+      },
+      {
+        "Giocatore": "Giacomo Salerno",
+        "PUN": 5
+      },
+      {
+        "Giocatore": "Giulio Giordano",
+        "PUN": 15
+      },
+      {
+        "Giocatore": "Riccardo Rizzo",
+        "PUN": 4
+      }
+    ],
+    "sources": {
+      "home": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente",
+      "away": "FIP Stats Gold — tabellino 22/11/2026, riutilizzo autorizzato dall'utente"
+    },
+    "IMPORT_LEVEL": "points_only"
   }
 }
