@@ -1,0 +1,27 @@
+name: Basic boxscore regression
+on:
+  push:
+    branches:
+      - main
+      - fix/basic-boxscore-plus-minus
+    paths:
+      - app.py
+      - test_basic_boxscore.py
+      - .github/workflows/test-basic-boxscore.yml
+  pull_request:
+    paths:
+      - app.py
+      - test_basic_boxscore.py
+      - .github/workflows/test-basic-boxscore.yml
+  workflow_dispatch:
+jobs:
+  boxscore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas streamlit
+      - run: python -m py_compile app.py
+      - run: python -m unittest -v test_basic_boxscore.py

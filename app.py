@@ -2398,7 +2398,7 @@ table.lba-box.full-stats {
     min-width: 900px;
 }
 table.lba-box.compact-stats {
-    min-width: 580px;
+    min-width: 630px;
 }
 table.lba-box th.grp-hdr {
     background: #1e293b;
@@ -5213,6 +5213,7 @@ def render_lba_boxscore(
             '<th class="grp-hdr" colspan="1">TIRI DA 2</th>'
             '<th class="grp-hdr" colspan="1">TIRI DA 3</th>'
             '<th class="grp-hdr" colspan="3">TIRI LIBERI</th>'
+            '<th class="grp-hdr" colspan="1">INDICI</th>'
             "</tr>"
             "<tr>"
             '<th class="sub-hdr left-col">GIOCATORE</th>'
@@ -5225,6 +5226,7 @@ def render_lba_boxscore(
             '<th class="sub-hdr">R</th>'
             '<th class="sub-hdr">T</th>'
             '<th class="sub-hdr pts-col">%</th>'
+            '<th class="sub-hdr">+/-</th>'
             "</tr>"
         )
 
@@ -5286,7 +5288,7 @@ def render_lba_boxscore(
                 f"<td>{min_s}</td>"
                 f'<td class="sf-check">{sf_mark}</td>'
                 f"<td>{fc}</td>"
-                f"<td>{fs}</td>"
+                f"<td>{'N/D' if reduced_shots else fs}</td>"
                 f"<td>{r2}</td>"
                 f"<td>{'N/D' if reduced_shots else t2}</td>"
                 f'<td class="pct-val">{"N/D" if reduced_shots else _fmt_pct(r2, t2)}</td>'
@@ -5296,14 +5298,14 @@ def render_lba_boxscore(
                 f"<td>{tlr}</td>"
                 f"<td>{tlt}</td>"
                 f'<td class="pct-val">{_fmt_pct(tlr, tlt)}</td>'
-                f"<td>{ro}</td>"
-                f"<td>{rd}</td>"
-                f"<td>{rt}</td>"
-                f"<td>{std}</td>"
-                f"<td>{sts}</td>"
-                f"<td>{pp}</td>"
-                f"<td>{pr}</td>"
-                f"<td>{eff_v}</td>"
+                f"<td>{'N/D' if reduced_shots else ro}</td>"
+                f"<td>{'N/D' if reduced_shots else rd}</td>"
+                f"<td>{'N/D' if reduced_shots else rt}</td>"
+                f"<td>{'N/D' if reduced_shots else std}</td>"
+                f"<td>{'N/D' if reduced_shots else sts}</td>"
+                f"<td>{'N/D' if reduced_shots else pp}</td>"
+                f"<td>{'N/D' if reduced_shots else pr}</td>"
+                f"<td>{'N/D' if reduced_shots else eff_v}</td>"
                 f'<td class="{pm_cls}">{pm_str}</td>'
                 "</tr>"
             )
@@ -5320,6 +5322,7 @@ def render_lba_boxscore(
                 f"<td>{tlr}</td>"
                 f"<td>{tlt}</td>"
                 f'<td class="pct-val">{_fmt_pct(tlr, tlt)}</td>'
+                f'<td class="{pm_cls}">{pm_str}</td>'
                 "</tr>"
             )
 
@@ -5332,7 +5335,7 @@ def render_lba_boxscore(
             f"<td>{tot_min}</td>"
             "<td></td>"
             f"<td>{tot_fc}</td>"
-            f"<td>{tot_fs}</td>"
+            f"<td>{'N/D' if any_reduced else tot_fs}</td>"
             f"<td>{tot_2r}</td>"
             f"<td>{'N/D' if any_reduced else tot_2t}</td>"
             f'<td class="pct-val">{"N/D" if any_reduced else _fmt_pct(tot_2r, tot_2t)}</td>'
@@ -5342,14 +5345,14 @@ def render_lba_boxscore(
             f"<td>{tot_tlr}</td>"
             f"<td>{tot_tlt}</td>"
             f'<td class="pct-val">{_fmt_pct(tot_tlr, tot_tlt)}</td>'
-            f"<td>{tot_ro}</td>"
-            f"<td>{tot_rd}</td>"
-            f"<td>{tot_ro + tot_rd}</td>"
-            f"<td>{tot_std}</td>"
-            f"<td>{tot_sts}</td>"
-            f"<td>{tot_pp}</td>"
-            f"<td>{tot_pr}</td>"
-            f"<td>{tot_eff}</td>"
+            f"<td>{'N/D' if any_reduced else tot_ro}</td>"
+            f"<td>{'N/D' if any_reduced else tot_rd}</td>"
+            f"<td>{'N/D' if any_reduced else tot_ro + tot_rd}</td>"
+            f"<td>{'N/D' if any_reduced else tot_std}</td>"
+            f"<td>{'N/D' if any_reduced else tot_sts}</td>"
+            f"<td>{'N/D' if any_reduced else tot_pp}</td>"
+            f"<td>{'N/D' if any_reduced else tot_pr}</td>"
+            f"<td>{'N/D' if any_reduced else tot_eff}</td>"
             "<td>—</td>"
             "</tr>"
         )
@@ -5366,11 +5369,12 @@ def render_lba_boxscore(
             f"<td>{tot_tlr}</td>"
             f"<td>{tot_tlt}</td>"
             f'<td class="pct-val">{_fmt_pct(tot_tlr, tot_tlt)}</td>'
+            "<td>—</td>"
             "</tr>"
         )
 
     body_content = "".join(rows_html) + total_row_html if rows_html else (
-        f'<tr><td colspan="{"24" if full_stats else "10"}" style="padding:16px;color:#64748b;font-weight:700;">'
+        f'<tr><td colspan="{"24" if full_stats else "11"}" style="padding:16px;color:#64748b;font-weight:700;">'
         "Nessun dato individuale inserito per questa squadra.</td></tr>"
     )
 
